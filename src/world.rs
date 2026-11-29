@@ -1,5 +1,4 @@
-use crate::options::Options;
-use anyhow::Result;
+use crate::options::{Options, OptionsError};
 use std::path::Path;
 use typst::diag::FileResult;
 use typst::foundations::{Bytes, Datetime, Duration};
@@ -62,7 +61,7 @@ impl SiteWorld {
         main: FileId,
         generated: Option<String>,
         options: &Options,
-    ) -> Result<Self> {
+    ) -> Result<Self, OptionsError> {
         let mut fonts = FontStore::new();
         fonts.extend(typst_kit::fonts::embedded());
         fonts.extend(typst_kit::fonts::system());

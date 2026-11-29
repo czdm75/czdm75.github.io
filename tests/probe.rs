@@ -465,6 +465,26 @@ fn summary_selects_orders_and_renames_navigation() {
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
+    let explicit_summary = Command::new(env!("CARGO_BIN_EXE_typst-ssg"))
+        .current_dir(&root)
+        .args([
+            "--input",
+            "content/summary.typ",
+            "--output",
+            "explicit-summary",
+            "--report",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        explicit_summary.status.success(),
+        "{}",
+        String::from_utf8_lossy(&explicit_summary.stderr)
+    );
+    assert_eq!(
+        fs::read(root.join("public/ssg-report.json")).unwrap(),
+        fs::read(root.join("explicit-summary/ssg-report.json")).unwrap()
+    );
     let report: serde_json::Value =
         serde_json::from_slice(&fs::read(root.join("public/ssg-report.json")).unwrap()).unwrap();
     let pages = report["pages"].as_array().unwrap();

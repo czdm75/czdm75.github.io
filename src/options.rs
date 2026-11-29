@@ -1,12 +1,35 @@
-use crate::theme::ThemeOptions;
-use anyhow::{Context, Result};
+use crate::theme::{ThemeError, ThemeOptions};
 use clap::{Args, Parser, ValueEnum};
 use serde::{Deserialize, Serialize};
 use std::{
-    fs,
+    fs, io,
     path::{Path, PathBuf},
 };
 use typst::foundations::{Bytes, Dict, Value};
+
+type Result<T> = std::result::Result<T, OptionsError>;
+
+#[derive(Debug, thiserror::Error)]
+pub enum OptionsError {
+    #[error("{0}")]
+    Invalid(String),
+    #[error("read config {path}")]
+    ReadConfig { path: PathBuf, source: io::Error },
+    #[error("parse config {path}")]
+    ParseConfig {
+        path: PathBuf,
+        source: toml::de::Error,
+    },
+    #[error("parse --theme-option {key}")]
+    ParseThemeOption {
+        key: String,
+        source: toml::de::Error,
+    },
+    #[error(transparent)]
+    Theme(#[from] ThemeError),
+    #[error("read code theme {path}")]
+    ReadCodeTheme { path: PathBuf, source: io::Error },
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
 #[serde(rename_all = "kebab-case")]
@@ -33,6 +56,9 @@ pub enum Mode {
 #[derive(Debug, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
 pub struct Options {
+    /// Canonical working directory used as Typst's project root.
+    #[serde(skip)]
+    pub project_root: PathBuf,
     pub mode: Mode,
     pub input: PathBuf,
     pub output: PathBuf,
@@ -46,6 +72,7 @@ pub struct Options {
 impl Default for Options {
     fn default() -> Self {
         Self {
+            project_root: PathBuf::new(),
             mode: Mode::Site,
             input: "content".into(),
             output: "public".into(),
@@ -60,8 +87,7 @@ impl Default for Options {
 
 #[derive(Debug, Default, Args)]
 struct ThemeOverrides {
-    /// Override [theme].name.
-    #[arg(long)]
+    #[arg(long, help = "Override [theme].name.")]
     theme: Option<String>,
     /// Directory containing a runtime theme.toml manifest.
     #[arg(long)]
@@ -91,7 +117,7 @@ pub struct Cli {
     mode: Option<Mode>,
     #[command(flatten)]
     theme: ThemeOverrides,
-    /// Content directory or an explicit Typst bundle entry point.
+    /// Content directory, summary.typ, or an explicit Typst bundle entry point.
     #[arg(long)]
     input: Option<PathBuf>,
     /// Directory for exported files.
@@ -120,9 +146,17 @@ impl Cli {
         );
         let mut options = match fs::read_to_string(&path) {
             Ok(source) => {
-                let mut config: Options = toml::from_str(&source)
-                    .with_context(|| format!("parse config {}", path.display()))?;
-                let base = path.parent().context("config has no parent directory")?;
+                let mut config: Options =
+                    toml::from_str(&source).map_err(|source| OptionsError::ParseConfig {
+                        path: path.clone(),
+                        source,
+                    })?;
+                let base = path.parent().ok_or_else(|| {
+                    OptionsError::Invalid(format!(
+                        "config has no parent directory: {}",
+                        path.display()
+                    ))
+                })?;
                 config.input = base.join(config.input);
                 config.output = base.join(config.output);
                 config.code_theme = config.code_theme.map(|value| base.join(value));
@@ -133,9 +167,13 @@ impl Cli {
                 Options::default()
             }
             Err(error) => {
-                return Err(error).with_context(|| format!("read config {}", path.display()));
+                return Err(OptionsError::ReadConfig {
+                    path,
+                    source: error,
+                });
             }
         };
+        options.project_root = root.to_path_buf();
         // CLI fields have no defaults: only explicit arguments override the file.
         macro_rules! override_field {
             ($($field:ident),* $(,)?) => { $(if let Some(value) = self.$field { options.$field = value; })* };
@@ -168,14 +206,19 @@ impl Cli {
         for entry in self.theme.options {
             let (key, value) = entry
                 .split_once('=')
-                .context("--theme-option requires KEY=VALUE")?;
+                .ok_or_else(|| OptionsError::Invalid("--theme-option requires KEY=VALUE".into()))?;
             #[derive(Deserialize)]
             #[serde(deny_unknown_fields)]
             struct ParsedValue {
                 value: toml::Value,
             }
-            let parsed: ParsedValue = toml::from_str(&format!("value = {value}"))
-                .with_context(|| format!("parse --theme-option {key}"))?;
+            let parsed: ParsedValue =
+                toml::from_str(&format!("value = {value}")).map_err(|source| {
+                    OptionsError::ParseThemeOption {
+                        key: key.to_owned(),
+                        source,
+                    }
+                })?;
             options.theme.set_option(key, parsed.value)?;
         }
         Ok(options)
@@ -193,10 +236,12 @@ impl Options {
             MathFormat::Svg => "svg",
         };
         let theme = match (&self.code_theme, self.code_renderer) {
-            (Some(path), CodeRenderer::Typst) => Value::Bytes(Bytes::new(
-                fs::read(root.join(path))
-                    .with_context(|| format!("read code theme {}", path.display()))?,
-            )),
+            (Some(path), CodeRenderer::Typst) => {
+                let path = root.join(path);
+                let bytes = fs::read(&path)
+                    .map_err(|source| OptionsError::ReadCodeTheme { path, source })?;
+                Value::Bytes(Bytes::new(bytes))
+            }
             _ => Value::Auto,
         };
         Ok([
@@ -212,6 +257,8 @@ impl Options {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
     #[test]
     fn generic_cli_options_preserve_types_and_override_compatibility_aliases() -> Result<()> {

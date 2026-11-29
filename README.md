@@ -164,6 +164,16 @@ type = "boolean"
 
 `SiteWorld` 使用 typst-kit 提供的标准文件与 package 加载器、系统日期，以及内嵌与系统字体；package 使用默认目录，并按需从 Typst Universe 下载。仍未实现清理旧输出和原子替换，输出行为受 Typst 实验性 bundle/HTML API 的约束。
 
+## Rust 开发文档
+
+在仓库根目录运行以下命令，打开 rustdoc 查看内部类型和函数签名。
+
+```sh
+cargo doc --no-deps --document-private-items --open
+```
+
+生成的文档入口为 `target/doc/typst_ssg/index.html`。
+
 ## 模块
 
 - `main.rs`：串联输入准备、编译、提取、导出、assemble 与写出。

@@ -1,10 +1,29 @@
 use crate::{
     inspect::Page,
-    theme::{Theme, ThemeOptions, ThemeView},
+    theme::{Theme, ThemeError, ThemeOptions, ThemeView},
 };
-use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
+
+type Result<T> = std::result::Result<T, AssembleError>;
+
+#[derive(Debug, thiserror::Error)]
+pub enum AssembleError {
+    #[error("{0}")]
+    Invalid(String),
+    #[error(transparent)]
+    Theme(#[from] ThemeError),
+    #[error("invalid UTF-8 in page HTML for {path}")]
+    HtmlEncoding {
+        path: String,
+        source: std::str::Utf8Error,
+    },
+    #[error("render {path}")]
+    Render {
+        path: String,
+        source: Box<handlebars::RenderError>,
+    },
+}
 
 #[derive(Serialize)]
 struct PageView<'a> {
@@ -35,20 +54,30 @@ pub fn assemble(
     let tree = article_tree(pages);
     let revision = &theme.revision;
     for page in pages {
-        let html = std::str::from_utf8(files.get(&page.path).context("missing page HTML")?)?;
+        let bytes = files.get(&page.path).ok_or_else(|| {
+            AssembleError::Invalid(format!("missing page HTML for {}", page.path))
+        })?;
+        let html = std::str::from_utf8(bytes).map_err(|source| AssembleError::HtmlEncoding {
+            path: page.path.clone(),
+            source,
+        })?;
         let prefix = "../".repeat(page.path.matches('/').count());
         let view = article(html, page, &tree, &prefix, revision, &theme)?;
         let rendered = registry
             .render("page", &view)
-            .with_context(|| format!("render {}", page.path))?;
+            .map_err(|source| AssembleError::Render {
+                path: page.path.clone(),
+                source: Box::new(source),
+            })?;
         files.insert(page.path.clone(), rendered.into_bytes());
     }
     for asset in &theme.assets {
         let path = asset.path.as_str();
-        ensure!(
-            !files.contains_key(path),
-            "theme output conflicts with bundle file: {path}"
-        );
+        if files.contains_key(path) {
+            return Err(AssembleError::Invalid(format!(
+                "theme output conflicts with bundle file: {path}"
+            )));
+        }
         files.insert(path.into(), asset.bytes.clone());
     }
     if !files.contains_key("index.html") {
@@ -76,7 +105,10 @@ pub fn assemble(
             "index.html".into(),
             registry
                 .render("page", &view)
-                .context("render site index")?
+                .map_err(|source| AssembleError::Render {
+                    path: "index.html".into(),
+                    source: Box::new(source),
+                })?
                 .into_bytes(),
         );
     }
@@ -91,11 +123,16 @@ fn article<'a>(
     revision: &'a str,
     theme: &Theme,
 ) -> Result<PageView<'a>> {
-    let head_start = html.find("<head>").context("missing HTML head")? + 6;
-    let head_end = html.find("</head>").context("missing HTML head end")?;
-    let body_tag = html.find("<body").context("missing HTML body")?;
-    let body_start = html[body_tag..].find('>').context("missing body start")? + body_tag + 1;
-    let body_end = html.rfind("</body>").context("missing HTML body end")?;
+    let missing = |part| AssembleError::Invalid(format!("missing HTML {part} for {}", page.path));
+    let head_start = html.find("<head>").ok_or_else(|| missing("head start"))? + 6;
+    let head_end = html.find("</head>").ok_or_else(|| missing("head end"))?;
+    let body_tag = html.find("<body").ok_or_else(|| missing("body tag"))?;
+    let body_start = html[body_tag..]
+        .find('>')
+        .ok_or_else(|| missing("body start"))?
+        + body_tag
+        + 1;
+    let body_end = html.rfind("</body>").ok_or_else(|| missing("body end"))?;
     let lang = html
         .find("<html")
         .and_then(|i| html[i..].split('>').next())
@@ -436,13 +473,15 @@ pub(crate) fn escape_url(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
     use crate::inspect::{Heading, PageKind};
 
     fn load_theme(name: &str) -> Result<Theme> {
-        Theme::load(&ThemeOptions {
+        Ok(Theme::load(&ThemeOptions {
             name: name.into(),
             ..Default::default()
-        })
+        })?)
     }
 
     fn presentation_options(name: &str, tree: bool, toc: bool, mode: &str) -> ThemeOptions {
