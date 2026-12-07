@@ -214,7 +214,7 @@ interface TocItem {
 
 ## 6. 模板组件与上下文
 
-所有模板运行时从 manifest 声明的 template-dirs 递归读取，每次 assemble 注册一次，开启 Handlebars 严格模式。没有自定义 helper；使用内建 if、unless、each、eq、and、or、not 和 partial。仓库两套主题共使用七个模板名称，page 各自覆盖，其余六个 partial 共用；自定义主题只强制要求 page，其余组件名称不在 Rust 中注册。
+所有模板运行时从 manifest 声明的 template-dirs 递归读取，每次 assemble 注册一次，开启 Handlebars 严格模式。没有自定义 helper；使用内建 if、unless、each、eq、and、or、not 和 partial。仓库两套主题各自包含七个模板，组件使用相同的模板名称；自定义主题只强制要求 page，其余组件名称不在 Rust 中注册。
 
 | 模板 / 组件 | 收到的上下文 | 直接读取字段 | 调用组件 / 作用 |
 | --- | --- | --- | --- |
@@ -258,7 +258,7 @@ interface TocItem {
 
 ## 8. 运行时主题包与资源
 
-`Theme::load(options)` 首先使用显式 directory；未指定时依次查找当前项目 `theme/<name>`、可执行文件旁的 `theme/<name>`、编译时源码仓库的 `theme/<name>`（开发回退）。同名本地目录一旦找到就采用，其 manifest 出错不会静默回退。没有资源内嵌回退；分发时须携带主题及共享依赖。
+`Theme::load(options)` 首先使用显式 directory；未指定时依次查找当前项目 `theme/<name>`、可执行文件旁的 `theme/<name>`、编译时源码仓库的 `theme/<name>`（开发回退）。同名本地目录一旦找到就采用，其 manifest 出错不会静默回退。没有资源内嵌回退；分发仓库内置主题时，只需携带所选主题目录。
 
 每个主题目录中的 `theme.toml` 使用以下 schema：
 
@@ -284,24 +284,24 @@ interface ThemeManifest {
 
 | 主题 | 按加载顺序输出的资源 |
 | --- | --- |
-| default | `_theme/default/main.css`、`_theme/shared/content.css`、`_theme/shared/embedded-toc.css`；`_theme/default/main.js` |
-| mdbook | `_theme/mdbook/variables.css`、`chrome.css`、`_theme/shared/content.css`、`_theme/mdbook/main.css`、`_theme/shared/embedded-toc.css`；`_theme/mdbook/panels.js`、`main.js` |
+| default | `_theme/default/main.css`、`_theme/default/content.css`、`_theme/default/embedded-toc.css`；`_theme/default/main.js` |
+| mdbook | `_theme/mdbook/variables.css`、`chrome.css`、`_theme/mdbook/content.css`、`_theme/mdbook/main.css`、`_theme/mdbook/embedded-toc.css`；`_theme/mdbook/panels.js`、`main.js` |
 
-mdBook 的 `panels.js` 与 default 的 `main.js` 复用同一源文件 `theme/default/main.js`。HBS 模板不复制到输出目录。所有所选资源共用 revision，模板字节不参与该哈希。资源路径与 bundle 文件冲突时直接报错，不覆盖。
+每套主题的模板放在包内的 `templates/`，静态资源放在 `assets/`。HBS 模板不复制到输出目录。所有所选资源共用 revision，模板字节不参与该哈希。资源路径与 bundle 文件冲突时直接报错，不覆盖。
 
-- `theme/shared/embedded-toc.css`：两套主题共用的内嵌标题目录样式。
-- `theme/shared/content.css`：从原默认主题提取的正文和首页排版；正文元素规则限定在 article 内。两套外壳各自设置配色变量、字体继承和布局。
-- `theme/default/main.css`：默认主题配色、布局和导航样式。default 的 page 仍引用 Google Fonts Noto Serif / Noto Serif SC。
-- `theme/mdbook/variables.css`：固定版本的上游完整配色变量文件。
-- `theme/mdbook/chrome.css`：从上游提取的顶栏和配色菜单规则，不引入 general.css 的正文规则。
-- `theme/mdbook/main.css`：将上游配色变量映射为正文共用变量，适配本站的双侧栏和阅读布局，使用本机字体。
-- `theme/mdbook/main.js`：本地配色交互，不加载上游 book.js、fonts、editor、highlight.js 或搜索脚本。
+- 各主题的 `assets/embedded-toc.css`：内嵌标题目录样式。
+- 各主题的 `assets/content.css`：正文和首页排版，正文元素规则限定在 article 内。
+- `theme/default/assets/main.css`：默认主题配色、布局和导航样式。default 的 page 仍引用 Google Fonts Noto Serif / Noto Serif SC。
+- `theme/mdbook/assets/variables.css`：固定版本的上游完整配色变量文件。
+- `theme/mdbook/assets/chrome.css`：从上游提取的顶栏和配色菜单规则，不引入 general.css 的正文规则。
+- `theme/mdbook/assets/main.css`：将上游配色变量映射为本主题的正文样式变量，适配本站的双侧栏和阅读布局，使用本机字体。
+- `theme/mdbook/assets/main.js`：本地配色交互，不加载上游 book.js、fonts、editor、highlight.js 或搜索脚本。
 
-主要共用变量包括 `--text-color`、`--background-color`、`--slug-color`、`--target-color`、`--hover-color-link`、`--border-color`、`--reading-width`。mdBook 来源 commit、改动范围和 MPL-2.0 许可证见 [`NOTICE.md`](../theme/mdbook/NOTICE.md)。
+两套主题各自定义的主要变量包括 `--text-color`、`--background-color`、`--slug-color`、`--target-color`、`--hover-color-link`、`--border-color`、`--reading-width`。mdBook 来源 commit、改动范围和 MPL-2.0 许可证见 [`NOTICE.md`](../theme/mdbook/NOTICE.md)。
 
 ## 9. DOM / JS 组件契约
 
-共用面板脚本不读取 PageView JSON，而是依赖 page 模板输出的 DOM。更换模板时必须同时维护这些约定。
+各主题的面板脚本不读取 PageView JSON，而是依赖 page 模板输出的 DOM。更换模板时必须同时维护这些约定。
 
 | DOM / 状态 | 用途 |
 | --- | --- |

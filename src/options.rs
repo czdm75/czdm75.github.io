@@ -1,4 +1,5 @@
-use crate::theme::{ThemeError, ThemeOptions};
+use crate::theme::ThemeOptions;
+use anyhow::{Context, Result};
 use clap::{Args, Parser, ValueEnum};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -6,30 +7,6 @@ use std::{
     path::{Path, PathBuf},
 };
 use typst::foundations::{Bytes, Dict, Value};
-
-type Result<T> = std::result::Result<T, OptionsError>;
-
-#[derive(Debug, thiserror::Error)]
-pub enum OptionsError {
-    #[error("{0}")]
-    Invalid(String),
-    #[error("read config {path}")]
-    ReadConfig { path: PathBuf, source: io::Error },
-    #[error("parse config {path}")]
-    ParseConfig {
-        path: PathBuf,
-        source: toml::de::Error,
-    },
-    #[error("parse --theme-option {key}")]
-    ParseThemeOption {
-        key: String,
-        source: toml::de::Error,
-    },
-    #[error(transparent)]
-    Theme(#[from] ThemeError),
-    #[error("read code theme {path}")]
-    ReadCodeTheme { path: PathBuf, source: io::Error },
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
 #[serde(rename_all = "kebab-case")]
@@ -146,16 +123,10 @@ impl Cli {
         );
         let mut options = match fs::read_to_string(&path) {
             Ok(source) => {
-                let mut config: Options =
-                    toml::from_str(&source).map_err(|source| OptionsError::ParseConfig {
-                        path: path.clone(),
-                        source,
-                    })?;
-                let base = path.parent().ok_or_else(|| {
-                    OptionsError::Invalid(format!(
-                        "config has no parent directory: {}",
-                        path.display()
-                    ))
+                let mut config: Options = toml::from_str(&source)
+                    .with_context(|| format!("parse config {}", path.display()))?;
+                let base = path.parent().with_context(|| {
+                    format!("config has no parent directory: {}", path.display())
                 })?;
                 config.input = base.join(config.input);
                 config.output = base.join(config.output);
@@ -163,14 +134,11 @@ impl Cli {
                 config.theme.directory = config.theme.directory.map(|value| base.join(value));
                 config
             }
-            Err(error) if self.config.is_none() && error.kind() == std::io::ErrorKind::NotFound => {
+            Err(error) if self.config.is_none() && error.kind() == io::ErrorKind::NotFound => {
                 Options::default()
             }
             Err(error) => {
-                return Err(OptionsError::ReadConfig {
-                    path,
-                    source: error,
-                });
+                return Err(error).with_context(|| format!("read config {}", path.display()));
             }
         };
         options.project_root = root.to_path_buf();
@@ -206,19 +174,14 @@ impl Cli {
         for entry in self.theme.options {
             let (key, value) = entry
                 .split_once('=')
-                .ok_or_else(|| OptionsError::Invalid("--theme-option requires KEY=VALUE".into()))?;
+                .context("--theme-option requires KEY=VALUE")?;
             #[derive(Deserialize)]
             #[serde(deny_unknown_fields)]
             struct ParsedValue {
                 value: toml::Value,
             }
-            let parsed: ParsedValue =
-                toml::from_str(&format!("value = {value}")).map_err(|source| {
-                    OptionsError::ParseThemeOption {
-                        key: key.to_owned(),
-                        source,
-                    }
-                })?;
+            let parsed: ParsedValue = toml::from_str(&format!("value = {value}"))
+                .with_context(|| format!("parse --theme-option {key}"))?;
             options.theme.set_option(key, parsed.value)?;
         }
         Ok(options)
@@ -239,7 +202,7 @@ impl Options {
             (Some(path), CodeRenderer::Typst) => {
                 let path = root.join(path);
                 let bytes = fs::read(&path)
-                    .map_err(|source| OptionsError::ReadCodeTheme { path, source })?;
+                    .with_context(|| format!("read code theme {}", path.display()))?;
                 Value::Bytes(Bytes::new(bytes))
             }
             _ => Value::Auto,
@@ -257,8 +220,6 @@ impl Options {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
     #[test]
     fn generic_cli_options_preserve_types_and_override_compatibility_aliases() -> Result<()> {

@@ -32,7 +32,7 @@ Typst 主题控制语法颜色，不自动应用代码块的前景色和背景�
 
 仓库主题位于 `theme/default/` 和 `theme/mdbook/`。默认主题保留系统明暗配色，通过 Google Fonts 加载 Noto Serif 与 Noto Serif SC，无法联网时回退到本机字体。mdBook 主题从上游固定版本提取配色变量和顶栏样式，适配本站 tree、toc 与首页组件，提供 Auto、Light、Rust、Coal、Navy、Ayu 配色。它使用本机字体，不加载 mdBook fonts、editor、代码高亮、搜索或正文增强脚本。来源版本及许可证见 [mdBook NOTICE](theme/mdbook/NOTICE.md)。
 
-两套主题共享 `theme/shared/content.css` 中的正文与首页基础排版，保留 Typst head、正文资源和编译期代码颜色；外围 CSS 独立维护。桌面侧栏可折叠，移动端初始收起；文件夹的手动展开/折叠状态在当前标签页内跨页面和刷新保留；未提供自定义 bundle 根页面时自动生成首页。目录和正文标题锚点始终由引擎准备；主题关闭 toc 只影响展示，不改变正文锚点。
+两套主题独立打包，各自包含模板、正文与首页样式以及交互脚本。两套主题均保留 Typst head、正文资源和编译期代码颜色。桌面侧栏可折叠，移动端初始收起；文件夹的手动展开/折叠状态在当前标签页内跨页面和刷新保留；未提供自定义 bundle 根页面时自动生成首页。目录和正文标题锚点始终由引擎准备；主题关闭 toc 只影响展示，不改变正文锚点。
 
 ```sh
 # mdBook 外壳，保留左右导航
@@ -47,7 +47,7 @@ cargo run -- --theme mdbook --site-tree=false --toc=false --output public-mdbook
 
 切换主题时建议使用新的输出目录，构建不会清理旧主题文件。
 
-例如 `content/cs/io/java-nio-1.typ` 输出 `public/cs/io/java-nio-1/index.html`。主题资源输出到 `public/_theme/<theme>/` 和 `public/_theme/shared/`，链接相对当前页面，可部署到子路径。Typst 的 head 样式和正文资源引用均保留。普通 HTML 标题会补齐不冲突的目录 ID；自定义 show rule 导致标题数量不一致时，仅使用能确认存在的原始锚点，其余目录项显示为文本。报告仍记录原始编译数据，不包含 assemble 补充的 ID。
+例如 `content/cs/io/java-nio-1.typ` 输出 `public/cs/io/java-nio-1/index.html`。主题资源输出到 `public/_theme/<theme>/`，链接相对当前页面，可部署到子路径。Typst 的 head 样式和正文资源引用均保留。普通 HTML 标题会补齐不冲突的目录 ID；自定义 show rule 导致标题数量不一致时，仅使用能确认存在的原始锚点，其余目录项显示为文本。报告仍记录原始编译数据，不包含 assemble 补充的 ID。
 
 输入为目录时，递归发现其中的 `.typ` / `.typst`，排序后按相对路径生成 `目录/文件名/index.html`。图片等资源由 Typst 在编译时读取。符号链接不参与发现；两个源文件映射到同一路由时提前报错。入口源码仅存在内存中，无需磁盘上的入口文件。
 

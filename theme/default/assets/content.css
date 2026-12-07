@@ -1,4 +1,5 @@
-/* Shared content typography. Historical sources: ../default/NOTICE.md. */
+/* Content typography. Historical sources: NOTICE.md. */
+article { font-family: "Noto Serif", "Noto Serif SC", Georgia, "Times New Roman", "Songti SC", STSong, SimSun, NSimSun, serif; }
 article :is(h1,h2,h3,h4,h5,h6) { font-weight: 600; line-height: 1.5; margin: 1.2em 0 .5em; }
 article p { margin: 0 0 1em; }
 article :is(ul,ol) { padding-left: 1.5em; }

@@ -6,72 +6,32 @@ mod source;
 mod theme;
 mod world;
 
-use crate::options::{Cli, Mode, Options, OptionsError};
+use crate::options::{Cli, Mode, Options};
 use crate::world::SiteWorld;
+use anyhow::{Context, Result, anyhow};
 use clap::Parser;
-use std::{
-    collections::BTreeMap,
-    error::Error,
-    io,
-    path::{Path, PathBuf},
-    process::ExitCode,
-};
-use typst::diag::SourceDiagnostic;
+use std::{collections::BTreeMap, path::Path, process::ExitCode};
 use typst_bundle::Bundle;
-
-#[derive(Debug, thiserror::Error)]
-enum CliError {
-    #[error("locate current directory")]
-    CurrentDir(#[source] io::Error),
-    #[error("resolve current directory {path}")]
-    Canonicalize { path: PathBuf, source: io::Error },
-    #[error("resolve build options")]
-    Options(#[from] OptionsError),
-    #[error(transparent)]
-    Build(#[from] BuildError),
-    #[error(transparent)]
-    Write(#[from] output::WriteError),
-}
-
-#[derive(Debug, thiserror::Error)]
-enum BuildError {
-    #[error("prepare Typst entry")]
-    Source(#[from] source::SourceError),
-    #[error("initialize Typst world")]
-    World(#[from] OptionsError),
-    #[error("compile Typst bundle\n{0:#?}")]
-    Compile(Vec<SourceDiagnostic>),
-    #[error("export Typst bundle\n{0:#?}")]
-    Export(Vec<SourceDiagnostic>),
-    #[error("assemble site")]
-    Assemble(#[from] assemble::AssembleError),
-    #[error("prepare raw page metadata")]
-    Metadata(#[from] output::MetadataError),
-    #[error("serialize ssg-report.json")]
-    Report(#[source] serde_json::Error),
-}
 
 fn main() -> ExitCode {
     match run(Cli::parse()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("Error: {error}");
-            let mut cause = error.source();
-            while let Some(error) = cause {
-                eprintln!("  caused by: {error}");
-                cause = error.source();
+            for cause in error.chain().skip(1) {
+                eprintln!("  caused by: {cause}");
             }
             ExitCode::FAILURE
         }
     }
 }
 
-fn run(cli: Cli) -> Result<(), CliError> {
-    let cwd = std::env::current_dir().map_err(CliError::CurrentDir)?;
+fn run(cli: Cli) -> Result<()> {
+    let cwd = std::env::current_dir().context("locate current directory")?;
     let cwd = cwd
         .canonicalize()
-        .map_err(|source| CliError::Canonicalize { path: cwd, source })?;
-    let options = cli.resolve(&cwd)?;
+        .with_context(|| format!("resolve current directory {}", cwd.display()))?;
+    let options = cli.resolve(&cwd).context("resolve build options")?;
     let files = build(&options, &options.input)?;
     output::write(&files, &options.output)?;
     println!(
@@ -83,28 +43,33 @@ fn run(cli: Cli) -> Result<(), CliError> {
 }
 
 /// Build all output files in memory from a content directory, summary, or bundle entry.
-fn build(options: &Options, root: &Path) -> Result<BTreeMap<String, Vec<u8>>, BuildError> {
+fn build(options: &Options, root: &Path) -> Result<BTreeMap<String, Vec<u8>>> {
     let project_root = &options.project_root;
-    let entry = source::prepare(project_root, root)?;
-    let world = SiteWorld::new(project_root, entry.id, entry.generated, options)?;
+    let entry = source::prepare(project_root, root).context("prepare Typst entry")?;
+    let world = SiteWorld::new(project_root, entry.id, entry.generated, options)
+        .context("initialize Typst world")?;
     let compiled = typst::compile::<Bundle>(&world);
     for warning in compiled.warnings {
         eprintln!("warning: {}", warning.message);
     }
     let bundle = compiled
         .output
-        .map_err(|errors| BuildError::Compile(errors.into_iter().collect()))?;
+        .map_err(|errors| anyhow!("compile Typst bundle\n{errors:#?}"))?;
     let pages = inspect::pages(&bundle);
-    let exported = output::export(&bundle)
-        .map_err(|errors| BuildError::Export(errors.into_iter().collect()))?;
+    let exported =
+        output::export(&bundle).map_err(|errors| anyhow!("export Typst bundle\n{errors:#?}"))?;
     let mut files = match options.mode {
-        Mode::Site => assemble::assemble(exported, &pages, &options.theme)?,
-        Mode::Raw => output::with_metadata(exported, &pages)?,
+        Mode::Site => {
+            assemble::assemble(exported, &pages, &options.theme).context("assemble site")?
+        }
+        Mode::Raw => {
+            output::with_metadata(exported, &pages).context("prepare raw page metadata")?
+        }
     };
     if options.report {
         files.insert(
             "ssg-report.json".into(),
-            output::report(&pages, options).map_err(BuildError::Report)?,
+            output::report(&pages, options).context("serialize ssg-report.json")?,
         );
     }
     Ok(files)

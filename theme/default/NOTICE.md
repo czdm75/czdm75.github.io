@@ -1,6 +1,6 @@
 # Theme provenance
 
-The site theme is maintained here as a single stylesheet, with its own tree navigation, TOC, index layout and Noto Serif typography. There is no upstream/adaptation layer.
+The site theme is maintained here as a standalone package, with its own tree navigation, TOC, index layout and Noto Serif typography. There is no upstream/adaptation layer.
 
 Earlier styling was derived from Kodama Project CSS embedded in:
 https://github.com/kodama-community/kodama-community.github.io/blob/b7c2c87a51631785e60c08818824b984fda5e6bb/publish/index.html

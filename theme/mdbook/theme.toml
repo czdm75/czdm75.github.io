@@ -1,16 +1,16 @@
-# Reuse shared components, then replace the page shell.
-template-dirs = ["../default/templates", "../shared", "templates"]
-stylesheets = ["_theme/mdbook/variables.css", "_theme/mdbook/chrome.css", "_theme/shared/content.css", "_theme/mdbook/main.css", "_theme/shared/embedded-toc.css"]
+# Templates and assets are local to this theme package.
+template-dirs = ["templates"]
+stylesheets = ["_theme/mdbook/variables.css", "_theme/mdbook/chrome.css", "_theme/mdbook/content.css", "_theme/mdbook/main.css", "_theme/mdbook/embedded-toc.css"]
 scripts = ["_theme/mdbook/panels.js", "_theme/mdbook/main.js"]
 
 [assets]
-"_theme/mdbook/variables.css" = "variables.css"
-"_theme/mdbook/chrome.css" = "chrome.css"
-"_theme/mdbook/main.css" = "main.css"
-"_theme/mdbook/main.js" = "main.js"
-"_theme/mdbook/panels.js" = "../default/main.js"
-"_theme/shared/content.css" = "../shared/content.css"
-"_theme/shared/embedded-toc.css" = "../shared/embedded-toc.css"
+"_theme/mdbook/variables.css" = "assets/variables.css"
+"_theme/mdbook/chrome.css" = "assets/chrome.css"
+"_theme/mdbook/main.css" = "assets/main.css"
+"_theme/mdbook/main.js" = "assets/main.js"
+"_theme/mdbook/panels.js" = "assets/panels.js"
+"_theme/mdbook/content.css" = "assets/content.css"
+"_theme/mdbook/embedded-toc.css" = "assets/embedded-toc.css"
 
 # Theme-owned defaults and optional validation rules.
 [defaults]

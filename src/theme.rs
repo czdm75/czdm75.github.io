@@ -1,3 +1,4 @@
+use anyhow::{Context, Result, bail, ensure};
 use handlebars::Handlebars;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -5,39 +6,6 @@ use std::{
     fs, io,
     path::{Component, Path, PathBuf},
 };
-
-type Result<T> = std::result::Result<T, ThemeError>;
-
-#[derive(Debug, thiserror::Error)]
-pub enum ThemeError {
-    #[error("{0}")]
-    Invalid(String),
-    #[error("locate current directory for theme lookup")]
-    CurrentDir(#[source] io::Error),
-    #[error("locate executable for theme lookup")]
-    CurrentExe(#[source] io::Error),
-    #[error("read {kind} {path}")]
-    Read {
-        kind: &'static str,
-        path: PathBuf,
-        source: io::Error,
-    },
-    #[error("parse theme manifest {path}")]
-    ParseManifest {
-        path: PathBuf,
-        source: toml::de::Error,
-    },
-    #[error("resolve template path {path}")]
-    TemplatePath {
-        path: PathBuf,
-        source: std::path::StripPrefixError,
-    },
-    #[error("register template {path}")]
-    RegisterTemplate {
-        path: PathBuf,
-        source: Box<handlebars::TemplateError>,
-    },
-}
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
@@ -68,19 +36,18 @@ impl ThemeOptions {
     /// Set a dynamic option using a dotted path (also used by CLI compatibility aliases).
     pub fn set_option(&mut self, path: &str, value: toml::Value) -> Result<()> {
         let parts: Vec<_> = path.split('.').collect();
-        if parts.iter().any(|part| part.is_empty()) {
-            return Err(ThemeError::Invalid(format!(
-                "theme option path cannot have empty segments: {path}"
-            )));
-        }
+        ensure!(
+            parts.iter().all(|part| !part.is_empty()),
+            "theme option path cannot have empty segments: {path}"
+        );
         let mut table = &mut self.options;
         for key in &parts[..parts.len() - 1] {
             let entry = table
                 .entry((*key).to_owned())
                 .or_insert_with(|| toml::Value::Table(toml::Table::new()));
-            table = entry.as_table_mut().ok_or_else(|| {
-                ThemeError::Invalid(format!("theme option parent must be a table: {path}"))
-            })?;
+            table = entry
+                .as_table_mut()
+                .with_context(|| format!("theme option parent must be a table: {path}"))?;
         }
         table.insert(parts[parts.len() - 1].to_owned(), value);
         Ok(())
@@ -151,15 +118,13 @@ fn merge_options(base: &mut toml::Table, overrides: &toml::Table) {
     }
 }
 
-fn validate_options(
-    options: &toml::Table,
-    schema: &BTreeMap<String, OptionRule>,
-) -> std::result::Result<(), String> {
+fn validate_options(options: &toml::Table, schema: &BTreeMap<String, OptionRule>) -> Result<()> {
     for (path, rule) in schema {
         let parts: Vec<_> = path.split('.').collect();
-        if parts.iter().any(|part| part.is_empty()) {
-            return Err(format!("invalid option-schema path: {path}"));
-        }
+        ensure!(
+            parts.iter().all(|part| !part.is_empty()),
+            "invalid option-schema path: {path}"
+        );
         let mut table = options;
         let mut found = None;
         for (index, key) in parts.iter().enumerate() {
@@ -169,7 +134,7 @@ fn validate_options(
             if index == parts.len() - 1 {
                 found = Some(value);
             } else {
-                table = value.as_table().ok_or_else(|| {
+                table = value.as_table().with_context(|| {
                     format!(
                         "theme.options.{} must be a table",
                         parts[..=index].join(".")
@@ -189,15 +154,11 @@ fn validate_options(
             OptionType::Table => value.is_table(),
             OptionType::Datetime => value.is_datetime(),
         };
-        if !matches {
-            return Err(format!("invalid type for theme.options.{path}"));
-        }
+        ensure!(matches, "invalid type for theme.options.{path}");
         if let Some(allowed) = &rule.allowed
             && !allowed.contains(value)
         {
-            return Err(format!(
-                "invalid value for theme.options.{path}: {value}; allowed values: {allowed:?}"
-            ));
+            bail!("invalid value for theme.options.{path}: {value}; allowed values: {allowed:?}");
         }
     }
     Ok(())
@@ -223,22 +184,20 @@ impl Theme {
             return Self::from_directory(directory, &options.options);
         }
         let mut components = Path::new(&options.name).components();
-        if !matches!(components.next(), Some(Component::Normal(_)))
-            || components.next().is_some()
-            || options.name.contains('\\')
-        {
-            return Err(ThemeError::Invalid(
-                "theme name must be a single directory name; use theme.directory for a path".into(),
-            ));
-        }
+        ensure!(
+            matches!(components.next(), Some(Component::Normal(_)))
+                && components.next().is_none()
+                && !options.name.contains('\\'),
+            "theme name must be a single directory name; use theme.directory for a path"
+        );
         let mut candidates = vec![
             std::env::current_dir()
-                .map_err(ThemeError::CurrentDir)?
+                .context("locate current directory for theme lookup")?
                 .join("theme")
                 .join(&options.name),
         ];
         if let Some(parent) = std::env::current_exe()
-            .map_err(ThemeError::CurrentExe)?
+            .context("locate executable for theme lookup")?
             .parent()
         {
             candidates.push(parent.join("theme").join(&options.name));
@@ -252,76 +211,59 @@ impl Theme {
         let directory = candidates
             .iter()
             .find(|path| path.is_dir())
-            .ok_or_else(|| {
-                ThemeError::Invalid(format!(
+            .with_context(|| {
+                format!(
                     "theme '{}' not found; set [theme].directory or --theme-dir",
                     options.name
-                ))
+                )
             })?;
         Self::from_directory(directory, &options.options)
     }
 
     fn from_directory(directory: &Path, overrides: &toml::Table) -> Result<Self> {
         let path = directory.join("theme.toml");
-        let source = fs::read_to_string(&path).map_err(|source| ThemeError::Read {
-            kind: "theme manifest",
-            path: path.clone(),
-            source,
-        })?;
-        let manifest: Manifest =
-            toml::from_str(&source).map_err(|source| ThemeError::ParseManifest {
-                path: path.clone(),
-                source,
-            })?;
+        let source = fs::read_to_string(&path)
+            .with_context(|| format!("read theme manifest {}", path.display()))?;
+        let manifest: Manifest = toml::from_str(&source)
+            .with_context(|| format!("parse theme manifest {}", path.display()))?;
         let mut options = manifest.defaults;
         merge_options(&mut options, overrides);
-        validate_options(&options, &manifest.option_schema).map_err(|source| {
-            ThemeError::Invalid(format!(
-                "validate theme options for {}: {source}",
-                path.display()
-            ))
-        })?;
+        validate_options(&options, &manifest.option_schema)
+            .with_context(|| format!("validate theme options for {}", path.display()))?;
         let mut templates = Handlebars::new();
         templates.set_strict_mode(true);
         for relative in &manifest.template_dirs {
             let root = directory.join(relative);
             register_templates(&mut templates, &root, &root)?;
         }
-        if templates.get_template("page").is_none() {
-            return Err(ThemeError::Invalid(format!(
-                "theme {} must provide page.hbs",
-                path.display()
-            )));
-        }
+        ensure!(
+            templates.get_template("page").is_some(),
+            "theme {} must provide page.hbs",
+            path.display()
+        );
         let mut assets = Vec::new();
         for (output, source) in &manifest.assets {
-            if !output.starts_with("_theme/")
-                || output.contains('\\')
-                || !Path::new(output)
-                    .components()
-                    .all(|c| matches!(c, Component::Normal(_)))
-            {
-                return Err(ThemeError::Invalid(format!(
-                    "theme asset output must be a normal relative path under _theme/: {output}"
-                )));
-            }
+            ensure!(
+                output.starts_with("_theme/")
+                    && !output.contains('\\')
+                    && Path::new(output)
+                        .components()
+                        .all(|c| matches!(c, Component::Normal(_))),
+                "theme asset output must be a normal relative path under _theme/: {output}"
+            );
             let path = directory.join(source);
-            let bytes = fs::read(&path).map_err(|source| ThemeError::Read {
-                kind: "theme asset",
-                path,
-                source,
-            })?;
+            let bytes =
+                fs::read(&path).with_context(|| format!("read theme asset {}", path.display()))?;
             assets.push(Asset {
                 path: output.clone(),
                 bytes,
             });
         }
         for resource in manifest.stylesheets.iter().chain(&manifest.scripts) {
-            if !manifest.assets.contains_key(resource) {
-                return Err(ThemeError::Invalid(format!(
-                    "theme resource is not declared in assets: {resource}"
-                )));
-            }
+            ensure!(
+                manifest.assets.contains_key(resource),
+                "theme resource is not declared in assets: {resource}"
+            );
         }
         let revision = format!(
             "{:x}",
@@ -347,46 +289,31 @@ fn register_templates(
     root: &Path,
     directory: &Path,
 ) -> Result<()> {
-    let read_error = |source| ThemeError::Read {
-        kind: "template directory",
-        path: directory.to_owned(),
-        source,
-    };
+    let read_context = || format!("read template directory {}", directory.display());
     let mut entries = fs::read_dir(directory)
-        .map_err(read_error)?
+        .with_context(read_context)?
         .collect::<io::Result<Vec<_>>>()
-        .map_err(read_error)?;
+        .with_context(read_context)?;
     entries.sort_by_key(|entry| entry.file_name());
     for entry in entries {
-        let kind = entry.file_type().map_err(read_error)?;
+        let kind = entry.file_type().with_context(read_context)?;
         let path = entry.path();
         if kind.is_dir() {
             register_templates(registry, root, &path)?;
         } else if kind.is_file() && path.extension().is_some_and(|ext| ext == "hbs") {
             let relative = path
                 .strip_prefix(root)
-                .map_err(|source| ThemeError::TemplatePath {
-                    path: path.clone(),
-                    source,
-                })?
+                .with_context(|| format!("resolve template path {}", path.display()))?
                 .with_extension("");
             let name = relative
                 .to_str()
-                .ok_or_else(|| {
-                    ThemeError::Invalid(format!("non-UTF-8 template path: {}", path.display()))
-                })?
+                .with_context(|| format!("non-UTF-8 template path: {}", path.display()))?
                 .replace('\\', "/");
-            let source = fs::read_to_string(&path).map_err(|source| ThemeError::Read {
-                kind: "template",
-                path: path.clone(),
-                source,
-            })?;
+            let source = fs::read_to_string(&path)
+                .with_context(|| format!("read template {}", path.display()))?;
             registry
                 .register_template_string(&name, source)
-                .map_err(|source| ThemeError::RegisterTemplate {
-                    path,
-                    source: Box::new(source),
-                })?;
+                .with_context(|| format!("register template {}", path.display()))?;
         }
     }
     Ok(())
@@ -395,8 +322,6 @@ fn register_templates(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
     #[test]
     fn dynamic_options_merge_recursively_validate_and_render_as_context() -> Result<()> {
@@ -452,9 +377,7 @@ enum = ["split", "embedded"]
             let error = Theme::load(&invalid)
                 .err()
                 .expect("schema must reject invalid options");
-            let ThemeError::Invalid(message) = error else {
-                panic!("expected theme option validation error, got {error}");
-            };
+            let message = format!("{error:#}");
             let expected = match path {
                 "toc.enabled" => "invalid type for theme.options.toc.enabled",
                 "toc.mode" => "invalid value for theme.options.toc.mode",

@@ -1,29 +1,10 @@
 use crate::{
     inspect::Page,
-    theme::{Theme, ThemeError, ThemeOptions, ThemeView},
+    theme::{Theme, ThemeOptions, ThemeView},
 };
+use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
-
-type Result<T> = std::result::Result<T, AssembleError>;
-
-#[derive(Debug, thiserror::Error)]
-pub enum AssembleError {
-    #[error("{0}")]
-    Invalid(String),
-    #[error(transparent)]
-    Theme(#[from] ThemeError),
-    #[error("invalid UTF-8 in page HTML for {path}")]
-    HtmlEncoding {
-        path: String,
-        source: std::str::Utf8Error,
-    },
-    #[error("render {path}")]
-    Render {
-        path: String,
-        source: Box<handlebars::RenderError>,
-    },
-}
 
 #[derive(Serialize)]
 struct PageView<'a> {
@@ -54,30 +35,24 @@ pub fn assemble(
     let tree = article_tree(pages);
     let revision = &theme.revision;
     for page in pages {
-        let bytes = files.get(&page.path).ok_or_else(|| {
-            AssembleError::Invalid(format!("missing page HTML for {}", page.path))
-        })?;
-        let html = std::str::from_utf8(bytes).map_err(|source| AssembleError::HtmlEncoding {
-            path: page.path.clone(),
-            source,
-        })?;
+        let bytes = files
+            .get(&page.path)
+            .with_context(|| format!("missing page HTML for {}", page.path))?;
+        let html = std::str::from_utf8(bytes)
+            .with_context(|| format!("invalid UTF-8 in page HTML for {}", page.path))?;
         let prefix = "../".repeat(page.path.matches('/').count());
         let view = article(html, page, &tree, &prefix, revision, &theme)?;
         let rendered = registry
             .render("page", &view)
-            .map_err(|source| AssembleError::Render {
-                path: page.path.clone(),
-                source: Box::new(source),
-            })?;
+            .with_context(|| format!("render {}", page.path))?;
         files.insert(page.path.clone(), rendered.into_bytes());
     }
     for asset in &theme.assets {
         let path = asset.path.as_str();
-        if files.contains_key(path) {
-            return Err(AssembleError::Invalid(format!(
-                "theme output conflicts with bundle file: {path}"
-            )));
-        }
+        ensure!(
+            !files.contains_key(path),
+            "theme output conflicts with bundle file: {path}"
+        );
         files.insert(path.into(), asset.bytes.clone());
     }
     if !files.contains_key("index.html") {
@@ -105,10 +80,7 @@ pub fn assemble(
             "index.html".into(),
             registry
                 .render("page", &view)
-                .map_err(|source| AssembleError::Render {
-                    path: "index.html".into(),
-                    source: Box::new(source),
-                })?
+                .context("render index.html")?
                 .into_bytes(),
         );
     }
@@ -123,23 +95,23 @@ fn article<'a>(
     revision: &'a str,
     theme: &Theme,
 ) -> Result<PageView<'a>> {
-    let missing = |part| AssembleError::Invalid(format!("missing HTML {part} for {}", page.path));
-    let head_start = html.find("<head>").ok_or_else(|| missing("head start"))? + 6;
-    let head_end = html.find("</head>").ok_or_else(|| missing("head end"))?;
-    let body_tag = html.find("<body").ok_or_else(|| missing("body tag"))?;
+    let missing = |part| format!("missing HTML {part} for {}", page.path);
+    let head_start = html.find("<head>").with_context(|| missing("head start"))? + 6;
+    let head_end = html.find("</head>").with_context(|| missing("head end"))?;
+    let body_tag = html.find("<body").with_context(|| missing("body tag"))?;
     let body_start = html[body_tag..]
         .find('>')
-        .ok_or_else(|| missing("body start"))?
+        .with_context(|| missing("body start"))?
         + body_tag
         + 1;
-    let body_end = html.rfind("</body>").ok_or_else(|| missing("body end"))?;
+    let body_end = html.rfind("</body>").with_context(|| missing("body end"))?;
     let lang = html
         .find("<html")
         .and_then(|i| html[i..].split('>').next())
         .and_then(|t| attribute(t, "lang"))
         .unwrap_or("zh");
     // The engine supplies stable anchors and outline data independently of presentation.
-    let (body_html, targets) = heading_targets(&html[body_start..body_end], page)?;
+    let (body_html, targets) = heading_targets(&html[body_start..body_end], page);
     let toc = toc_items(page, &targets, &mut 0, 0);
     let navigation = tree.view("", prefix, &page.path);
     Ok(PageView {
@@ -417,7 +389,7 @@ fn attribute<'a>(tag: &'a str, key: &str) -> Option<&'a str> {
         rest = tail;
     }
 }
-fn heading_targets(body: &str, page: &Page) -> Result<(String, Vec<Option<String>>)> {
+fn heading_targets(body: &str, page: &Page) -> (String, Vec<Option<String>>) {
     let tags = tags(body);
     let mut used: BTreeSet<String> = tags
         .iter()
@@ -437,7 +409,7 @@ fn heading_targets(body: &str, page: &Page) -> Result<(String, Vec<Option<String
                 *target = None;
             }
         }
-        return Ok((result, targets));
+        return (result, targets);
     }
     let mut insertions = Vec::new();
     for (i, (s, e, _)) in headings.iter().enumerate() {
@@ -456,7 +428,7 @@ fn heading_targets(body: &str, page: &Page) -> Result<(String, Vec<Option<String
     for (pos, text) in insertions.into_iter().rev() {
         result.insert_str(pos, &text);
     }
-    Ok((result, targets))
+    (result, targets)
 }
 pub(crate) fn escape_url(s: &str) -> String {
     let mut out = String::new();
@@ -474,7 +446,6 @@ pub(crate) fn escape_url(s: &str) -> String {
 mod tests {
     use super::*;
 
-    type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
     use crate::inspect::{Heading, PageKind};
 
     fn load_theme(name: &str) -> Result<Theme> {
@@ -798,13 +769,12 @@ mod tests {
         assert_eq!(items[1].url.as_deref(), Some("#last"));
     }
     #[test]
-    fn custom_heading_output_does_not_get_guessed_targets() -> Result<()> {
+    fn custom_heading_output_does_not_get_guessed_targets() {
         let (body, targets) = heading_targets(
             "<script>const x='<h2>fake</h2>';</script><h2>one</h2>",
             &page(),
-        )?;
+        );
         assert!(!body.contains("ssg-heading"));
         assert!(targets.iter().all(Option::is_none));
-        Ok(())
     }
 }

@@ -1,32 +1,19 @@
+use anyhow::{Context, Result, bail, ensure};
 use std::{
     collections::BTreeMap,
-    fs, io,
+    fs,
     path::{Path, PathBuf},
 };
 use typst::foundations::{Repr, Str};
-use typst::syntax::{FileId, PathError, RootedPath, VirtualPath, VirtualRoot};
-
-type Result<T> = std::result::Result<T, SourceError>;
-
-#[derive(Debug, thiserror::Error)]
-pub enum SourceError {
-    #[error("{0}")]
-    Invalid(String),
-    #[error("input path {path}")]
-    InputPath { path: PathBuf, source: io::Error },
-    #[error("read {path}")]
-    ReadDirectory { path: PathBuf, source: io::Error },
-    #[error("invalid Typst source path")]
-    VirtualPath(#[from] PathError),
-}
+use typst::syntax::{FileId, RootedPath, VirtualPath, VirtualRoot};
 
 fn relative_to<'a>(path: &'a Path, root: &Path) -> Result<&'a Path> {
-    path.strip_prefix(root).map_err(|_| {
-        SourceError::Invalid(format!(
+    path.strip_prefix(root).with_context(|| {
+        format!(
             "input must be inside project root: {} is outside {}",
             path.display(),
             root.display()
-        ))
+        )
     })
 }
 
@@ -39,15 +26,12 @@ pub fn prepare(root: &Path, input: &Path) -> Result<Entry> {
     let path = root.join(input);
     let input = path
         .canonicalize()
-        .map_err(|source| SourceError::InputPath { path, source })?;
+        .with_context(|| format!("input path {}", path.display()))?;
     let relative = relative_to(&input, root)?;
     let input = if input.is_file() && input.file_name().is_some_and(|name| name == "summary.typ") {
-        input.parent().ok_or_else(|| {
-            SourceError::Invalid(format!(
-                "summary has no parent directory: {}",
-                input.display()
-            ))
-        })?
+        input
+            .parent()
+            .with_context(|| format!("summary has no parent directory: {}", input.display()))?
     } else if input.is_file() {
         return Ok(Entry {
             id: file_id(relative)?,
@@ -57,12 +41,11 @@ pub fn prepare(root: &Path, input: &Path) -> Result<Entry> {
         &input
     };
     let files = discover(input, input)?;
-    if files.is_empty() && !input.join("summary.typ").is_file() {
-        return Err(SourceError::Invalid(format!(
-            "no Typst articles found in {}",
-            input.display()
-        )));
-    }
+    ensure!(
+        !files.is_empty() || input.join("summary.typ").is_file(),
+        "no Typst articles found in {}",
+        input.display()
+    );
     // The entry exists only in memory. No generated source is written into the repository.
     Ok(Entry {
         id: file_id(Path::new(".ssg-entry.typ"))?,
@@ -102,13 +85,10 @@ fn generate(root: &Path, input: &Path, files: BTreeMap<PathBuf, PathBuf>) -> Res
 
 fn discover(root: &Path, dir: &Path) -> Result<BTreeMap<PathBuf, PathBuf>> {
     let mut files = BTreeMap::new();
-    let read_error = |source| SourceError::ReadDirectory {
-        path: dir.to_owned(),
-        source,
-    };
-    for entry in fs::read_dir(dir).map_err(read_error)? {
-        let entry = entry.map_err(read_error)?;
-        let kind = entry.file_type().map_err(read_error)?;
+    let read_context = || format!("read {}", dir.display());
+    for entry in fs::read_dir(dir).with_context(read_context)? {
+        let entry = entry.with_context(read_context)?;
+        let kind = entry.file_type().with_context(read_context)?;
         let path = entry.path();
         let discovered = if kind.is_dir() {
             discover(root, &path)?
@@ -129,10 +109,7 @@ fn discover(root: &Path, dir: &Path) -> Result<BTreeMap<PathBuf, PathBuf>> {
         };
         for (route, source) in discovered {
             if files.insert(route.clone(), source).is_some() {
-                return Err(SourceError::Invalid(format!(
-                    "duplicate article route: {}",
-                    route.display()
-                )));
+                bail!("duplicate article route: {}", route.display());
             }
         }
     }
@@ -140,10 +117,12 @@ fn discover(root: &Path, dir: &Path) -> Result<BTreeMap<PathBuf, PathBuf>> {
 }
 fn utf8(path: &Path) -> Result<&str> {
     path.to_str()
-        .ok_or_else(|| SourceError::Invalid(format!("non-UTF-8 source path: {}", path.display())))
+        .with_context(|| format!("non-UTF-8 source path: {}", path.display()))
 }
 fn file_id(path: &Path) -> Result<FileId> {
-    Ok(RootedPath::new(VirtualRoot::Project, VirtualPath::new(utf8(path)?)?).intern())
+    let virtual_path = VirtualPath::new(utf8(path)?)
+        .with_context(|| format!("invalid Typst source path {}", path.display()))?;
+    Ok(RootedPath::new(VirtualRoot::Project, virtual_path).intern())
 }
 fn literal(text: &str) -> String {
     Str::from(text).repr().to_string()
@@ -152,8 +131,6 @@ fn literal(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
     #[test]
     fn discovers_sorted_articles_and_rejects_route_collisions() -> Result<()> {

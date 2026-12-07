@@ -17,6 +17,7 @@
     "distributed/hadoop-basic.typ",
     "distributed/spark-rdd.typ",
     "distributed/spark-sql.typ",
+    "distributed/spark-tuning-cases.typ",
   )),
   (path: "math", title: "数学与统计", collapsed: true),
   (path: "notes", title: "读书笔记", children: (
