@@ -158,7 +158,7 @@ type = "boolean"
 
 正文仍是标准 Typst，不要求引入基础库。现有文章可以保留 `#let meta = (...)`；不导出 `meta` 的文章也能由生成的入口包装成页面，元数据默认为空。`tests/fixtures/articles/bare.typ` 演示没有库依赖的正文及可查询的自定义 metadata。
 
-未提供 `summary.typ` 时，将输入目录下每个 Typst 文件当作文章（输入目录根部的 `summary.typ` 保留为导航配置）；共用基础库应放在文章目录之外。Rust 负责文件发现与路由，`src/bundle.typ` 负责文章包装，`src/render.typ` 统一应用 Typst 渲染设置。高亮模式由入口应用，作者自身的局部设置可以覆盖它。Rust 报告中的 `type: page` 是默认约定，尚未实现其他文章类型。
+目录模式将每个 Typst 文件当作文章，包括 `summary.typ`；共用基础库应放在文章目录之外。Rust 负责文件发现与路由，`src/bundle.typ` 负责文章包装，`src/render.typ` 统一应用 Typst 渲染设置。高亮模式由入口应用，作者自身的局部设置可以覆盖它。Rust 报告中的 `type: page` 是默认约定，尚未实现其他文章类型。
 
 本阶段不实现基础库、客户端高亮脚本、章节折叠或反向链接。未来基础库可以用标准 `metadata` 元素暴露可选扩展的数据，而不改变普通正文的写法。
 
@@ -178,7 +178,7 @@ cargo doc --no-deps --document-private-items --open
 
 - `main.rs`：串联输入准备、编译、提取、导出、assemble 与写出。
 - `options.rs`：引擎配置、TOML 加载、路径解析及 CLI 覆盖合并。
-- `source.rs`：发现文章、检查路由冲突、生成内存入口；`summary.typ` 展开可选导航清单。
+- `source.rs`：发现文章、检查路由冲突、生成内存入口，或直接使用指定的 bundle 文件。
 - `world.rs`：Typst 环境和内存入口加载。
 - `inspect.rs`：metadata、TOC 和代码的独立查询函数。
 - `assemble.rs`：页面组装、目录数据与锚点、导航数据和首页。
@@ -193,36 +193,15 @@ cargo doc --no-deps --document-private-items --open
 
 所有页面共享左侧文章树，默认按输入目录的相对目录分组，目录使用文件夹名，文章使用 `meta.title`，缺失时尝试首个且唯一的 H1，再回退到文件名（不含扩展名），当前文章高亮。右侧为本页 TOC。侧栏内部按钮可分别折叠内容，收起后保留展开按钮，桌面偏好保存在浏览器本地。1100px 及以下默认收起，点击按钮打开侧边面板，同一时间只展开一侧，Escape 可关闭。目录分支使用原生 details，可独立折叠。无自定义根页面时，自动生成带文章数量、主题分组和路径的首页。
 
-### 自定义 summary.typ
+### 显式指定导航入口
 
-在输入目录根部添加 `summary.typ` 并导出 `summary` 数组，即可指定要编译的文章、导航分组、显示标题与顺序。该文件通过 Typst 正常求值，可以使用变量和表达式；它自身不会生成页面。未添加该文件时，保持自动发现所有文章的行为。
+本仓库在 `typst-ssg.toml` 中设置了 `input = "summary.typ"`，也可以运行 `cargo run -- --input summary.typ`。这个文件是完整的 Typst bundle 入口，可以任意命名。只导出 `summary` 数组不会生成页面。
 
-例如 `content/summary.typ`：
+根目录的 [summary.typ](summary.typ) 从 `summary` 数组构造文章列表，用 `select-summary` 生成导航，再调用 `bundle` 输出页面。添加文章时，在相应分组的 `children` 中列出相对 `content/` 的文件路径。连续编号的章节用 `chapters("ddia", 4)` 这样的表达式列出。修改数组顺序即可调整首页和侧栏顺序。
 
-```typst
-#let summary = (
-  (title: "编程语言", children: (
-    (path: "pl/monad-scala-perspective.typ", title: "从 Scala 理解 Monad"),
-    "pl/lambda-calculus-y-combinator.typ",
-    "pl/scala-currying-partials.typ",
-  )),
-  (path: "notes", title: "读书笔记", children: (
-    (path: "notes/ddia", title: "数据密集型应用"),
-    "notes/intro-algo",
-  )),
-  "math",
-)
-```
-
-- 页面用源文件路径表示：字符串形式使用文章 `meta.title`；字典形式可以通过 `title` 覆盖导航标题。未定义文章标题时尝试首个且唯一的 H1，仍无标题则使用文件名。
-- 分组支持 `collapsed: true`，控制侧栏中该文件夹的初始折叠状态；默认 `false`（展开），可点击展开或折叠。手动分组和自动展开的目录均支持，选项只作用于该分组，不向内部子目录继承；首页列表仍完整展示。例如 `(path: "notes/ddia", title: "设计数据密集型应用", collapsed: true)`。当前 `content/summary.typ` 将所有最末层文件夹设为默认折叠，上层分类保持展开。
-- 分组用 `children` 数组表示，可任意嵌套和重组文章。分组标题优先使用 `title`，否则使用 `path` 最后一段的文件夹名。`path` 不限制其 children，也不改变 children 的路径解析。
-- **所有路径都相对输入目录**，使用 `/` 分隔，文章路径包含 `.typ` 或 `.typst` 扩展名。文章和分组按照数组中的顺序显示，允许页面与分组交错排列，首页和侧栏使用相同顺序。
-- 目录项不写 `children` 时，自动递归选择该目录下所有文章，按相对路径的字典序排列并保留内部子目录。目录标题可覆盖，内部目录默认用文件夹名，文章默认用 `meta.title`。目录路径末尾可带 `/`；`"."` 可展开整个输入目录。
-- 有 summary 时只编译清单直接列出或由目录展开选中的文章；未选中的文章不参与编译。缺失或没有文章的路径、重复选中同一篇文章会报错。
-- 导航重组和标题覆盖不改变文章 URL、文章内容或文档标题。`--input path/to/bundle.typ` 显式入口继续由该 bundle 自己决定输出，不自动加载 summary。
-
-例如只想把 `notes` 显示为「读书笔记」，并保留其中的自动排序，可以写 `#let summary = ((path: "notes", title: "读书笔记"),)`。注意这会只选择 `notes` 下的文章；其他目录需另外列出。输出目录不会清理旧文件，删掉清单中的文章后应清理旧输出再发布。
+- 字符串表示文章路径，默认使用文章标题。用 `(path: "pl/monad-scala-perspective.typ", title: "从 Scala 理解 Monad")` 可单独覆盖导航标题。
+- 分组用 `children` 数组嵌套，`collapsed: true` 表示初始折叠。分组不改变文章 URL。
+- 运行 `cargo run -- --input content` 可直接发现目录中的所有文章。目录模式下，`content/summary.typ` 会生成 `summary/index.html`。建议把自定义入口放在文章目录之外。
 
 ## 页面模板
 

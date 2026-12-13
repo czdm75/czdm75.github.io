@@ -1,4 +1,4 @@
-use crate::options::BuildOptions;
+use crate::{options::BuildOptions, source::Entry};
 use anyhow::Result;
 use std::path::Path;
 use typst::diag::FileResult;
@@ -57,16 +57,15 @@ impl World for SiteWorld {
 }
 
 impl SiteWorld {
-    pub fn new(
-        root: &Path,
-        main: FileId,
-        generated: Option<String>,
-        options: &BuildOptions,
-    ) -> Result<Self> {
+    pub fn new(root: &Path, entry: Entry, options: &BuildOptions) -> Result<Self> {
         let mut fonts = FontStore::new();
         fonts.extend(typst_kit::fonts::embedded());
         fonts.extend(typst_kit::fonts::system());
         let inputs = options.inputs(root)?;
+        let (main, generated) = match entry {
+            Entry::UserDefined(id) => (id, None),
+            Entry::Generated { id, text } => (id, Some(Source::new(id, text))),
+        };
         Ok(Self {
             library: Library::builder()
                 .with_features(Features::all())
@@ -84,7 +83,7 @@ impl SiteWorld {
             time: Time::system(),
             fonts,
             main,
-            generated: generated.map(|text| Source::new(main, text)),
+            generated,
         })
     }
 }

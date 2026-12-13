@@ -17,9 +17,9 @@ fn relative_to<'a>(path: &'a Path, root: &Path) -> Result<&'a Path> {
     })
 }
 
-pub struct Entry {
-    pub id: FileId,
-    pub generated: Option<String>,
+pub enum Entry {
+    UserDefined(FileId),
+    Generated { id: FileId, text: String },
 }
 
 pub fn prepare(root: &Path, input: &Path) -> Result<Entry> {
@@ -27,59 +27,36 @@ pub fn prepare(root: &Path, input: &Path) -> Result<Entry> {
     let input = path
         .canonicalize()
         .with_context(|| format!("input path {}", path.display()))?;
-    let input = if input.is_file() {
-        if input.file_name().is_some_and(|name| name == "summary.typ") {
-            input
-                .parent()
-                .with_context(|| format!("summary has no parent directory: {}", input.display()))?
-        } else {
-            let relative = relative_to(&input, root)?;
-            return Ok(Entry {
-                id: file_id(relative)?,
-                generated: None,
-            });
-        }
-    } else {
-        &input
-    };
-    let files = discover(input, input)?;
+    if input.is_file() {
+        return Ok(Entry::UserDefined(file_id(relative_to(&input, root)?)?));
+    }
+    let files = discover(&input, &input)?;
     ensure!(
-        !files.is_empty() || input.join("summary.typ").is_file(),
+        !files.is_empty(),
         "no Typst articles found in {}",
         input.display()
     );
     // The entry exists only in memory. No generated source is written into the repository.
-    Ok(Entry {
+    Ok(Entry::Generated {
         id: file_id(Path::new(".ssg-entry.typ"))?,
-        generated: Some(generate(root, input, files)?),
+        text: generate(root, files)?,
     })
 }
 
-fn generate(root: &Path, input: &Path, files: BTreeMap<PathBuf, PathBuf>) -> Result<String> {
+fn generate(root: &Path, files: BTreeMap<PathBuf, PathBuf>) -> Result<String> {
     let articles = files
         .into_iter()
         .map(|(route, file)| -> Result<String> {
             let source = format!("/{}", utf8(relative_to(&file, root)?)?);
             Ok(format!(
-                "  (source: {}, output: {}, path: {}),\n",
+                "  (source: {}, output: {}),\n",
                 literal(&source),
-                literal(utf8(&route)?),
-                literal(utf8(relative_to(&file, input)?)?)
+                literal(utf8(&route)?)
             ))
         })
         .collect::<Result<String>>()?;
-    let summary = input.join("summary.typ");
-    let selection = if summary.is_file() {
-        format!(
-            "{}\n#import {}: summary\n#let articles = select-summary(summary, articles)\n",
-            include_str!("summary.typ"),
-            literal(&format!("/{}", utf8(relative_to(&summary, root)?)?)),
-        )
-    } else {
-        String::new()
-    };
     Ok(format!(
-        "{}\n#let articles = (\n{articles});\n{selection}{}",
+        "{}\n#let articles = (\n{articles});\n{}\n#bundle(articles, render)",
         include_str!("render.typ"),
         include_str!("bundle.typ")
     ))
@@ -94,8 +71,6 @@ fn discover(root: &Path, dir: &Path) -> Result<BTreeMap<PathBuf, PathBuf>> {
         let path = entry.path();
         let discovered = if kind.is_dir() {
             discover(root, &path)?
-        } else if path == root.join("summary.typ") {
-            continue;
         } else if kind.is_file()
             && matches!(
                 path.extension().and_then(|s| s.to_str()),
@@ -142,8 +117,9 @@ mod tests {
         fs::write(root.join("content/nested/a.typ"), "= A")?;
         fs::write(root.join("content/ignored.txt"), "ignored")?;
         let root = root.canonicalize()?;
-        let entry = prepare(&root, Path::new("content"))?;
-        let source = entry.generated.unwrap();
+        let Entry::Generated { text: source, .. } = prepare(&root, Path::new("content"))? else {
+            bail!("expected a generated entry for a content directory");
+        };
         assert!(source.find("nested/a.typ").unwrap() < source.find("z.typst").unwrap());
         assert!(source.contains("nested/a/index.html"));
         assert!(!source.contains("ignored.txt"));

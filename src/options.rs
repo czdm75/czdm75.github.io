@@ -1,4 +1,20 @@
-use crate::theme::{ThemeOptions, set_option};
+//! Configuration sources and how they combine:
+//!
+//! ```text
+//! TOML file ---------> Config
+//!                      `-- theme: ThemeOptions (the [theme] section)
+//!
+//! Command-line args -> Cli
+//!                      `-- theme: ThemeOverrides (the theme flags)
+//!
+//! Config       + Cli       ---------> BuildOptions
+//! Config.theme + Cli.theme ---------> ThemeOptions
+//! ```
+//!
+//! `Config` supplies defaults for omitted TOML fields. CLI flags take precedence
+//! when resolving build settings and applying theme overrides.
+
+use crate::theme::set_option;
 use anyhow::{Context, Result};
 use clap::{Args, Parser, ValueEnum};
 use serde::{Deserialize, Serialize};
@@ -33,14 +49,14 @@ pub enum Mode {
 #[derive(Debug, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
 struct Config {
-    pub mode: Mode,
-    pub input: PathBuf,
-    pub output: PathBuf,
-    pub math: MathFormat,
-    pub code_renderer: CodeRenderer,
-    pub code_theme: Option<PathBuf>,
-    pub report: bool,
-    pub theme: ThemeOptions,
+    mode: Mode,
+    input: PathBuf,
+    output: PathBuf,
+    math: MathFormat,
+    code_renderer: CodeRenderer,
+    code_theme: Option<PathBuf>,
+    report: bool,
+    theme: ThemeOptions,
 }
 
 impl Default for Config {
@@ -58,6 +74,33 @@ impl Default for Config {
     }
 }
 
+impl Config {
+    fn load(root: &Path, explicit_path: Option<&Path>) -> Result<Self> {
+        let path = root.join(explicit_path.unwrap_or(Path::new("typst-ssg.toml")));
+        match fs::read_to_string(&path) {
+            Ok(source) => Self::parse_toml(&source, &path),
+            Err(error) if explicit_path.is_none() && error.kind() == io::ErrorKind::NotFound => {
+                Ok(Self::default())
+            }
+            Err(error) => Err(error).with_context(|| format!("read config {}", path.display())),
+        }
+    }
+
+    /// Parse the file and resolve its paths relative to the directory containing it.
+    fn parse_toml(source: &str, path: &Path) -> Result<Self> {
+        let mut config: Self =
+            toml::from_str(source).with_context(|| format!("parse config {}", path.display()))?;
+        let base = path
+            .parent()
+            .with_context(|| format!("config has no parent directory: {}", path.display()))?;
+        config.input = base.join(config.input);
+        config.output = base.join(config.output);
+        config.code_theme = config.code_theme.map(|path| base.join(path));
+        config.theme.directory = config.theme.directory.map(|path| base.join(path));
+        Ok(config)
+    }
+}
+
 #[derive(Debug)]
 pub struct BuildOptions {
     pub project_root: PathBuf,
@@ -68,6 +111,24 @@ pub struct BuildOptions {
     pub code_renderer: CodeRenderer,
     pub code_theme: Option<PathBuf>,
     pub report: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct ThemeOptions {
+    pub name: String,
+    pub directory: Option<PathBuf>,
+    pub options: toml::Table,
+}
+
+impl Default for ThemeOptions {
+    fn default() -> Self {
+        Self {
+            name: "default".into(),
+            directory: None,
+            options: toml::Table::new(),
+        }
+    }
 }
 
 #[derive(Debug, Default, Args)]
@@ -102,7 +163,7 @@ pub struct Cli {
     mode: Option<Mode>,
     #[command(flatten)]
     theme: ThemeOverrides,
-    /// Content directory, summary.typ, or an explicit Typst bundle entry point.
+    /// Content directory or an explicit Typst bundle entry point.
     #[arg(long)]
     input: Option<PathBuf>,
     /// Directory for exported files.
@@ -123,42 +184,16 @@ pub struct Cli {
 }
 
 impl Cli {
-    pub fn resolve(self, root: &Path) -> Result<(BuildOptions, ThemeOptions)> {
-        // find toml config file path
-        let path = root.join(
-            self.config
-                .as_deref()
-                .unwrap_or(Path::new("typst-ssg.toml")),
-        );
+    pub fn resolve(self) -> Result<(BuildOptions, ThemeOptions)> {
+        let cwd = std::env::current_dir().context("locate current directory")?;
+        let root = cwd
+            .canonicalize()
+            .with_context(|| format!("resolve current directory {}", cwd.display()))?;
+        self.resolve_from(&root).context("resolve build options")
+    }
 
-        // parse toml config
-        let config = match fs::read_to_string(&path) {
-            Ok(source) => {
-                let config: Config = toml::from_str(&source)
-                    .with_context(|| format!("parse config {}", path.display()))?;
-                let base = path.parent().with_context(|| {
-                    format!("config has no parent directory: {}", path.display())
-                })?;
-                Config {
-                    input: base.join(config.input),
-                    output: base.join(config.output),
-                    code_theme: config.code_theme.map(|value| base.join(value)),
-                    theme: ThemeOptions {
-                        directory: config.theme.directory.map(|value| base.join(value)),
-                        ..config.theme
-                    },
-                    ..config
-                }
-            }
-            Err(error) if self.config.is_none() && error.kind() == io::ErrorKind::NotFound => {
-                Config::default()
-            }
-            Err(error) => {
-                return Err(error).with_context(|| format!("read config {}", path.display()));
-            }
-        };
-
-        // build options from toml
+    fn resolve_from(self, root: &Path) -> Result<(BuildOptions, ThemeOptions)> {
+        let config = Config::load(root, self.config.as_deref())?;
         let build = self.resolve_build_options(root, &config);
         let theme = self.theme.resolve(config.theme)?;
         Ok((build, theme))
@@ -266,7 +301,7 @@ mod tests {
             "--theme-option=tags=[\"a\",\"b\"]",
             "--theme-option=toc.mode=\"custom-mode\"",
         ])?
-        .resolve(&std::env::temp_dir())?;
+        .resolve_from(&std::env::temp_dir())?;
         let values = &theme.options;
         assert_eq!(values["site-tree"].as_bool(), Some(true));
         assert_eq!(values["toolbar"]["enabled"].as_bool(), Some(false));
@@ -281,7 +316,7 @@ mod tests {
         ] {
             assert!(
                 Cli::try_parse_from(["typst-ssg", argument])?
-                    .resolve(&std::env::temp_dir())
+                    .resolve_from(&std::env::temp_dir())
                     .is_err()
             );
         }
@@ -291,7 +326,7 @@ mod tests {
                 "--theme-option=x=false",
                 "--theme-option=x.child=true"
             ])?
-            .resolve(&std::env::temp_dir())
+            .resolve_from(&std::env::temp_dir())
             .is_err()
         );
         Ok(())
@@ -320,7 +355,7 @@ mode = "embedded"
 "#;
         fs::write(root.join("typst-ssg.toml"), source)?;
         fs::write(root.join("config/site.toml"), source)?;
-        let (options, theme) = Cli::try_parse_from(["typst-ssg"])?.resolve(&root)?;
+        let (options, theme) = Cli::try_parse_from(["typst-ssg"])?.resolve_from(&root)?;
         assert_eq!(options.mode, Mode::Raw);
         assert_eq!(options.input, root.join("articles"));
         assert_eq!(options.output, root.join("build"));
@@ -348,7 +383,7 @@ mode = "embedded"
             "--toc-mode=split",
             "--report=false",
         ])?
-        .resolve(&root)?;
+        .resolve_from(&root)?;
         assert_eq!(options.mode, Mode::Site);
         assert_eq!(options.input, root.join("config/articles"));
         assert_eq!(options.output, PathBuf::from("cli-output"));
@@ -364,13 +399,13 @@ mode = "embedded"
         // Bare --report keeps its existing meaning even with the new optional boolean.
         assert!(
             Cli::try_parse_from(["typst-ssg", "--report"])?
-                .resolve(&root)?
+                .resolve_from(&root)?
                 .0
                 .report
         );
         let (options, _) =
             Cli::try_parse_from(["typst-ssg", "--input=cli-input", "--code-theme=cli.tmTheme"])?
-                .resolve(&root)?;
+                .resolve_from(&root)?;
         assert_eq!(options.input, PathBuf::from("cli-input"));
         assert_eq!(options.code_theme, Some(PathBuf::from("cli.tmTheme")));
         fs::remove_dir_all(root)?;
@@ -393,15 +428,15 @@ mode = "embedded"
         let root =
             std::env::temp_dir().join(format!("typst-ssg-config-errors-{}", std::process::id()));
         fs::create_dir_all(&root)?;
-        let (defaults, _) = Cli::try_parse_from(["typst-ssg"])?.resolve(&root)?;
+        let (defaults, _) = Cli::try_parse_from(["typst-ssg"])?.resolve_from(&root)?;
         assert_eq!(defaults.input, PathBuf::from("content"));
         let error = Cli::try_parse_from(["typst-ssg", "--config=missing.toml"])?
-            .resolve(&root)
+            .resolve_from(&root)
             .unwrap_err();
         assert!(error.to_string().contains("missing.toml"));
         fs::write(root.join("typst-ssg.toml"), "invalid = true")?;
         let error = Cli::try_parse_from(["typst-ssg"])?
-            .resolve(&root)
+            .resolve_from(&root)
             .unwrap_err();
         assert!(error.to_string().contains("parse config"));
         fs::remove_dir_all(root)?;
@@ -437,7 +472,7 @@ mode = "embedded"
     fn selects_theme_and_independent_navigation_components() {
         let (_, defaults) = Cli::try_parse_from(["typst-ssg"])
             .unwrap()
-            .resolve(&std::env::temp_dir())
+            .resolve_from(&std::env::temp_dir())
             .unwrap();
         assert_eq!(defaults.name, "default");
         assert!(defaults.options.is_empty());
@@ -450,7 +485,7 @@ mode = "embedded"
             "--toc-mode=embedded",
         ])
         .unwrap()
-        .resolve(&std::env::temp_dir())
+        .resolve_from(&std::env::temp_dir())
         .unwrap();
         assert_eq!(theme.name, "mdbook");
         assert_eq!(theme.options["site-tree"].as_bool(), Some(false));

@@ -1,6 +1,6 @@
 # Engine settings. Paths are relative to this configuration file.
 mode = "site"
-input = "content"
+input = "summary.typ"
 output = "public"
 math = "mathml"
 code-renderer = "typst"

@@ -1,6 +1,7 @@
 use crate::{
     inspect::Page,
-    theme::{Theme, ThemeOptions, ThemeView},
+    options::ThemeOptions,
+    theme::{Theme, ThemeView},
 };
 use anyhow::{Context, Result, ensure};
 use serde::Serialize;

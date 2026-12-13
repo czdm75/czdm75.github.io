@@ -153,8 +153,8 @@ fn run(input: &str, output: &Path, mode: &str) -> serde_json::Value {
 #[test]
 fn bundle_metadata_headings_and_highlight_modes() {
     let temp = std::env::temp_dir().join(format!("typst-ssg-test-{}", std::process::id()));
-    let compiled = run("content", &temp.join("compiled"), "typst");
-    let client = run("content", &temp.join("client"), "highlight-js");
+    let compiled = run("summary.typ", &temp.join("compiled"), "typst");
+    let client = run("summary.typ", &temp.join("client"), "highlight-js");
     assert!(compiled["pages"].as_array().unwrap().len() > 6);
     let page = compiled["pages"]
         .as_array()
@@ -438,8 +438,24 @@ fn summary_selects_orders_and_renames_navigation() {
         "#panic(\"excluded article\")",
     )
     .unwrap();
-    fs::write(
-        root.join("content/summary.typ"),
+    let write_entry = |summary: &str| {
+        let entry = [
+            include_str!("../src/render.typ"),
+            include_str!("../src/bundle.typ"),
+            include_str!("../src/summary.typ"),
+            summary,
+            r#"
+#let articles = ("a.typ", "auto/a.typ", "auto/nested/c.typ", "auto/z.typst", "b.typ", "c.typ", "ignored.typ").map(path => (
+  path: path,
+  source: "/content/" + path,
+  output: path.replace(regex("[.]typ(st)?$"), "/index.html"),
+))
+#bundle(select-summary(summary, articles), render)
+"#,
+        ].join("\n");
+        fs::write(root.join("content/summary.typ"), entry).unwrap();
+    };
+    write_entry(
         r#"
 #let summary = (
   (title: "Manual <group>", children: (
@@ -450,12 +466,11 @@ fn summary_selects_orders_and_renames_navigation() {
   (title: "Manual <group>", collapsed: true, children: ("c.typ",)),
 )
 "#,
-    )
-    .unwrap();
+    );
     let build = || {
         Command::new(env!("CARGO_BIN_EXE_typst-ssg"))
             .current_dir(&root)
-            .args(["--report"])
+            .args(["--input", "content/summary.typ", "--report"])
             .output()
             .unwrap()
     };
@@ -464,26 +479,6 @@ fn summary_selects_orders_and_renames_navigation() {
         result.status.success(),
         "{}",
         String::from_utf8_lossy(&result.stderr)
-    );
-    let explicit_summary = Command::new(env!("CARGO_BIN_EXE_typst-ssg"))
-        .current_dir(&root)
-        .args([
-            "--input",
-            "content/summary.typ",
-            "--output",
-            "explicit-summary",
-            "--report",
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        explicit_summary.status.success(),
-        "{}",
-        String::from_utf8_lossy(&explicit_summary.stderr)
-    );
-    assert_eq!(
-        fs::read(root.join("public/ssg-report.json")).unwrap(),
-        fs::read(root.join("explicit-summary/ssg-report.json")).unwrap()
     );
     let report: serde_json::Value =
         serde_json::from_slice(&fs::read(root.join("public/ssg-report.json")).unwrap()).unwrap();
@@ -551,7 +546,7 @@ fn summary_selects_orders_and_renames_navigation() {
             "title must be a string",
         ),
     ] {
-        fs::write(root.join("content/summary.typ"), summary).unwrap();
+        write_entry(summary);
         let result = build();
         assert!(!result.status.success());
         assert!(
@@ -560,18 +555,14 @@ fn summary_selects_orders_and_renames_navigation() {
             String::from_utf8_lossy(&result.stderr)
         );
     }
-    // The root shorthand includes all files while reserving summary.typ.
+    // Directory discovery treats summary.typ like every other article.
     fs::remove_file(root.join("content/ignored.typ")).unwrap();
-    fs::write(root.join("content/summary.typ"), "#let summary = (\".\",)").unwrap();
-    let result = build();
-    assert!(
-        result.status.success(),
-        "{}",
-        String::from_utf8_lossy(&result.stderr)
-    );
-    // Without a summary, discovery still works with the original metadata.
-    fs::remove_file(root.join("content/summary.typ")).unwrap();
-    let result = build();
+    fs::write(root.join("content/summary.typ"), "= Ordinary article").unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_typst-ssg"))
+        .current_dir(&root)
+        .args(["--input", "content", "--report"])
+        .output()
+        .unwrap();
     assert!(
         result.status.success(),
         "{}",
@@ -579,7 +570,8 @@ fn summary_selects_orders_and_renames_navigation() {
     );
     let report: serde_json::Value =
         serde_json::from_slice(&fs::read(root.join("public/ssg-report.json")).unwrap()).unwrap();
-    assert_eq!(report["pages"].as_array().unwrap().len(), 6);
+    assert_eq!(report["pages"].as_array().unwrap().len(), 7);
+    assert!(root.join("public/summary/index.html").is_file());
     assert!(
         report["pages"]
             .as_array()

@@ -1,3 +1,4 @@
+use crate::options::ThemeOptions;
 use anyhow::{Context, Result, bail, ensure};
 use handlebars::Handlebars;
 use serde::{Deserialize, Serialize};
@@ -6,24 +7,6 @@ use std::{
     fs, io,
     path::{Component, Path, PathBuf},
 };
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
-pub struct ThemeOptions {
-    pub name: String,
-    pub directory: Option<PathBuf>,
-    pub options: toml::Table,
-}
-
-impl Default for ThemeOptions {
-    fn default() -> Self {
-        Self {
-            name: "default".into(),
-            directory: None,
-            options: toml::Table::new(),
-        }
-    }
-}
 
 #[derive(Serialize)]
 pub(crate) struct ThemeView {
