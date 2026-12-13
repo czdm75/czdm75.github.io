@@ -1,6 +1,7 @@
 use crate::{
     inspect::Page,
     options::ThemeOptions,
+    output::Export,
     theme::{Theme, ThemeView},
 };
 use anyhow::{Context, Result, ensure};
@@ -27,65 +28,97 @@ struct PageView<'a> {
 }
 
 pub fn assemble(
-    mut files: BTreeMap<String, Vec<u8>>,
-    pages: &[Page],
+    (pages, assets): Export,
     options: &ThemeOptions,
 ) -> Result<BTreeMap<String, Vec<u8>>> {
     let theme = Theme::load(options)?;
-    let registry = &theme.templates;
-    let tree = article_tree(pages);
-    let revision = &theme.revision;
-    for page in pages {
-        let bytes = files
-            .get(&page.path)
-            .with_context(|| format!("missing page HTML for {}", page.path))?;
-        let html = std::str::from_utf8(bytes)
-            .with_context(|| format!("invalid UTF-8 in page HTML for {}", page.path))?;
-        let prefix = "../".repeat(page.path.matches('/').count());
-        let view = article(html, page, &tree, &prefix, revision, &theme)?;
-        let rendered = registry
-            .render("page", &view)
-            .with_context(|| format!("render {}", page.path))?;
-        files.insert(page.path.clone(), rendered.into_bytes());
-    }
+    validate_asset_paths(&pages, &assets, &theme)?;
+    let tree = article_tree(pages.iter().map(|(page, _)| page));
+    let index = if assets.contains_key("index.html")
+        || pages.iter().any(|(page, _)| page.path == "index.html")
+    {
+        None
+    } else {
+        Some((
+            "index.html".to_owned(),
+            render_index(&tree, pages.len(), &theme)?,
+        ))
+    };
+    let rendered_pages = render_pages(&pages, &tree, &theme)?;
+    let theme_assets = theme
+        .assets
+        .into_iter()
+        .map(|asset| (asset.path, asset.bytes));
+    Ok(assets
+        .into_iter()
+        .chain(rendered_pages)
+        .chain(theme_assets)
+        .chain(index)
+        .collect())
+}
+
+fn validate_asset_paths(
+    pages: &[(Page, String)],
+    assets: &BTreeMap<String, Vec<u8>>,
+    theme: &Theme,
+) -> Result<()> {
     for asset in &theme.assets {
         let path = asset.path.as_str();
         ensure!(
-            !files.contains_key(path),
+            !assets.contains_key(path) && !pages.iter().any(|(page, _)| page.path == path),
             "theme output conflicts with bundle file: {path}"
         );
-        files.insert(path.into(), asset.bytes.clone());
     }
-    if !files.contains_key("index.html") {
-        let view = PageView {
-            title: "文章与笔记",
-            lang: "zh",
-            prefix: "",
-            revision: &revision,
-            head_html: "",
-            has_title: false,
-            body_html: String::new(),
-            is_index: true,
-            show_title: false,
-            article_count: pages.len(),
-            topic_count: tree
-                .entries
-                .iter()
-                .filter(|entry| matches!(entry, TreeEntry::Folder(..)))
-                .count(),
-            tree: tree.view("", "", ""),
-            toc: vec![],
-            theme: theme.view("", revision),
-        };
-        files.insert(
-            "index.html".into(),
-            registry
+    Ok(())
+}
+
+fn render_index(tree: &ArticleTree<'_>, article_count: usize, theme: &Theme) -> Result<Vec<u8>> {
+    let revision = &theme.revision;
+    let view = PageView {
+        title: "文章与笔记",
+        lang: "zh",
+        prefix: "",
+        revision,
+        head_html: "",
+        has_title: false,
+        body_html: String::new(),
+        is_index: true,
+        show_title: false,
+        article_count,
+        topic_count: tree
+            .entries
+            .iter()
+            .filter(|entry| matches!(entry, TreeEntry::Folder(..)))
+            .count(),
+        tree: tree.view("", "", ""),
+        toc: vec![],
+        theme: theme.view("", revision),
+    };
+    let html = theme
+        .templates
+        .render("page", &view)
+        .context("render index.html")?;
+    Ok(html.into_bytes())
+}
+
+fn render_pages(
+    pages: &[(Page, String)],
+    tree: &ArticleTree<'_>,
+    theme: &Theme,
+) -> Result<Vec<(String, Vec<u8>)>> {
+    pages
+        .iter()
+        .map(|(page, html)| {
+            let path = &page.path;
+            let prefix = "../".repeat(path.matches('/').count());
+            let view = article(html, page, tree, &prefix, &theme.revision, theme)?;
+            let rendered = theme
+                .templates
                 .render("page", &view)
-                .context("render index.html")?
-                .into_bytes(),
-        );
-    }
-    Ok(files)
+                .with_context(|| format!("render {path}"))?;
+            Ok((path.clone(), rendered.into_bytes()))
+        })
+        .collect()
 }
 
 fn article<'a>(
@@ -171,9 +204,9 @@ enum TreeEntry<'a> {
     Folder(&'a str, &'a str, ArticleTree<'a>),
     Page(&'a Page),
 }
-fn article_tree(pages: &[Page]) -> ArticleTree<'_> {
+fn article_tree<'a>(pages: impl IntoIterator<Item = &'a Page>) -> ArticleTree<'a> {
     let mut root = ArticleTree::default();
-    let mut pages: Vec<_> = pages.iter().collect();
+    let mut pages: Vec<_> = pages.into_iter().collect();
     pages.sort_by_key(|page| page.navigation.as_ref().map_or(usize::MAX, |nav| nav.order));
     for page in &pages {
         let parts: Vec<_> = page.path.split('/').collect();
@@ -494,8 +527,8 @@ mod tests {
     #[test]
     fn outline_data_and_body_anchors_do_not_depend_on_theme_visibility() -> Result<()> {
         let page = page();
-        let tree = article_tree(std::slice::from_ref(&page));
         let html = "<html><head></head><body><h1>One</h1><h2>Two</h2><h1>Three</h1></body></html>";
+        let tree = article_tree(std::slice::from_ref(&page));
         let visible = article(
             html,
             &page,
@@ -527,32 +560,29 @@ mod tests {
     #[test]
     fn embedded_outline_reveals_only_current_branch_and_stays_out_of_index_lists() -> Result<()> {
         use crate::inspect::{Navigation, NavigationGroup};
-        let mut current = page();
-        let mut other = page();
-        other.path = "other/post/index.html".into();
-        for (page, name, order) in [(&mut current, "Current", 0), (&mut other, "Other", 1)] {
-            page.navigation = Some(Navigation {
-                groups: vec![NavigationGroup {
-                    key: name.into(),
-                    title: name.into(),
-                    collapsed: true,
-                }],
-                title: None,
-                order,
-            });
-        }
-        let html = "<html><head></head><body><h1>One</h1><h2>Two</h2><h1>Three</h1></body></html>";
-        let pages = [current, other];
         for theme in ["default", "mdbook"] {
+            let mut current = page();
+            let mut other = page();
+            other.path = "other/post/index.html".into();
+            for (page, name, order) in [(&mut current, "Current", 0), (&mut other, "Other", 1)] {
+                page.navigation = Some(Navigation {
+                    groups: vec![NavigationGroup {
+                        key: name.into(),
+                        title: name.into(),
+                        collapsed: true,
+                    }],
+                    title: None,
+                    order,
+                });
+            }
+            let html =
+                "<html><head></head><body><h1>One</h1><h2>Two</h2><h1>Three</h1></body></html>";
+            let pages = vec![(current, html.into()), (other, html.into())];
             let files = assemble(
-                BTreeMap::from([
-                    (pages[0].path.clone(), html.as_bytes().to_vec()),
-                    (pages[1].path.clone(), html.as_bytes().to_vec()),
-                ]),
-                &pages,
+                (pages, BTreeMap::new()),
                 &presentation_options(theme, true, true, "embedded"),
             )?;
-            let output = std::str::from_utf8(&files[&pages[0].path])?;
+            let output = std::str::from_utf8(&files["nested/post/index.html"])?;
             assert!(output.contains("<details open><summary>Current</summary>"));
             assert!(output.contains("<details><summary>Other</summary>"));
             assert_eq!(output.matches("class=\"on-this-page\"").count(), 1);
@@ -582,13 +612,11 @@ mod tests {
                     let left_panel = site_tree || (toc && toc_mode == "embedded");
                     let right_panel = toc && toc_mode == "split";
                     let options = presentation_options(theme, site_tree, toc, toc_mode);
-                    let page = page();
                     let files = assemble(
-                        BTreeMap::from([
-                            (page.path.clone(), html.as_bytes().to_vec()),
-                            ("nested/post/image.svg".into(), b"svg".to_vec()),
-                        ]),
-                        &[page],
+                        (
+                            vec![(page(), html.to_owned())],
+                            BTreeMap::from([("nested/post/image.svg".into(), b"svg".to_vec())]),
+                        ),
                         &options,
                     )?;
                     for path in ["nested/post/index.html", "index.html"] {
@@ -649,8 +677,10 @@ mod tests {
         for theme in ["default", "mdbook"] {
             let path = load_theme(theme)?.assets[0].path.clone();
             let result = assemble(
-                BTreeMap::from([(path.clone(), b"bundle asset".to_vec())]),
-                &[],
+                (
+                    vec![],
+                    BTreeMap::from([(path.clone(), b"bundle asset".to_vec())]),
+                ),
                 &ThemeOptions {
                     name: theme.into(),
                     ..Default::default()
@@ -681,13 +711,11 @@ mod tests {
     #[test]
     fn assembly_preserves_styles_resources_and_unique_targets() -> Result<()> {
         let html = "<!DOCTYPE html><html lang=\"en\"><head><title>A &lt; B</title><style>.typst{color:red}</style></head><body><h2 id=\"existing\">Repeated</h2><h3>Repeated</h3><div id=\"ssg-heading-3\"></div><h2>Repeated</h2><pre>&lt;h2&gt;code&lt;/h2&gt;</pre><img src=\"image.svg\"></body></html>";
-        let page = page();
         let files = assemble(
-            BTreeMap::from([
-                (page.path.clone(), html.as_bytes().to_vec()),
-                ("nested/post/image.svg".into(), b"image".to_vec()),
-            ]),
-            &[page],
+            (
+                vec![(page(), html.to_owned())],
+                BTreeMap::from([("nested/post/image.svg".into(), b"image".to_vec())]),
+            ),
             &ThemeOptions::default(),
         )?;
         let output = std::str::from_utf8(&files["nested/post/index.html"])?;

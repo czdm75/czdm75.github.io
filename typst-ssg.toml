@@ -4,7 +4,6 @@ input = "summary.typ"
 output = "public"
 math = "mathml"
 code-renderer = "typst"
-report = false
 # code-theme = "path/to/code.tmTheme"
 
 # Theme-owned presentation settings.

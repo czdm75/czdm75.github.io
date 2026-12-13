@@ -1,0 +1,31 @@
+name: Deploy Typst site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-gh-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build site
+        run: |
+          cargo run --locked -- --mode site --output public
+          test -s public/index.html
+
+      - name: Publish public directory to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.PAGES_DEPLOY_TOKEN || github.token }}
+          publish_branch: gh-pages
+          publish_dir: ./public

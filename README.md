@@ -28,7 +28,7 @@ Clap 的 `Cli` 解析显式命令行覆盖项，再与 TOML 和内置默认值�
 
 Typst 主题控制语法颜色，不自动应用代码块的前景色和背景色。文章自己的局部规则仍可覆盖站点默认设置。显式 bundle 入口需使用 `src/render.typ` 中的 `render` show rule 才能应用这些选项。
 
-`cargo run` 或 `mise run build` 默认构建完整站点。编译导出的 HTML、资源和强类型 `Page` 数据直接在内存中进入 assemble，默认只输出最终站点，不写中间 HTML 或每页 JSON。`--report` 可额外输出 `ssg-report.json`，用于检查原始语义数据。
+`cargo run` 或 `mise run build` 默认构建完整站点。编译导出的 HTML、资源和强类型 `Page` 数据直接在内存中进入 assemble，默认只输出最终站点，不写中间 HTML 或每页 JSON。
 
 仓库主题位于 `theme/default/` 和 `theme/mdbook/`。默认主题保留系统明暗配色，通过 Google Fonts 加载 Noto Serif 与 Noto Serif SC，无法联网时回退到本机字体。mdBook 主题从上游固定版本提取配色变量和顶栏样式，适配本站 tree、toc 与首页组件，提供 Auto、Light、Rust、Coal、Navy、Ayu 配色。它使用本机字体，不加载 mdBook fonts、editor、代码高亮、搜索或正文增强脚本。来源版本及许可证见 [mdBook NOTICE](theme/mdbook/NOTICE.md)。
 
@@ -47,7 +47,7 @@ cargo run -- --theme mdbook --site-tree=false --toc=false --output public-mdbook
 
 切换主题时建议使用新的输出目录，构建不会清理旧主题文件。
 
-例如 `content/cs/io/java-nio-1.typ` 输出 `public/cs/io/java-nio-1/index.html`。主题资源输出到 `public/_theme/<theme>/`，链接相对当前页面，可部署到子路径。Typst 的 head 样式和正文资源引用均保留。普通 HTML 标题会补齐不冲突的目录 ID；自定义 show rule 导致标题数量不一致时，仅使用能确认存在的原始锚点，其余目录项显示为文本。报告仍记录原始编译数据，不包含 assemble 补充的 ID。
+例如 `content/cs/io/java-nio-1.typ` 输出 `public/cs/io/java-nio-1/index.html`。主题资源输出到 `public/_theme/<theme>/`，链接相对当前页面，可部署到子路径。Typst 的 head 样式和正文资源引用均保留。普通 HTML 标题会补齐不冲突的目录 ID；自定义 show rule 导致标题数量不一致时，仅使用能确认存在的原始锚点，其余目录项显示为文本。原始页面 JSON 记录原始编译数据，不包含 assemble 补充的 ID。
 
 输入为目录时，递归发现其中的 `.typ` / `.typst`，排序后按相对路径生成 `目录/文件名/index.html`。图片等资源由 Typst 在编译时读取。符号链接不参与发现；两个源文件映射到同一路由时提前报错。入口源码仅存在内存中，无需磁盘上的入口文件。
 
@@ -66,7 +66,6 @@ input = "content"
 output = "public-mdbook"
 math = "mathml"
 code-renderer = "typst"
-report = false
 # code-theme = "syntax.tmTheme"
 
 # 主题选项
@@ -86,13 +85,12 @@ mode = "embedded"
 ```sh
 cargo run
 cargo run -- --config site.toml
-cargo run -- --config site.toml --theme-option 'toc.mode="split"' --report=false
+cargo run -- --config site.toml --theme-option 'toc.mode="split"'
 ```
 
 - TOML 中的 `input`、`output`、`code-theme`、`theme.directory` 相对配置文件所在目录解析，绝对路径保持不变；省略的 input/output 使用同一目录下的默认路径。
 - CLI 路径相对当前工作目录解析；`--config` 自身也是如此。
 - Typst 项目根目录仍为当前工作目录，输入必须在该根目录内；配置文件不会隐式更改工作目录。
-- `--report` 等价于 `--report=true`，`--report=false` 可关闭 TOML 中启用的报告。
 - raw 模式解析引擎配置和通用 CLI 值，但不加载主题默认值或校验主题规则。
 - 迁移旧配置：原 theme 下的 site-tree、toc、toc-mode 现在分别放在 theme.options.site-tree、theme.options.toc.enabled、theme.options.toc.mode。原 CLI 参数继续支持。
 
@@ -146,7 +144,7 @@ type = "boolean"
 
 ## 能读取的信息
 
-每个 HTML 文档默认视为 `page`，检查结果使用 `Page`、`Metadata`、`Heading` 和 `Code` 结构体。`Metadata` 保留原生 Typst `Value`，允许自定义扩展携带任意 Typst 数据。可选报告将原生值序列化到 JSON；函数等类型按 Typst 的默认行为输出为文本表示。序列化错误会在写文件之前报出。使用 `cargo run -- --input content --output public --report` 输出报告，其中包括：
+每个 HTML 文档默认视为 `page`，检查结果使用 `Page`、`Metadata`、`Heading` 和 `Code` 结构体。`Metadata` 保留原生 Typst `Value`，允许自定义扩展携带任意 Typst 数据。原始模式将原生值序列化到 JSON；函数等类型按 Typst 的默认行为输出为文本表示。序列化错误会在写文件之前报出。使用 `cargo run -- --input content --output public-raw --mode raw` 输出每页 JSON，其中包括：
 
 - `path`、`title`：bundle 的输出路径与文章标题。优先使用原生 `DocumentInfo` 标题；未指定时，若首个标题是全文唯一的 H1，则使用其纯文本（去除首尾空白），否则保持未命名。
 - `navigation`：使用 summary 时额外记录导航分组、可选标题覆盖和顺序；未使用 summary 时省略。内部导航 metadata 不混入文章的 `metadata` 列表。
@@ -158,7 +156,7 @@ type = "boolean"
 
 正文仍是标准 Typst，不要求引入基础库。现有文章可以保留 `#let meta = (...)`；不导出 `meta` 的文章也能由生成的入口包装成页面，元数据默认为空。`tests/fixtures/articles/bare.typ` 演示没有库依赖的正文及可查询的自定义 metadata。
 
-目录模式将每个 Typst 文件当作文章，包括 `summary.typ`；共用基础库应放在文章目录之外。Rust 负责文件发现与路由，`src/bundle.typ` 负责文章包装，`src/render.typ` 统一应用 Typst 渲染设置。高亮模式由入口应用，作者自身的局部设置可以覆盖它。Rust 报告中的 `type: page` 是默认约定，尚未实现其他文章类型。
+目录模式将每个 Typst 文件当作文章，包括 `summary.typ`；共用基础库应放在文章目录之外。Rust 负责文件发现与路由，`src/bundle.typ` 负责文章包装，`src/render.typ` 统一应用 Typst 渲染设置。高亮模式由入口应用，作者自身的局部设置可以覆盖它。页面 JSON 中的 `type: page` 是默认约定，尚未实现其他文章类型。
 
 本阶段不实现基础库、客户端高亮脚本、章节折叠或反向链接。未来基础库可以用标准 `metadata` 元素暴露可选扩展的数据，而不改变普通正文的写法。
 
@@ -183,11 +181,11 @@ cargo doc --no-deps --document-private-items --open
 - `inspect.rs`：metadata、TOC 和代码的独立查询函数。
 - `assemble.rs`：页面组装、目录数据与锚点、导航数据和首页。
 - `theme.rs`：动态主题配置合并和通用类型校验、运行时 manifest 加载、模板发现、资源读取及展示 context。
-- `output.rs`：提供 bundle 导出和文件写出函数，写出最终站点和可选报告；assemble 由 main 独立调用。
+- `output.rs`：提供 bundle 导出和文件写出函数，写出最终站点和原始模式的页面 JSON；assemble 由 main 独立调用。
 
 ## 调试输出
 
-`cargo run -- --mode raw --output public-raw` 跳过主题 assemble，输出 Typst 原始 HTML、资源及每页旁的 `index.json` metadata，不生成主题资源或首页。默认 `--mode site` 输出组装后的站点。两种模式均支持 `--report`。建议使用不同输出目录；构建不会清理旧文件。
+`cargo run -- --mode raw --output public-raw` 跳过主题 assemble，输出 Typst 原始 HTML、资源及每页旁的 `index.json` metadata，不生成主题资源或首页。默认 `--mode site` 输出组装后的站点。建议使用不同输出目录；构建不会清理旧文件。
 
 ## 站点导航
 

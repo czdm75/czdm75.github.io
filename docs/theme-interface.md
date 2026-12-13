@@ -8,21 +8,20 @@
 
 ```rust
 pub fn assemble(
-    files: BTreeMap<String, Vec<u8>>,
-    pages: &[Page],
+    (pages, assets): Export,
     options: &ThemeOptions,
 ) -> Result<BTreeMap<String, Vec<u8>>>
 ```
 
-- `files`：Typst bundle 导出的文件集合，key 是站点相对输出路径，value 是文件字节。
-- `pages`：inspection 得到的页面信息；每个 `Page.path` 必须在 `files` 中对应有效的 UTF-8 HTML。
+- `pages`：按 bundle 顺序排列的页面。每项为 `(Page, String)`，分别保存页面元数据和原始 HTML。
+- `assets`：其他文件的路径与字节，包括图片、PDF 和直接提供的 HTML 资源。
 - `options`：主题选择与导航组件开关，见下方 ThemeOptions。
 - 返回值：替换为主题页面的 HTML、保留的 bundle 资源，以及新增主题资源和可选首页。
 
 ```text
-Typst bundle
-  ├─ export → files：完整 HTML + 资源
-  └─ inspect → pages：标题、导航、标题目录等
+Typst bundle → output::export
+                   ├─ pages：HTML、标题、导航、标题目录等
+                   └─ assets：其他文件
                    ↓
                assemble
                    ├─ 构造全站 ArticleTree
@@ -44,7 +43,7 @@ interface ThemeOptions {
 
 该结构仅固定主题加载协议。展示选项由主题自己定义，用户通过 `[theme.options]` 和其子表配置，Rust 内部保存为 toml::Table；在 Handlebars 渲染边界由 Serde 转为 context，没有中间 JSON 文件。
 
-引擎字段 mode、input、output、math、code-renderer、code-theme、report 位于 TOML 顶层。默认读取当前目录 typst-ssg.toml，也可通过 --config 指定。文件路径（包含 theme.directory）相对配置文件目录，CLI 路径相对当前目录。
+引擎字段 mode、input、output、math、code-renderer、code-theme 位于 TOML 顶层。默认读取当前目录 typst-ssg.toml，也可通过 --config 指定。文件路径（包含 theme.directory）相对配置文件目录，CLI 路径相对当前目录。
 
 主题选项按以下顺序合并：manifest defaults → 用户 theme.options → CLI 兼容别名 → 通用 --theme-option 覆盖。嵌套表递归合并，标量与数组整体替换。通用覆盖使用点分 KEY 和 TOML VALUE，例如 `--theme-option 'toc.mode="embedded"'`。兼容别名为 --site-tree → site-tree、--toc → toc.enabled、--toc-mode → toc.mode；Rust 只在 CLI 兼容层知道这些映射。
 
@@ -78,7 +77,7 @@ interface Heading {
 }
 ```
 
-assemble 直接消费 `path`、`title`、`navigation`、`toc`；`type`、`metadata`、`code` 不直接提供给当前模板。`navigation` 缺失时在 Page 序列化结果中省略；它与下文模板中固定存在但可为 `null` 的字段不同。
+assemble 使用与页面配对的 HTML，以及 `Page` 中的 `path`、`title`、`navigation`、`toc`；`type`、`metadata`、`code` 不直接提供给当前模板。`navigation` 缺失时在 Page 序列化结果中省略；它与下文模板中固定存在但可为 `null` 的字段不同。
 
 ## 3. 页面根上下文：PageView
 
@@ -210,7 +209,7 @@ interface TocItem {
 - `url=null` 时显示纯文本；`children` 始终存在，叶节点为空数组。
 - 这是文章内部标题目录，与全站文章树是两个不同组件。
 
-引擎始终构造目录并准备稳定锚点；`theme.options.toc.enabled=false` 仅阻止主题输出目录组件，不改变正文或目录数据。目标 ID 由 `heading_targets()` 确认：HTML 标题数量与 inspection 标题数量一致时，按出现顺序匹配，优先使用已有 ID；必要时补写不冲突的 `ssg-heading-N`。数量不一致时，仅保留确实存在于正文中的编译器锚点，其他目标为空，不猜测对应关系。这些补写不会回写到原始 `Page.toc` 或报告。
+引擎始终构造目录并准备稳定锚点；`theme.options.toc.enabled=false` 仅阻止主题输出目录组件，不改变正文或目录数据。目标 ID 由 `heading_targets()` 确认：HTML 标题数量与 inspection 标题数量一致时，按出现顺序匹配，优先使用已有 ID；必要时补写不冲突的 `ssg-heading-N`。数量不一致时，仅保留确实存在于正文中的编译器锚点，其他目标为空，不猜测对应关系。这些补写不会回写到原始 `Page.toc`。
 
 ## 6. 模板组件与上下文
 

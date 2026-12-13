@@ -53,20 +53,9 @@ fn build(options: &BuildOptions, theme: &ThemeOptions) -> Result<BTreeMap<String
     let bundle = compiled
         .output
         .map_err(|errors| anyhow!("compile Typst bundle\n{errors:#?}"))?;
-    let pages = inspect::pages(&bundle);
-    let exported =
-        output::export(&bundle).map_err(|errors| anyhow!("export Typst bundle\n{errors:#?}"))?;
-    let mut files = match options.mode {
-        Mode::Site => assemble::assemble(exported, &pages, theme).context("assemble site")?,
-        Mode::Raw => {
-            output::with_metadata(exported, &pages).context("prepare raw page metadata")?
-        }
-    };
-    if options.report {
-        files.insert(
-            "ssg-report.json".into(),
-            output::report(&pages, options).context("serialize ssg-report.json")?,
-        );
+    let exported = output::export(&bundle)?;
+    match options.mode {
+        Mode::Site => assemble::assemble(exported, theme).context("assemble site"),
+        Mode::Raw => output::with_metadata(exported).context("prepare raw page metadata"),
     }
-    Ok(files)
 }

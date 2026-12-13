@@ -17,28 +17,28 @@
 use crate::theme::set_option;
 use anyhow::{Context, Result};
 use clap::{Args, Parser, ValueEnum};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::{
     fs, io,
     path::{Path, PathBuf},
 };
 use typst::foundations::{Bytes, Dict, Value};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ValueEnum)]
 #[serde(rename_all = "kebab-case")]
 pub enum MathFormat {
     Mathml,
     Svg,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ValueEnum)]
 #[serde(rename_all = "kebab-case")]
 pub enum CodeRenderer {
     Typst,
     HighlightJs,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ValueEnum)]
 #[serde(rename_all = "kebab-case")]
 pub enum Mode {
     Site,
@@ -55,7 +55,6 @@ struct Config {
     math: MathFormat,
     code_renderer: CodeRenderer,
     code_theme: Option<PathBuf>,
-    report: bool,
     theme: ThemeOptions,
 }
 
@@ -68,7 +67,6 @@ impl Default for Config {
             math: MathFormat::Mathml,
             code_renderer: CodeRenderer::Typst,
             code_theme: None,
-            report: false,
             theme: ThemeOptions::default(),
         }
     }
@@ -110,7 +108,6 @@ pub struct BuildOptions {
     pub math: MathFormat,
     pub code_renderer: CodeRenderer,
     pub code_theme: Option<PathBuf>,
-    pub report: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -178,9 +175,6 @@ pub struct Cli {
     /// Typst .tmTheme file; reserved in highlight-js mode.
     #[arg(long)]
     code_theme: Option<PathBuf>,
-    /// Write ssg-report.json; use --report=false to override a configured true.
-    #[arg(long, num_args = 0..=1, require_equals = true, default_missing_value = "true", action = clap::ArgAction::Set)]
-    report: Option<bool>,
 }
 
 impl Cli {
@@ -212,7 +206,6 @@ impl Cli {
                 .as_ref()
                 .or(config.code_theme.as_ref())
                 .cloned(),
-            report: self.report.unwrap_or(config.report),
         }
     }
 }
@@ -343,7 +336,6 @@ output = "build"
 math = "svg"
 code-renderer = "highlight-js"
 code-theme = "syntax.tmTheme"
-report = true
 [theme]
 name = "mdbook"
 directory = "skin"
@@ -362,7 +354,6 @@ mode = "embedded"
         assert_eq!(options.math, MathFormat::Svg);
         assert_eq!(options.code_renderer, CodeRenderer::HighlightJs);
         assert_eq!(options.code_theme, Some(root.join("syntax.tmTheme")));
-        assert!(options.report);
         assert_eq!(theme.name, "mdbook");
         assert_eq!(theme.directory, Some(root.join("skin")));
         assert_eq!(theme.options["site-tree"].as_bool(), Some(false));
@@ -381,7 +372,6 @@ mode = "embedded"
             "--site-tree=true",
             "--toc=true",
             "--toc-mode=split",
-            "--report=false",
         ])?
         .resolve_from(&root)?;
         assert_eq!(options.mode, Mode::Site);
@@ -390,19 +380,11 @@ mode = "embedded"
         assert_eq!(options.math, MathFormat::Mathml);
         assert_eq!(options.code_renderer, CodeRenderer::Typst);
         assert_eq!(options.code_theme, Some(root.join("config/syntax.tmTheme")));
-        assert!(!options.report);
         assert_eq!(theme.name, "default");
         assert_eq!(theme.directory, Some(PathBuf::from("local-theme")));
         assert_eq!(theme.options["site-tree"].as_bool(), Some(true));
         assert_eq!(theme.options["toc"]["enabled"].as_bool(), Some(true));
         assert_eq!(theme.options["toc"]["mode"].as_str(), Some("split"));
-        // Bare --report keeps its existing meaning even with the new optional boolean.
-        assert!(
-            Cli::try_parse_from(["typst-ssg", "--report"])?
-                .resolve_from(&root)?
-                .0
-                .report
-        );
         let (options, _) =
             Cli::try_parse_from(["typst-ssg", "--input=cli-input", "--code-theme=cli.tmTheme"])?
                 .resolve_from(&root)?;
@@ -420,7 +402,6 @@ mode = "embedded"
             "[theme]\nname = 42",
             "[theme]\ntoc-mode = 'unknown'",
             "math = 'unknown'",
-            "report = 'yes'",
             "[theme",
         ] {
             assert!(toml::from_str::<Config>(source).is_err(), "{source}");
@@ -511,7 +492,6 @@ mode = "embedded"
                 "highlight-js",
                 "--code-theme",
                 "theme.css",
-                "--report",
             ])
             .is_ok()
         );

@@ -3,6 +3,7 @@ use typst::foundations::Value;
 use typst::foundations::{Array, Label, NativeElement, Selector};
 use typst::introspection::{Introspector, MetadataElem};
 use typst::model::{Document, HeadingElem};
+use typst::syntax::VirtualPath;
 use typst::text::{RawContent, RawElem};
 use typst_bundle::{Bundle, BundleDocument, BundleFile};
 
@@ -101,28 +102,28 @@ pub struct Code {
     pub text: String,
 }
 
-pub fn pages(bundle: &Bundle) -> Vec<Page> {
-    bundle
-        .files
-        .iter()
-        .filter_map(|(path, file)| {
-            let BundleFile::Document(BundleDocument::Html(doc)) = file else {
-                return None;
-            };
-            let introspector = doc.introspector().as_ref();
-            let toc = toc(introspector, bundle);
-            let title = doc.info().title.as_ref().map(ToString::to_string);
-            Some(Page {
-                path: path.get_without_slash().to_string(),
-                kind: PageKind::Page,
-                title: page_title(title, &toc),
-                navigation: navigation(introspector),
-                metadata: metadata(introspector),
-                toc,
-                code: code(introspector),
-            })
-        })
-        .collect()
+/// Keep one entry per bundle file so inspection and export can iterate in lockstep.
+pub fn files(
+    bundle: &Bundle,
+) -> impl Iterator<Item = (&VirtualPath, Option<(Page, &BundleDocument)>)> {
+    bundle.files.iter().map(|(path, file)| {
+        let BundleFile::Document(document @ BundleDocument::Html(doc)) = file else {
+            return (path, None);
+        };
+        let introspector = doc.introspector().as_ref();
+        let toc = toc(introspector, bundle);
+        let title = document.info().title.as_ref().map(ToString::to_string);
+        let page = Page {
+            path: path.get_without_slash().to_string(),
+            kind: PageKind::Page,
+            title: page_title(title, &toc),
+            navigation: navigation(introspector),
+            metadata: metadata(introspector),
+            toc,
+            code: code(introspector),
+        };
+        (path, Some((page, document)))
+    })
 }
 
 // An opening H1 can name an otherwise untitled article, but multiple H1s

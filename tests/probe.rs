@@ -92,7 +92,6 @@ fn toml_config_builds_with_relative_paths_and_cli_theme_overrides() {
         r#"
 input = "articles"
 output = "build"
-report = true
 [theme]
 name = "mdbook"
 [theme.options.toc]
@@ -119,17 +118,15 @@ mode = "embedded"
     assert!(hidden.contains("_theme/mdbook/variables.css"));
     assert!(hidden.contains("id=\"ssg-heading-1\""));
     assert!(!hidden.contains("class=\"on-this-page\""));
-    assert!(root.join("settings/build/ssg-report.json").exists());
     assert!(!root.join("build").exists());
-    run(&["--output=override", "--toc=true", "--report=false"]);
+    run(&["--output=override", "--toc=true"]);
     let visible = fs::read_to_string(root.join("override/post/index.html")).unwrap();
     assert!(visible.contains("class=\"on-this-page\""));
     assert!(!visible.contains("id=\"toc\""));
-    assert!(!root.join("override/ssg-report.json").exists());
     fs::remove_dir_all(root).unwrap();
 }
 
-fn run(input: &str, output: &Path, mode: &str) -> serde_json::Value {
+fn run(input: &str, output: &Path, renderer: &str, mode: &str) {
     let result = Command::new(env!("CARGO_BIN_EXE_typst-ssg"))
         .args([
             "--input",
@@ -137,8 +134,9 @@ fn run(input: &str, output: &Path, mode: &str) -> serde_json::Value {
             "--output",
             output.to_str().unwrap(),
             "--code-renderer",
+            renderer,
+            "--mode",
             mode,
-            "--report",
         ])
         .output()
         .unwrap();
@@ -147,21 +145,19 @@ fn run(input: &str, output: &Path, mode: &str) -> serde_json::Value {
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
-    serde_json::from_slice(&fs::read(output.join("ssg-report.json")).unwrap()).unwrap()
+}
+
+fn read_page(path: &Path) -> serde_json::Value {
+    serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
 }
 
 #[test]
 fn bundle_metadata_headings_and_highlight_modes() {
     let temp = std::env::temp_dir().join(format!("typst-ssg-test-{}", std::process::id()));
-    let compiled = run("summary.typ", &temp.join("compiled"), "typst");
-    let client = run("summary.typ", &temp.join("client"), "highlight-js");
-    assert!(compiled["pages"].as_array().unwrap().len() > 6);
-    let page = compiled["pages"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|page| page["path"] == "cs/io/java-nio-1/index.html")
-        .unwrap();
+    run("summary.typ", &temp.join("compiled"), "typst", "site");
+    run("summary.typ", &temp.join("client"), "highlight-js", "site");
+    run("summary.typ", &temp.join("raw"), "typst", "raw");
+    let page = read_page(&temp.join("raw/cs/io/java-nio-1/index.json"));
     assert_eq!(page["metadata"][0]["year"], 2018);
     assert_eq!(page["toc"][0]["level"], 1);
     assert_eq!(page["toc"][0]["text"], "Java NIO: 应用");
@@ -172,13 +168,7 @@ fn bundle_metadata_headings_and_highlight_modes() {
             .iter()
             .any(|c| c["language"] == "java")
     );
-    assert_eq!(compiled["pages"], client["pages"]);
-    let untitled = compiled["pages"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|page| page["path"] == "etc/tiktok-in-my-memory/index.html")
-        .unwrap();
+    let untitled = read_page(&temp.join("raw/etc/tiktok-in-my-memory/index.json"));
     assert_eq!(untitled["title"], "关于 TikTok 案的几句杂谈");
     let html =
         fs::read_to_string(temp.join("compiled/etc/tiktok-in-my-memory/index.html")).unwrap();
@@ -210,12 +200,13 @@ fn bundle_metadata_headings_and_highlight_modes() {
     assert!(!client_html.contains("color:"));
     assert!(client_html.contains("data-lang=\"java\""));
 
-    let bare = run(
+    run(
         "tests/fixtures/bundle.typ",
         &temp.join("bare"),
         "highlight-js",
+        "raw",
     );
-    let page = &bare["pages"][0];
+    let page = read_page(&temp.join("bare/bare/index.json"));
     assert_eq!(page["type"], "page");
     assert_eq!(page["toc"].as_array().unwrap().len(), 2);
     assert_eq!(page["metadata"][0]["kind"], "example");
@@ -244,13 +235,16 @@ fn bundle_metadata_headings_and_highlight_modes() {
     assert!(html.contains("Rendered replacement"));
     assert!(!html.contains("original source"));
     assert_eq!(page["metadata"][1].as_str().unwrap().split('-').count(), 3);
-    let discovered = run(
+    run(
         "tests/fixtures/articles",
         &temp.join("discovered"),
         "highlight-js",
+        "raw",
     );
-    let pages = discovered["pages"].as_array().unwrap();
-    assert_eq!(pages.len(), 2);
+    let pages = [
+        read_page(&temp.join("discovered/bare/index.json")),
+        read_page(&temp.join("discovered/nested/other/index.json")),
+    ];
     assert_eq!(pages[0]["path"], "bare/index.html");
     assert_eq!(pages[0]["title"], "Bare document");
     assert_eq!(pages[1]["title"], "Another bare article");
@@ -262,7 +256,7 @@ fn bundle_metadata_headings_and_highlight_modes() {
 }
 
 #[test]
-fn first_pass_exports_html_and_metadata_without_debug_report() {
+fn site_mode_exports_themed_html() {
     let output = std::env::temp_dir().join(format!("typst-ssg-first-pass-{}", std::process::id()));
     let result = Command::new(env!("CARGO_BIN_EXE_typst-ssg"))
         .args([
@@ -292,7 +286,6 @@ fn first_pass_exports_html_and_metadata_without_debug_report() {
         assert_eq!(html.matches("<title>").count(), 1);
         assert!(!output.join(format!("{route}.json")).exists());
     }
-    assert!(!output.join("ssg-report.json").exists());
     fs::remove_dir_all(output).unwrap();
 }
 
@@ -303,7 +296,7 @@ fn first_pass_serializes_native_metadata() {
         .args([
             "--input",
             "tests/fixtures/non-json.typ",
-            "--report",
+            "--mode=raw",
             "--output",
             output.to_str().unwrap(),
         ])
@@ -314,9 +307,10 @@ fn first_pass_serializes_native_metadata() {
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
-    let metadata: serde_json::Value =
-        serde_json::from_slice(&fs::read(output.join("ssg-report.json")).unwrap()).unwrap();
-    assert_eq!(metadata["pages"][0]["metadata"][0], "(..) => ..");
+    assert_eq!(
+        read_page(&output.join("index.json"))["metadata"][0],
+        "(..) => .."
+    );
     fs::remove_dir_all(output).unwrap();
 }
 
@@ -467,24 +461,33 @@ fn summary_selects_orders_and_renames_navigation() {
 )
 "#,
     );
-    let build = || {
+    let build = |mode: &str| {
         Command::new(env!("CARGO_BIN_EXE_typst-ssg"))
             .current_dir(&root)
-            .args(["--input", "content/summary.typ", "--report"])
+            .args([
+                "--input",
+                "content/summary.typ",
+                "--mode",
+                mode,
+                "--output",
+                mode,
+            ])
             .output()
             .unwrap()
     };
-    let result = build();
+    let result = build("site");
     assert!(
         result.status.success(),
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
-    let report: serde_json::Value =
-        serde_json::from_slice(&fs::read(root.join("public/ssg-report.json")).unwrap()).unwrap();
-    let pages = report["pages"].as_array().unwrap();
-    assert_eq!(pages.len(), 6);
-    let page = pages.iter().find(|p| p["path"] == "b/index.html").unwrap();
+    let raw = build("raw");
+    assert!(
+        raw.status.success(),
+        "{}",
+        String::from_utf8_lossy(&raw.stderr)
+    );
+    let page = read_page(&root.join("raw/b/index.json"));
     assert_eq!(page["title"], "Article B");
     assert_eq!(page["navigation"]["title"], "Navigation B");
     assert_eq!(
@@ -492,7 +495,7 @@ fn summary_selects_orders_and_renames_navigation() {
         serde_json::json!([{ "title": "Article B" }])
     );
     for route in ["index.html", "b/index.html", "auto/nested/c/index.html"] {
-        let html = fs::read_to_string(root.join("public").join(route)).unwrap();
+        let html = fs::read_to_string(root.join("site").join(route)).unwrap();
         let start = html.find("<ul class=\"article-tree\">").unwrap();
         let tree = &html[start..html[start..].find("</nav>").unwrap() + start];
         let labels = [
@@ -524,12 +527,12 @@ fn summary_selects_orders_and_renames_navigation() {
             2
         );
     }
-    let index = fs::read_to_string(root.join("public/index.html")).unwrap();
+    let index = fs::read_to_string(root.join("site/index.html")).unwrap();
     let listing = &index[index.find("class=\"index-group\"").unwrap()..];
     assert!(listing.find("Navigation B").unwrap() < listing.find("Automatic").unwrap());
     assert!(listing.find("Automatic").unwrap() < listing.rfind("Article A").unwrap());
-    assert!(!root.join("public/summary").exists());
-    assert!(!root.join("public/ignored").exists());
+    assert!(!root.join("site/summary").exists());
+    assert!(!root.join("site/ignored").exists());
 
     for (summary, expected) in [
         (
@@ -547,7 +550,7 @@ fn summary_selects_orders_and_renames_navigation() {
         ),
     ] {
         write_entry(summary);
-        let result = build();
+        let result = build("site");
         assert!(!result.status.success());
         assert!(
             String::from_utf8_lossy(&result.stderr).contains(expected),
@@ -560,7 +563,7 @@ fn summary_selects_orders_and_renames_navigation() {
     fs::write(root.join("content/summary.typ"), "= Ordinary article").unwrap();
     let result = Command::new(env!("CARGO_BIN_EXE_typst-ssg"))
         .current_dir(&root)
-        .args(["--input", "content", "--report"])
+        .args(["--input", "content", "--mode=raw", "--output=discovered"])
         .output()
         .unwrap();
     assert!(
@@ -568,16 +571,17 @@ fn summary_selects_orders_and_renames_navigation() {
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
-    let report: serde_json::Value =
-        serde_json::from_slice(&fs::read(root.join("public/ssg-report.json")).unwrap()).unwrap();
-    assert_eq!(report["pages"].as_array().unwrap().len(), 7);
-    assert!(root.join("public/summary/index.html").is_file());
-    assert!(
-        report["pages"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|p| p.get("navigation").is_none())
-    );
+    for route in [
+        "a",
+        "b",
+        "c",
+        "auto/a",
+        "auto/nested/c",
+        "auto/z",
+        "summary",
+    ] {
+        let page = read_page(&root.join("discovered").join(route).join("index.json"));
+        assert!(page.get("navigation").is_none());
+    }
     fs::remove_dir_all(root).unwrap();
 }

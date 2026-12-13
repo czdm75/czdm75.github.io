@@ -80,7 +80,6 @@ CLI 继续由 Clap 静态声明，用 `#[command(flatten)]` 组合插件自己�
 struct Options {
     input: PathBuf,
     output: PathBuf,
-    report: bool,
     math: MathOptions,
     code: CodeOptions,
 }
