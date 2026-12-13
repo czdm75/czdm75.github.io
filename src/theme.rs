@@ -32,26 +32,24 @@ pub(crate) struct ThemeView {
     scripts: Vec<String>,
 }
 
-impl ThemeOptions {
-    /// Set a dynamic option using a dotted path (also used by CLI compatibility aliases).
-    pub fn set_option(&mut self, path: &str, value: toml::Value) -> Result<()> {
-        let parts: Vec<_> = path.split('.').collect();
-        ensure!(
-            parts.iter().all(|part| !part.is_empty()),
-            "theme option path cannot have empty segments: {path}"
-        );
-        let mut table = &mut self.options;
-        for key in &parts[..parts.len() - 1] {
-            let entry = table
-                .entry((*key).to_owned())
-                .or_insert_with(|| toml::Value::Table(toml::Table::new()));
-            table = entry
-                .as_table_mut()
-                .with_context(|| format!("theme option parent must be a table: {path}"))?;
-        }
-        table.insert(parts[parts.len() - 1].to_owned(), value);
-        Ok(())
+/// Set a dynamic option using a dotted path.
+pub(crate) fn set_option(table: &mut toml::Table, path: &str, value: toml::Value) -> Result<()> {
+    let parts: Vec<_> = path.split('.').collect();
+    ensure!(
+        parts.iter().all(|part| !part.is_empty()),
+        "theme option path cannot have empty segments: {path}"
+    );
+    let mut table = table;
+    for key in &parts[..parts.len() - 1] {
+        let entry = table
+            .entry((*key).to_owned())
+            .or_insert_with(|| toml::Value::Table(toml::Table::new()));
+        table = entry
+            .as_table_mut()
+            .with_context(|| format!("theme option parent must be a table: {path}"))?;
     }
+    table.insert(parts[parts.len() - 1].to_owned(), value);
+    Ok(())
 }
 
 pub struct Asset {
@@ -355,9 +353,18 @@ enum = ["split", "embedded"]
             directory: Some(root.clone()),
             ..Default::default()
         };
-        options.set_option("toc.enabled", toml::Value::Boolean(false))?;
-        options.set_option("toolbar.title", toml::Value::String("<Custom>".into()))?;
-        options.set_option(
+        set_option(
+            &mut options.options,
+            "toc.enabled",
+            toml::Value::Boolean(false),
+        )?;
+        set_option(
+            &mut options.options,
+            "toolbar.title",
+            toml::Value::String("<Custom>".into()),
+        )?;
+        set_option(
+            &mut options.options,
             "tags",
             toml::Value::Array(vec![toml::Value::String("new".into())]),
         )?;
@@ -373,7 +380,7 @@ enum = ["split", "embedded"]
             ("toc", toml::Value::Boolean(false)),
         ] {
             let mut invalid = options.clone();
-            invalid.set_option(path, value)?;
+            set_option(&mut invalid.options, path, value)?;
             let error = Theme::load(&invalid)
                 .err()
                 .expect("schema must reject invalid options");

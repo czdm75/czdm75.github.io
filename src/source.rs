@@ -27,16 +27,18 @@ pub fn prepare(root: &Path, input: &Path) -> Result<Entry> {
     let input = path
         .canonicalize()
         .with_context(|| format!("input path {}", path.display()))?;
-    let relative = relative_to(&input, root)?;
-    let input = if input.is_file() && input.file_name().is_some_and(|name| name == "summary.typ") {
-        input
-            .parent()
-            .with_context(|| format!("summary has no parent directory: {}", input.display()))?
-    } else if input.is_file() {
-        return Ok(Entry {
-            id: file_id(relative)?,
-            generated: None,
-        });
+    let input = if input.is_file() {
+        if input.file_name().is_some_and(|name| name == "summary.typ") {
+            input
+                .parent()
+                .with_context(|| format!("summary has no parent directory: {}", input.display()))?
+        } else {
+            let relative = relative_to(&input, root)?;
+            return Ok(Entry {
+                id: file_id(relative)?,
+                generated: None,
+            });
+        }
     } else {
         &input
     };

@@ -1,5 +1,5 @@
 use crate::inspect::Page;
-use crate::options::{CodeRenderer, MathFormat, Options};
+use crate::options::{BuildOptions, CodeRenderer, MathFormat};
 use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 use std::{collections::BTreeMap, fs, path::Path};
@@ -55,7 +55,7 @@ fn create_directory(path: &Path) -> Result<()> {
     fs::create_dir_all(path).with_context(|| format!("create output directory {}", path.display()))
 }
 
-pub fn report(pages: &[Page], options: &Options) -> serde_json::Result<Vec<u8>> {
+pub fn report(pages: &[Page], options: &BuildOptions) -> serde_json::Result<Vec<u8>> {
     serde_json::to_vec_pretty(&Report {
         math: options.math,
         code_renderer: options.code_renderer,

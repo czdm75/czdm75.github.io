@@ -1,4 +1,4 @@
-use crate::theme::ThemeOptions;
+use crate::theme::{ThemeOptions, set_option};
 use anyhow::{Context, Result};
 use clap::{Args, Parser, ValueEnum};
 use serde::{Deserialize, Serialize};
@@ -29,13 +29,10 @@ pub enum Mode {
     Raw,
 }
 
-/// Fully resolved engine settings, with a separate theme-owned section.
+/// Configuration file schema.
 #[derive(Debug, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
-pub struct Options {
-    /// Canonical working directory used as Typst's project root.
-    #[serde(skip)]
-    pub project_root: PathBuf,
+struct Config {
     pub mode: Mode,
     pub input: PathBuf,
     pub output: PathBuf,
@@ -46,10 +43,9 @@ pub struct Options {
     pub theme: ThemeOptions,
 }
 
-impl Default for Options {
+impl Default for Config {
     fn default() -> Self {
         Self {
-            project_root: PathBuf::new(),
             mode: Mode::Site,
             input: "content".into(),
             output: "public".into(),
@@ -60,6 +56,18 @@ impl Default for Options {
             theme: ThemeOptions::default(),
         }
     }
+}
+
+#[derive(Debug)]
+pub struct BuildOptions {
+    pub project_root: PathBuf,
+    pub mode: Mode,
+    pub input: PathBuf,
+    pub output: PathBuf,
+    pub math: MathFormat,
+    pub code_renderer: CodeRenderer,
+    pub code_theme: Option<PathBuf>,
+    pub report: bool,
 }
 
 #[derive(Debug, Default, Args)]
@@ -115,80 +123,105 @@ pub struct Cli {
 }
 
 impl Cli {
-    pub fn resolve(self, root: &Path) -> Result<Options> {
+    pub fn resolve(self, root: &Path) -> Result<(BuildOptions, ThemeOptions)> {
+        // find toml config file path
         let path = root.join(
             self.config
                 .as_deref()
                 .unwrap_or(Path::new("typst-ssg.toml")),
         );
-        let mut options = match fs::read_to_string(&path) {
+
+        // parse toml config
+        let config = match fs::read_to_string(&path) {
             Ok(source) => {
-                let mut config: Options = toml::from_str(&source)
+                let config: Config = toml::from_str(&source)
                     .with_context(|| format!("parse config {}", path.display()))?;
                 let base = path.parent().with_context(|| {
                     format!("config has no parent directory: {}", path.display())
                 })?;
-                config.input = base.join(config.input);
-                config.output = base.join(config.output);
-                config.code_theme = config.code_theme.map(|value| base.join(value));
-                config.theme.directory = config.theme.directory.map(|value| base.join(value));
-                config
+                Config {
+                    input: base.join(config.input),
+                    output: base.join(config.output),
+                    code_theme: config.code_theme.map(|value| base.join(value)),
+                    theme: ThemeOptions {
+                        directory: config.theme.directory.map(|value| base.join(value)),
+                        ..config.theme
+                    },
+                    ..config
+                }
             }
             Err(error) if self.config.is_none() && error.kind() == io::ErrorKind::NotFound => {
-                Options::default()
+                Config::default()
             }
             Err(error) => {
                 return Err(error).with_context(|| format!("read config {}", path.display()));
             }
         };
-        options.project_root = root.to_path_buf();
-        // CLI fields have no defaults: only explicit arguments override the file.
-        macro_rules! override_field {
-            ($($field:ident),* $(,)?) => { $(if let Some(value) = self.$field { options.$field = value; })* };
+
+        // build options from toml
+        let build = self.resolve_build_options(root, &config);
+        let theme = self.theme.resolve(config.theme)?;
+        Ok((build, theme))
+    }
+
+    fn resolve_build_options(&self, root: &Path, config: &Config) -> BuildOptions {
+        BuildOptions {
+            project_root: root.to_path_buf(),
+            mode: self.mode.unwrap_or(config.mode),
+            input: self.input.as_ref().unwrap_or(&config.input).clone(),
+            output: self.output.as_ref().unwrap_or(&config.output).clone(),
+            math: self.math.unwrap_or(config.math),
+            code_renderer: self.code_renderer.unwrap_or(config.code_renderer),
+            code_theme: self
+                .code_theme
+                .as_ref()
+                .or(config.code_theme.as_ref())
+                .cloned(),
+            report: self.report.unwrap_or(config.report),
         }
-        override_field!(mode, input, output, math, code_renderer, report);
-        if let Some(value) = self.code_theme {
-            options.code_theme = Some(value);
-        }
-        if let Some(value) = self.theme.theme {
-            options.theme.name = value;
-        }
-        if let Some(value) = self.theme.theme_dir {
-            options.theme.directory = Some(value);
-        }
-        if let Some(value) = self.theme.site_tree {
-            options
-                .theme
-                .set_option("site-tree", toml::Value::Boolean(value))?;
-        }
-        if let Some(value) = self.theme.toc {
-            options
-                .theme
-                .set_option("toc.enabled", toml::Value::Boolean(value))?;
-        }
-        if let Some(value) = self.theme.toc_mode {
-            options
-                .theme
-                .set_option("toc.mode", toml::Value::String(value))?;
-        }
-        for entry in self.theme.options {
-            let (key, value) = entry
-                .split_once('=')
-                .context("--theme-option requires KEY=VALUE")?;
-            #[derive(Deserialize)]
-            #[serde(deny_unknown_fields)]
-            struct ParsedValue {
-                value: toml::Value,
-            }
-            let parsed: ParsedValue = toml::from_str(&format!("value = {value}"))
-                .with_context(|| format!("parse --theme-option {key}"))?;
-            options.theme.set_option(key, parsed.value)?;
-        }
-        Ok(options)
     }
 }
 
-impl Options {
+impl ThemeOverrides {
+    fn resolve(self, config: ThemeOptions) -> Result<ThemeOptions> {
+        let aliases = [
+            ("site-tree", self.site_tree.map(toml::Value::Boolean)),
+            ("toc.enabled", self.toc.map(toml::Value::Boolean)),
+            ("toc.mode", self.toc_mode.map(toml::Value::String)),
+        ]
+        .into_iter()
+        .filter_map(|(key, value)| value.map(|value| Ok((key, value))));
+        let explicit = self.options.iter().map(|entry| parse_theme_option(entry));
+        let mut options = config.options;
+        for entry in aliases.chain(explicit) {
+            let (key, value) = entry?;
+            set_option(&mut options, key, value)?;
+        }
+
+        Ok(ThemeOptions {
+            name: self.theme.unwrap_or(config.name),
+            directory: self.theme_dir.or(config.directory),
+            options,
+        })
+    }
+}
+
+fn parse_theme_option(entry: &str) -> Result<(&str, toml::Value)> {
+    let (key, value) = entry
+        .split_once('=')
+        .context("--theme-option requires KEY=VALUE")?;
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct ParsedValue {
+        value: toml::Value,
+    }
+
+    let parsed: ParsedValue = toml::from_str(&format!("value = {value}"))
+        .with_context(|| format!("parse --theme-option {key}"))?;
+    Ok((key, parsed.value))
+}
+
+impl BuildOptions {
     pub fn inputs(&self, root: &Path) -> Result<Dict> {
         let renderer = match self.code_renderer {
             CodeRenderer::Typst => "typst",
@@ -223,7 +256,7 @@ mod tests {
 
     #[test]
     fn generic_cli_options_preserve_types_and_override_compatibility_aliases() -> Result<()> {
-        let options = Cli::try_parse_from([
+        let (_, theme) = Cli::try_parse_from([
             "typst-ssg",
             "--site-tree=false",
             "--theme-option=site-tree=true",
@@ -234,7 +267,7 @@ mod tests {
             "--theme-option=toc.mode=\"custom-mode\"",
         ])?
         .resolve(&std::env::temp_dir())?;
-        let values = &options.theme.options;
+        let values = &theme.options;
         assert_eq!(values["site-tree"].as_bool(), Some(true));
         assert_eq!(values["toolbar"]["enabled"].as_bool(), Some(false));
         assert_eq!(values["toolbar"]["count"].as_integer(), Some(3));
@@ -287,7 +320,7 @@ mode = "embedded"
 "#;
         fs::write(root.join("typst-ssg.toml"), source)?;
         fs::write(root.join("config/site.toml"), source)?;
-        let options = Cli::try_parse_from(["typst-ssg"])?.resolve(&root)?;
+        let (options, theme) = Cli::try_parse_from(["typst-ssg"])?.resolve(&root)?;
         assert_eq!(options.mode, Mode::Raw);
         assert_eq!(options.input, root.join("articles"));
         assert_eq!(options.output, root.join("build"));
@@ -295,19 +328,13 @@ mode = "embedded"
         assert_eq!(options.code_renderer, CodeRenderer::HighlightJs);
         assert_eq!(options.code_theme, Some(root.join("syntax.tmTheme")));
         assert!(options.report);
-        assert_eq!(options.theme.name, "mdbook");
-        assert_eq!(options.theme.directory, Some(root.join("skin")));
-        assert_eq!(options.theme.options["site-tree"].as_bool(), Some(false));
-        assert_eq!(
-            options.theme.options["toc"]["enabled"].as_bool(),
-            Some(false)
-        );
-        assert_eq!(
-            options.theme.options["toc"]["mode"].as_str(),
-            Some("embedded")
-        );
+        assert_eq!(theme.name, "mdbook");
+        assert_eq!(theme.directory, Some(root.join("skin")));
+        assert_eq!(theme.options["site-tree"].as_bool(), Some(false));
+        assert_eq!(theme.options["toc"]["enabled"].as_bool(), Some(false));
+        assert_eq!(theme.options["toc"]["mode"].as_str(), Some("embedded"));
 
-        let options = Cli::try_parse_from([
+        let (options, theme) = Cli::try_parse_from([
             "typst-ssg",
             "--config=config/site.toml",
             "--mode=site",
@@ -329,21 +356,19 @@ mode = "embedded"
         assert_eq!(options.code_renderer, CodeRenderer::Typst);
         assert_eq!(options.code_theme, Some(root.join("config/syntax.tmTheme")));
         assert!(!options.report);
-        assert_eq!(options.theme.name, "default");
-        assert_eq!(options.theme.directory, Some(PathBuf::from("local-theme")));
-        assert_eq!(options.theme.options["site-tree"].as_bool(), Some(true));
-        assert_eq!(
-            options.theme.options["toc"]["enabled"].as_bool(),
-            Some(true)
-        );
-        assert_eq!(options.theme.options["toc"]["mode"].as_str(), Some("split"));
+        assert_eq!(theme.name, "default");
+        assert_eq!(theme.directory, Some(PathBuf::from("local-theme")));
+        assert_eq!(theme.options["site-tree"].as_bool(), Some(true));
+        assert_eq!(theme.options["toc"]["enabled"].as_bool(), Some(true));
+        assert_eq!(theme.options["toc"]["mode"].as_str(), Some("split"));
         // Bare --report keeps its existing meaning even with the new optional boolean.
         assert!(
             Cli::try_parse_from(["typst-ssg", "--report"])?
                 .resolve(&root)?
+                .0
                 .report
         );
-        let options =
+        let (options, _) =
             Cli::try_parse_from(["typst-ssg", "--input=cli-input", "--code-theme=cli.tmTheme"])?
                 .resolve(&root)?;
         assert_eq!(options.input, PathBuf::from("cli-input"));
@@ -363,12 +388,12 @@ mode = "embedded"
             "report = 'yes'",
             "[theme",
         ] {
-            assert!(toml::from_str::<Options>(source).is_err(), "{source}");
+            assert!(toml::from_str::<Config>(source).is_err(), "{source}");
         }
         let root =
             std::env::temp_dir().join(format!("typst-ssg-config-errors-{}", std::process::id()));
         fs::create_dir_all(&root)?;
-        let defaults = Cli::try_parse_from(["typst-ssg"])?.resolve(&root)?;
+        let (defaults, _) = Cli::try_parse_from(["typst-ssg"])?.resolve(&root)?;
         assert_eq!(defaults.input, PathBuf::from("content"));
         let error = Cli::try_parse_from(["typst-ssg", "--config=missing.toml"])?
             .resolve(&root)
@@ -386,12 +411,12 @@ mode = "embedded"
     #[test]
     fn accepts_project_config_and_defaults_partial_sections() -> Result<()> {
         // The project file is user-editable; validate its schema rather than fixed values.
-        let _: Options = toml::from_str(include_str!("../typst-ssg.toml"))?;
-        let defaults: Options = toml::from_str("")?;
+        let _: Config = toml::from_str(include_str!("../typst-ssg.toml"))?;
+        let defaults: Config = toml::from_str("")?;
         assert_eq!(defaults.mode, Mode::Site);
         assert_eq!(defaults.theme.name, "default");
         assert!(defaults.theme.options.is_empty());
-        let options: Options =
+        let options: Config =
             toml::from_str("[theme]\nname = 'mdbook'\n[theme.options.toc]\nenabled = false")?;
         assert_eq!(options.input, PathBuf::from("content"));
         assert_eq!(options.theme.name, "mdbook");
@@ -410,13 +435,13 @@ mode = "embedded"
 
     #[test]
     fn selects_theme_and_independent_navigation_components() {
-        let defaults = Cli::try_parse_from(["typst-ssg"])
+        let (_, defaults) = Cli::try_parse_from(["typst-ssg"])
             .unwrap()
             .resolve(&std::env::temp_dir())
             .unwrap();
-        assert_eq!(defaults.theme.name, "default");
-        assert!(defaults.theme.options.is_empty());
-        let options = Cli::try_parse_from([
+        assert_eq!(defaults.name, "default");
+        assert!(defaults.options.is_empty());
+        let (_, theme) = Cli::try_parse_from([
             "typst-ssg",
             "--theme",
             "mdbook",
@@ -427,16 +452,10 @@ mode = "embedded"
         .unwrap()
         .resolve(&std::env::temp_dir())
         .unwrap();
-        assert_eq!(options.theme.name, "mdbook");
-        assert_eq!(options.theme.options["site-tree"].as_bool(), Some(false));
-        assert_eq!(
-            options.theme.options["toc"]["enabled"].as_bool(),
-            Some(true)
-        );
-        assert_eq!(
-            options.theme.options["toc"]["mode"].as_str(),
-            Some("embedded")
-        );
+        assert_eq!(theme.name, "mdbook");
+        assert_eq!(theme.options["site-tree"].as_bool(), Some(false));
+        assert_eq!(theme.options["toc"]["enabled"].as_bool(), Some(true));
+        assert_eq!(theme.options["toc"]["mode"].as_str(), Some("embedded"));
         assert!(Cli::try_parse_from(["typst-ssg", "--toc-mode=custom-mode"]).is_ok());
         assert!(Cli::try_parse_from(["typst-ssg", "--theme", "custom"]).is_ok());
         assert!(Cli::try_parse_from(["typst-ssg", "--toc=maybe"]).is_err());

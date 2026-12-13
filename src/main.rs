@@ -1,4 +1,5 @@
 mod assemble;
+mod build;
 mod inspect;
 mod options;
 mod output;
@@ -6,12 +7,10 @@ mod source;
 mod theme;
 mod world;
 
-use crate::options::{Cli, Mode, Options};
-use crate::world::SiteWorld;
-use anyhow::{Context, Result, anyhow};
+use crate::{build::build, options::Cli};
+use anyhow::{Context, Result};
 use clap::Parser;
-use std::{collections::BTreeMap, path::Path, process::ExitCode};
-use typst_bundle::Bundle;
+use std::process::ExitCode;
 
 fn main() -> ExitCode {
     match run(Cli::parse()) {
@@ -31,8 +30,8 @@ fn run(cli: Cli) -> Result<()> {
     let cwd = cwd
         .canonicalize()
         .with_context(|| format!("resolve current directory {}", cwd.display()))?;
-    let options = cli.resolve(&cwd).context("resolve build options")?;
-    let files = build(&options, &options.input)?;
+    let (options, theme) = cli.resolve(&cwd).context("resolve build options")?;
+    let files = build(&options, &theme)?;
     output::write(&files, &options.output)?;
     println!(
         "Exported {} files to {}",
@@ -40,37 +39,4 @@ fn run(cli: Cli) -> Result<()> {
         options.output.display()
     );
     Ok(())
-}
-
-/// Build all output files in memory from a content directory, summary, or bundle entry.
-fn build(options: &Options, root: &Path) -> Result<BTreeMap<String, Vec<u8>>> {
-    let project_root = &options.project_root;
-    let entry = source::prepare(project_root, root).context("prepare Typst entry")?;
-    let world = SiteWorld::new(project_root, entry.id, entry.generated, options)
-        .context("initialize Typst world")?;
-    let compiled = typst::compile::<Bundle>(&world);
-    for warning in compiled.warnings {
-        eprintln!("warning: {}", warning.message);
-    }
-    let bundle = compiled
-        .output
-        .map_err(|errors| anyhow!("compile Typst bundle\n{errors:#?}"))?;
-    let pages = inspect::pages(&bundle);
-    let exported =
-        output::export(&bundle).map_err(|errors| anyhow!("export Typst bundle\n{errors:#?}"))?;
-    let mut files = match options.mode {
-        Mode::Site => {
-            assemble::assemble(exported, &pages, &options.theme).context("assemble site")?
-        }
-        Mode::Raw => {
-            output::with_metadata(exported, &pages).context("prepare raw page metadata")?
-        }
-    };
-    if options.report {
-        files.insert(
-            "ssg-report.json".into(),
-            output::report(&pages, options).context("serialize ssg-report.json")?,
-        );
-    }
-    Ok(files)
 }
