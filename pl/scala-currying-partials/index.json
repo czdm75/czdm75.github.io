@@ -1,0 +1,161 @@
+{
+  "path": "pl/scala-currying-partials/index.html",
+  "type": "page",
+  "title": "Scala: Currying, Partially Applied, Partial",
+  "metadata": [
+    {
+      "title": "Scala: Currying, Partially Applied, Partial",
+      "lang": "zh",
+      "year": 2019
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Scala 中的柯里化、偏函数与部分应用函数",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "概念上的区别",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Groovy & Clojure",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Scala",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "f(x, y, z)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "f(x)(y)(z)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "x"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "g(y)(z)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "g(y, z)"
+    },
+    {
+      "language": "groovy",
+      "block": true,
+      "text": "def volume = {h, w, l -> h * w * l}\ndef area = volume.curry(1)\ndef lengthPartialApplied = volume.curry(1, 1)\ndef lengthCurried = volume.curry(1).curry(1)"
+    },
+    {
+      "language": "groovy",
+      "block": true,
+      "text": "def composite = { f, g, x -> return f(g(x)) }\ndef func = composite.curry(func1, func2)"
+    },
+    {
+      "language": "clojure",
+      "block": true,
+      "text": "(def substract-from-hundred (partial - 100))\n(substract-from-hundred 10)     ; same as (- 100 10)    results 90\n(substract-from-hundred 10 20)  ; same as (- 100 10 20) results 70"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def modN(n: Int)(x: Int) = x % n == 0\nmodN(5)(25)  // true\n\n(1 to 10).toList.filter(modN(5))  // List(5, 10)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def modN(n: Int, x: Int) = x % n == 0\n(1 to 10).toList.filter(modN(5, _))  // List(5, 10)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "collect"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "List(1, 2, \"a\") map {case i: Int => i + 1}\n// scala.MatchError: a (of class java.lang.String)\n//   at .$anonfun$res17$1(<console>:12)\n//   at scala.collection.immutable.List.map(List.scala:286)\n//   ... 28 elided\n\nList(1, 2, \"a\") collect {case i: Int => i + 1}  // List(2, 3)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MatchError"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "collect"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "A => B"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "collect"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PartialFunction[A, B]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PartialFunction"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "isDefinedAt"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "orElse"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def f: PartialFunction[Any, Int] = { case i => 0 }\ndef func: PartialFunction[Int, Int] = { case i if i > 0 => i + 1 }\n\nList(-1, 1) map (func orElse f)  // List(0, 2)"
+    }
+  ]
+}

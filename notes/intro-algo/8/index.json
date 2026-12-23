@@ -1,0 +1,225 @@
+{
+  "path": "notes/intro-algo/8/index.html",
+  "type": "page",
+  "title": "8. Graphs",
+  "metadata": [
+    {
+      "title": "8. Graphs",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "图的表示与基本算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "BFS 广度优先遍历（队列）",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "DFS 深度优先遍历（栈）",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "拓扑排序",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "强连通分量",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Kosaraju 算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Tarjan 算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Gabow 算法",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "最小生成树算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Kruskal 算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Prim 算法",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "单源最短路径算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Bellman-Ford 算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "有向无环图中的单源最短路径",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Dijikstra 算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "差分约束和最短路径",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "线性规划问题",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "差分约束系统",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "约束图",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "扩展",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "所有节点间的最短路径问题",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "基于矩阵乘法动态规划的算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "递归解决最短路径问题",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "自底向上计算最短路径权重",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "使用重复平方技术改进算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Floyd-Warshall 算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "递归求解的方法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "自底向上实现算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "有向图的传递闭包",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Johnson 算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "重新赋予权重的方法",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "最大流算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "流网络",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "流网络的形式",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "使用反平行边来模拟问题",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "具有多个源点和汇点的问题",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Ford-Fulkerson 方法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "残存网络",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "增广路径",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Ford-Fulkerson 算法的实现",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "最大二分分配",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "pseudocode",
+      "block": true,
+      "text": "for i=1 to V-1\n    for each egde\n        relax(edge)\nfor each edge\n    if can relax\n        return FALSE\nreturn TRUE"
+    }
+  ]
+}

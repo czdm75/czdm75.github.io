@@ -1,0 +1,34 @@
+{
+  "path": "math/max-likelihood-estimation/index.html",
+  "type": "page",
+  "title": "最大似然估计",
+  "metadata": [
+    {
+      "title": "最大似然估计",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "最大似然估计 Maximum Likelihood Estimation, MLE",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "单个样本的 likelihood",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "整个数据集的 likelihood",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Loss Function",
+      "anchor": null
+    }
+  ],
+  "code": []
+}

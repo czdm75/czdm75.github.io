@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Scala: Currying, Partially Applied, Partial</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../pl/scala-currying-partials/index.html" aria-current="page">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">Scala 中的柯里化、偏函数与部分应用函数</h2><p>柯里化（Currying）、部分应用函数（Partially Applied Function）和偏函数（Partial Function）是 Scala 中三个非常容易混淆的元素。在 Groovy 中，部分应用函数也被称作了柯里化。实际上，二者的作用十分相似，思维上却有微妙的差异。</p><p>在传统面向对象方法中涉及到工厂或模板的场合，通常正是柯里化和部分应用函数发挥作用的地方。另一种常见的场合是，在一系列代码中需要为一个函数绑定某一个固定的参数。在传统方式中，我们可能会抽象一个函数出来。但在函数式范式中，我们可以直接将这个“临时函数”绑定在一个变量中。</p><h3 id="ssg-heading-2">概念上的区别</h3><p>简单来说，柯里化的结果是“一串函数中的下一个”，而部分应用函数的结果是一个“减少了参数的函数”。对于函数 <code>f(x, y, z)</code>，其完全柯里化的结果是 <code>f(x)(y)(z)</code>。然后，我们将参数应用进去，例如规定 <code>x</code> 的值，得到的结果将是 <code>g(y)(z)</code>。反过来，对于部分应用函数，其结果将是 <code>g(y, z)</code>。</p><p>偏函数之所以会被混淆则是因为名字过于相似。偏函数的“Partial”意味着其只能处理其所接受的参数的一部分。这种情况常见于模式匹配。偏函数可以被连接起来，上一个函数无法处理的参数被传递至下一个函数去处理。</p><h3 id="ssg-heading-3">Groovy &amp; Clojure</h3><pre><code data-lang="groovy"><span style="color: #d73948">def</span> volume <span style="color: #d73948">=</span> {h, w, l <span style="color: #d73948">-></span> h <span style="color: #d73948">*</span> w <span style="color: #d73948">*</span> l}
+<span style="color: #d73948">def</span> area <span style="color: #d73948">=</span> volume.curry(<span style="color: #b60157">1</span>)
+<span style="color: #d73948">def</span> lengthPartialApplied <span style="color: #d73948">=</span> volume.curry(<span style="color: #b60157">1</span>, <span style="color: #b60157">1</span>)
+<span style="color: #d73948">def</span> lengthCurried <span style="color: #d73948">=</span> volume.curry(<span style="color: #b60157">1</span>).curry(<span style="color: #b60157">1</span>)</code></pre><p>Groovy 的这些操作实际上是部分应用而不是柯里化。不过，这两种操作毕竟是十分相似的。而且，Groovy 也允许我们返回一个函数，以进行函数的复合。</p><pre><code data-lang="groovy"><span style="color: #d73948">def</span> composite <span style="color: #d73948">=</span> { f, g, x <span style="color: #d73948">-></span> <span style="color: #d73948">return</span> f(g(x)) }
+<span style="color: #d73948">def</span> func <span style="color: #d73948">=</span> composite.curry(func1, func2)</code></pre><p>Clojure 中的情况略微类似：</p><pre><code data-lang="clojure">(<span style="color: #d73948">def</span> <span style="color: #4b69c6">substract-from-hundred</span> (<span style="color: #4b69c6">partial</span> - <span style="color: #b60157">100</span>))
+(<span style="color: #4b69c6">substract-from-hundred</span> <span style="color: #b60157">10</span>)     <span style="color: #74747c">;</span><span style="color: #74747c"> same as (- 100 10)    results 90</span>
+(<span style="color: #4b69c6">substract-from-hundred</span> <span style="color: #b60157">10</span> <span style="color: #b60157">20</span>)  <span style="color: #74747c">;</span><span style="color: #74747c"> same as (- 100 10 20) results 70</span></code></pre><p>Clojure 原生同样只提供了部分应用。同样地，用它来实现柯里化也很容易。</p><h3 id="ssg-heading-4">Scala</h3><p>Scala 通过对多个参数列表的支持提供了良好的柯里化功能：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">modN</span>(n: <span style="color: #d73948">Int</span>)(x: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=</span> x % n <span style="color: #d73948">==</span> <span style="color: #b60157">0</span>
+modN(<span style="color: #b60157">5</span>)(<span style="color: #b60157">25</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> true</span>
+
+(<span style="color: #b60157">1</span> to <span style="color: #b60157">10</span>).toList.filter(modN(<span style="color: #b60157">5</span>))  <span style="color: #74747c">//</span><span style="color: #74747c"> List(5, 10)</span></code></pre><p>同时，Scala 也提供对部分应用的支持。针对同样的场景，可以有：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">modN</span>(n: <span style="color: #d73948">Int</span>, x: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=</span> x % n <span style="color: #d73948">==</span> <span style="color: #b60157">0</span>
+(<span style="color: #b60157">1</span> to <span style="color: #b60157">10</span>).toList.filter(modN(<span style="color: #b60157">5</span>, <span style="color: #d73948">_</span>))  <span style="color: #74747c">//</span><span style="color: #74747c"> List(5, 10)</span></code></pre><p>Scala 中的偏函数实际上和另外二者关系不大，但名字使其很容易混淆。偏函数通常随着不完全的模式匹配出现。例如，集合的 <code>map</code> 和 <code>collect</code> 方法：</p><pre><code data-lang="scala"><span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #198810">"</span><span style="color: #198810">a</span><span style="color: #198810">"</span>) map {<span style="color: #d73948">case</span> i: <span style="color: #d73948">Int</span> <span style="color: #d73948">=></span> i + <span style="color: #b60157">1</span>}
+<span style="color: #74747c">//</span><span style="color: #74747c"> scala.MatchError: a (of class java.lang.String)</span>
+<span style="color: #74747c">//</span><span style="color: #74747c">   at .$anonfun$res17$1(&lt;console>:12)</span>
+<span style="color: #74747c">//</span><span style="color: #74747c">   at scala.collection.immutable.List.map(List.scala:286)</span>
+<span style="color: #74747c">//</span><span style="color: #74747c">   ... 28 elided</span>
+
+<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #198810">"</span><span style="color: #198810">a</span><span style="color: #198810">"</span>) collect {<span style="color: #d73948">case</span> i: <span style="color: #d73948">Int</span> <span style="color: #d73948">=></span> i + <span style="color: #b60157">1</span>}  <span style="color: #74747c">//</span><span style="color: #74747c"> List(2, 3)</span></code></pre><p>抛出的 <code>MatchError</code> 意味着这个模式匹配无法处理 <code>String</code> 类型的对象。而在 <code>collect</code> 方法中，我们选择了将偏函数无法处理的部分直接抛弃。设计上来说，<code>map</code> 接收的参数类型为 <code>A => B</code>，<code>collect</code> 接收的参数类型为 <code>PartialFunction[A, B]</code>。<code>PartialFunction</code> Trait 提供了 <code>isDefinedAt</code> 方法来判断是否能够处理。Scala 还提供了 <code>andThen</code> <code>orElse</code> 这样的方法来将偏函数连接起来。</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">f</span>: <span style="color: #4b69c6">PartialFunction</span>[<span style="color: #d73948">Any</span>, <span style="color: #d73948">Int</span>] <span style="color: #d73948">=</span> { <span style="color: #d73948">case</span> i <span style="color: #d73948">=></span> <span style="color: #b60157">0</span> }
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">func</span>: <span style="color: #4b69c6">PartialFunction</span>[<span style="color: #d73948">Int</span>, <span style="color: #d73948">Int</span>] <span style="color: #d73948">=</span> { <span style="color: #d73948">case</span> i <span style="color: #d73948">if</span> i > <span style="color: #b60157">0</span> <span style="color: #d73948">=></span> i + <span style="color: #b60157">1</span> }
+
+<span style="color: #4b69c6">List</span>(-<span style="color: #b60157">1</span>, <span style="color: #b60157">1</span>) map (func orElse f)  <span style="color: #74747c">//</span><span style="color: #74747c"> List(0, 2)</span></code></pre></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 Scala 中的柯里化、偏函数与部分应用函数">■</a><a class="toc-label" href="#ssg-heading-1">Scala 中的柯里化、偏函数与部分应用函数</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 概念上的区别">■</a><a class="toc-label" href="#ssg-heading-2">概念上的区别</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 Groovy &amp; Clojure">■</a><a class="toc-label" href="#ssg-heading-3">Groovy &amp; Clojure</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 Scala">■</a><a class="toc-label" href="#ssg-heading-4">Scala</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

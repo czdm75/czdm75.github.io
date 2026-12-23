@@ -1,0 +1,911 @@
+{
+  "path": "notes/core-java-impatient/1/index.html",
+  "type": "page",
+  "title": "1. Basic OOP",
+  "metadata": [
+    {
+      "title": "1. Basic OOP",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "第一章 基本的编程结构",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "基本类型和变量",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "数字",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "字符",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "操作符",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "字符串",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Unicode 编码问题",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "控制台 IO",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "控制流和数组",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "可变参数",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "第二章 面向对象编程",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "包",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Class Path",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "包密封",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "JavaDoc",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "类注释",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "方法注释",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "变量注释",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "通用标记",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "链接",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "包和概述注释",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "静态导入",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "嵌套类",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "静态嵌套类",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "私有静态嵌套类",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "公有静态嵌套类",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "内部类",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "内部类的特殊情况",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "局部类",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "long"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "float"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Integer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Byte"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Short"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Long"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Float"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MAX_VALUE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MIN_VALUE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Float"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "NaN"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "POSITIVE_INFINITY"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "NEGATIVE_INFINITY"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "NaN"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BigInteger"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BigDemical"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "strictfp"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "transient"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "native"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StrictMath"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "char"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "\\u004A"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "0x004A"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "char"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "\\n"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "\\r"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "\\t"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "\\b"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "\\\\"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "~"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(cast)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<<"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ">>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ">>>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "instanceof"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "&"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "^"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "|"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "? :"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "&&"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "%"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-7%5"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Math.floorMod(-7,5)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Math.xxxExact()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int->long->float->double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "short"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "byte"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Math.round"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "long"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Math.toIntExact()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ">>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ">>>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "1<<35 == 1<<3"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "long"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "\"\"+42+1"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "421"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StringBuilder"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String.equalsIgnoreCase"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String.compareTo"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Collator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Integer.parseInt(String)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Integer.valueOf(String)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Integer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "parseInt(String, int)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String.charAt(int)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "char"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String.codePointAt"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "int[] codepoints = \"abc\".codePoints().toArray()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Scanner"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "nextLine()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "next()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Console terminal = System.console();\nchar[] password = terminal.readPassword(\"hint info\");"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "char[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "System.out.printf()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String.format()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "switch"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "char"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "byte"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "short"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "switch"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "break"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "continue"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "outer:\nwhile(){\n    while(){\n        break outer;\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "false"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "null"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "String[] arr = list.toArray(new String[]);\nArrayList<String> list = new ArrayList<>(Arrays.asList(arr));\nArrayList<String> newList = new ArrayList<>(list);\nString[] newArr = Arrays.copyOf(arr);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Arrays"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Collections"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Arrays.fill(arr, value);\nArrays.sort(arr);\n// 扩展一个数组\narr = Arrays.copyOf(arr, arr.length * 2);\n// 多线程的排序，Collections 里没有这个方法\nArray.parallelSort(arr);\n// Arrays 里没有这两个方法\nCollections.shuffle(list);\nCollections.reverse(list);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "deepToString"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "void method(double... nums) {\n    //nums is a double[]\n}\n//call this method\nmethod(1.0, 2.0);\ndouble[] nums = {1.0, 2.0}\nmethod(nums)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "javac"
+    },
+    {
+      "language": "sh",
+      "block": true,
+      "text": "# 指定class文件的位置\njavac -d <path>\n# jar程序的参数与tar程序类似\njar cvf xxx.jar com/*.class\n# 指定jar文件的主类\njar cvfe xxx.jar com.MainClass com/*.class\n# 运行jar文件\njava -jar xxx.jar"
+    },
+    {
+      "language": "sh",
+      "block": true,
+      "text": "java -cp .:../libs/lib1.jar com.MainClass.class\n# 或者：\nexport CLASSPATH=.:../libs/lib1.jar"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "lib1.jar"
+    },
+    {
+      "language": "powershell",
+      "block": true,
+      "text": "java -cp .;..\\libs\\lib1.jar com.MainClass.class\n# 或者：\nSET CLASSPATH=.;..\\libs\\lib1.jar"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "."
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "manifest"
+    },
+    {
+      "language": "manifest",
+      "block": true,
+      "text": "Name: com/\nSealed: true\nName: net/\nSealed: true"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "public"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "public"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "protected"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "/*...*/"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<em>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<code>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<strong>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<img>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "doc-files"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<img src=\"doc-files/uml.jpg\" alt=\"UML\">"
+    },
+    {
+      "language": "sh",
+      "block": true,
+      "text": "javadoc -d path package1 packege2 ...\n# 添加作者和版本信息\njavadoc -version -author\n# 将标准库链接到Oracle文档\njavadoc -link http://docs.oracle.com/javase/8/docs/api *.java\n# 将源代码生成为HTML并链接\njavadoc -linksource package"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "/**\n * Something\n * @author someone\n * @version 1.1\n */"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "/**\n * Something\n * @param param1 something\n * @return something\n * @throws something\n */"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "/**\n * something\n */"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "/**\n * @since version 1.1\n * @deprecated\n */"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Deprecated"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "/**\n * see 中可以省去包名或类名，这样会在当前包或类中查找\n * @see com.test.Clazz#method(double)\n * @see <a href=\"http://xxx\">Link</a>\n * @see something\n * @link link的用法类似\n */"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "package-info.java"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "/**\n * something\n */\npackage com.test;"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "overview.html"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<body>"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "import static java.lang.Math.*;"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "import static java.lang.Math.sqrt;\nimport static java.lang.Math.PI;"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Invoice {\n    private static class Item {\n        //此处无需访问控制，因为Item类已经是private\n        String decription;\n        double price() { return quantity * unitiPrice; }\n    }\n    private ArrayList<Item> items = new Arraylist<>();\n    public void addItem(String description) {\n        ...\n    }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": " public class Invoice {\n    public static class Item {}\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Item"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Other {\n    Invoice.Item item = new Item();  //其他位置可直接访问Item类\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Network {\n    public class Member {\n        //Member对象将会知道自己从属的Network对象\n        private String name;\n        public void leave() {\n            members.remove(this);  //从内部类中访问外部类的变量\n            //等同于 Network.this.members.remove(this)\n        }\n    }\n    private ArrayList<Member> members;\n    public Member enroll(String name) {\n        members.add(new Member(name);  //等同于this.new Member()\n    }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Network myFace = new Network();\n//在Network类外使用 Member 类\nNetwork.Member fred = myFace.enroll(\"fred\");\nNetwork.Member f = myFace.new Member();\nfred.leave();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "static final Class variable = xxx;"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OuterClass.this"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Outer$Inner.class"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static IntSequence randomInts(int low, int high) {\n    class RandomSequence implements IntSequence {\n        // 此处可以随意访问类的变量和randomInts方法的参数等\n    }\n    return new RandomSequence();\n}\n\npublic static InySequence randomDoubles(double low, double high) {\n    return new IntSequence {\n        ...\n    }\n}"
+    }
+  ]
+}

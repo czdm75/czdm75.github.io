@@ -1,0 +1,94 @@
+{
+  "path": "notes/intro-algo/4/index.html",
+  "type": "page",
+  "title": "4. BST, Balanced BSTs",
+  "metadata": [
+    {
+      "title": "4. BST, Balanced BSTs",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "二叉搜索树",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "二叉搜索树的基本操作",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "后继前驱",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "插入和删除",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "随机构建二叉搜索树",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "红黑树",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "性质",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "旋转操作",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "插入",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "删除操作",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "AVL 树",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "插入",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "删除",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "B 树与红黑树",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "2-3 树（3 阶 B 树）",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "2-3-4 树与红黑树",
+      "anchor": null
+    }
+  ],
+  "code": []
+}

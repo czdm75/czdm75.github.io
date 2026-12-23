@@ -1,0 +1,545 @@
+{
+  "path": "notes/programming-scala/2/index.html",
+  "type": "page",
+  "title": "2. Functions",
+  "metadata": [
+    {
+      "title": "2. Functions",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "函数和闭包",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "局部函数",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "简化函数字面量",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "部分应用函数 Partially Applied Function",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "闭包 Closure",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "变长参数，命名参数，默认参数",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "尾递归",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "柯里化 Currying",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "控制抽象",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "减少代码重复",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "柯里化",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "编写控制结构 & 传名参数（by-name parameter）",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "组合与继承",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "抽象类",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "扩展一个类",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "完善类库：实现方法，定义工厂",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object Util {\n  def a(): Unit = {\n    val a = 1;\n    // sth\n    b(a)\n  }\n\n  private def b(i: Int): Unit {\n    // do sth\n    print(i)\n  }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "b"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Util"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Util"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "b"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object Util {\n  def a(): Unit = {\n    val a = 1;\n    // do sth\n\n    def b(): Unit = {\n      // do sth\n      print(a)\n    }\n\n    b()\n  }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "b"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "a"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "(x: Int) => x+1  // Int => Int\n\n//因为前面的对象是 List[Int], x 的类型被推断为 Int\n(1 :: 2 :: Nil).filter(x => x > 1)  // List[Int] = List(2)\n\n// 常见的 PlaceHolder 语法\n(1::2::Nil).filter(_ > 1)  // List[Int] = List(2)\nval f = (_: Int) + (_: Int)  // (Int, Int) => Int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "_+_"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def sum(a: Int, b: Int) = a + b;\nval f = sum _\nf(1, 2)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sum"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val plus3 = sum(3, _: Int)\nplus3(4)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "List(1, 2).foreach(println)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "println"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "foreach"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "List(List(1, 2, 3), List(4, 5, 6)).map(_.tail)\nList(List(1, 2, 3), List(4, 5, 6)).map(_.drop(1))\nList(List(1, 2, 3), List(4, 5, 6)).map(_.drop)\n// error: missing argument list for method drop in class List\n// Unapplied methods are only converted to functions when a function type is expected.\n// You can make this conversion explicit by writing `drop _` or `drop(_)` instead of `drop`."
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<function>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "drop"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "sum\n// error: missing argument list for method sum\n// Unapplied methods are only converted to functions when a function type is expected.\n// You can make this conversion explicit by writing `sum _` or `sum(_,_)` instead of `sum`.\n//   sum\n//   ^\nsum _  // (Int, Int) => Int"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "var c = 1;\nval f = (x: Int) => x + c\nf(1)  // 2\n\nc = 2\nf(1)  // 3"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val more = 3  // won't be used\ndef f(x: Int): Int => Int = {\n  val more = 1\n  (y: Int) => y + x + more\n}\nval fun = f(2)\nfun(3)  // 6"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "f"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "x"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "more"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fun"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "f"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def print(args: String*) = args.foreach(println)\nprint(\"abc\", \"bcd\")\nprint(Array(\"abc\", \"bcd\"))\n// error: type mismatch;\n// found   : Array[String]\n// required: String\n//   print(Array(\"abc\", \"bcd\"))\n//                  ^\nprint(Array(\"abc\", \"bcd\"): _*)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def sum(a: Int, b: Int = 3, c: Int = 4) = a+b+c\nsum(1, c = 5)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def find5(num: Int): Int = {\n    var n = num\n    while (num != 5) n++\n}\n\ndef find5(num: Int): Int = if num != 5 find5(n+1) else num"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "var"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-g:notailcalls"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def isEven(x: Int): Boolean = if (x == 0) true else isOdd(x - 1)\ndef isOdd(x: Int): Boolean = if (x == 0) false else isEven(x - 1)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def oldSum(x: Int, y: Int) = x + y\ndef sum(x: Int)(y: Int) = x + y\ndef curried(x: Int) = {\n  (y: Int) => x + y\n}\nval f = curried(1)\nval plusOne = sum(1) _\n\nf(2)  // 3\nplusOne(2)  // 3"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "curried"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "def files_maching(query, method):\n    for f in get_files():\n        if method(f.get_name, query):\n            yield f"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "method"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "contain"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "regex_match"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def filesMatching(query: String, matcher: (String, String) => Boolean) = {\n  for (file <- files; if matcher(file.getName, query))\n    yield file\n}\n\n// caller\ndef filesEnding(query: String) = filesMatching(query, _.endsWith(_))\n// '''_.endsWith(_)''' is equivalent with\n// '''(fileName: String, query: String) => filename.endsWith(query)'''"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def filesMatching(matcher: String => Boolean) = {\n  for (file <- files; if matcher(file)) yield file\n}\n\ndef filesEnding(query: String) = filesMatching(_.endsWith(query))\ndef filesContaining(query: String) = filesMathcing(_.contains(query))"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "exists"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def containsOdd(nums: List[Int]) = nums.exists(_ % 2 == 1)\ndef containsNeg(nums: List[Int]) = nums.exists(_ < 0)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "filesMatching"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "filesEnding"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def twice(op: Double => Double, x: Double) = op(op(x))\ntwice(_ + 1, 5)  // returns 7"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def withPrintWriter(file: File, op: PrintWriter => Unit) = {\n  val writer = new PrintWriter(file)\n  try {\n    op(writer)\n  } finally {\n    writer.close()\n  }\n}\n\nwithPrintWriter(new File(\"path/to/file\"), writer => writer.println(\"something\"))"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def withPrintWriter(file: File)(op: PrintWriter => Unit) = {\n  val writer = new PrintWriter(file)\n  try {\n    op(writer)\n  } finally {\n    writer.close()\n  }\n}\n\nwithPrintWriter(new File(\"path/to/file\")) { writer =>\n  writer.println(\"something\")\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "try-catch"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "writer"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def myAssert(predicate: () => Boolean) =\n  if (assertionEnabled && !predicate())\n    throw new AssertionException\n\nmyAssert(() => a > b)\nmyAssert(a > b)  // won't compile"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def myAssert(predicate: => Boolean) =\n  if (assertionEnabled && !predicate)\n    throw new AssertionException\n\nmyAssert(a > b)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def myAssert(predicate: Boolean) = ..."
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Boolean"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "assersionEnabled"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "a > b"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "var assertionEnabled = false\ndef myAssert(predicate: => Boolean) = if (assertionEnabled && predicate) throw new AssertionError\ndef boolAssert(predicate: Boolean) = if (assertionEnabled && predicate) throw new AssertionError\ndef pred(): Boolean = throw new RuntimeException\n\nmyAssert(pred())   // no problem\nboolAssert(pred()) // java.lang.RuntimeException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "predicate: => Boolean"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "pred()"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val column1 = elem(\"hello\") above elem(\"***\")\nval column2 = elem(\"***\") above elem(\"world\")\ncolumn1 beside column2\n// hello ***\n//  *** world"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "abstract class Element {\n  def contents: Array[String]\n  def height: Int = contents.length\n  def width: Int = if (height == 0) 0 else contents(0).length\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "class A { public int length; }         // version 1.0\nclass A { public int length( ... ); }  // version 2.0"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "length"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "length"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A { var length }             // version 1.0\nclass A { def length: Int = ... }  // version 2.0"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "println()"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class ArrayElement(conts: Array[String]) extends Element {\n  def contents: Array[String] = conts\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "class A { int i = 0; public int i( return 0; ); }"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A { val i = 0; def i = 1 }  // won't compile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "conts"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "contents"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "override"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "protected"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "private"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Cat { val dangerous = false }\nclass Tiger ( override val dangerous = true,\n              private var age: Int\n) extends Cat"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class ArrayElement(val contents: Array[String]) extends Element\n\nclass LineElement(s: String) extends ArrayElement(Array(s)) {\n  override def width = s.length\n  override def height = 1\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "override"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "override"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "final"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LineElement"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayElement"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Element"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Element"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "abstract class Element {\n  def above(that: Element): Element =\n    new ArrayElement(this.contents ++ that.contents)\n  def beside(that: Element): Element =\n    new ArrayElement (\n      for (\n        (line1, line2) <- this.contents zip that.contents\n      ) yield line1 + line2\n    )\n  override def toString = contents mkString \"\\n\"\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LineElement"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "above"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object Element {\n  def elem(contents: Array[String]): Element = new ArrayElement(contents)\n  def elem(line: String): Element = new LineElement(line)\n}\n\n\nimport Elements.elem\nabstract class Element {\n  def above(that: Element): Element = elem(this.contents ++ that.contents)\n  def beside(that: Element): Element =\n    elem(\n      for ((line1, line2) <- this.contents zip that.contents\n      ) yield line1 + line2\n    )\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayElement"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object Element {\n  private class ArrayElement(\n    val contents: Array[String]) extends Element\n  private class LineElement { ... }\n  def elem(contents: Array[String]): Element = new ArrayElement(contents)\n  def elem(line: String): Element = new LineElement(line)\n}"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "path": "notes/intro-algo/1/index.html",
+  "type": "page",
+  "title": "1. Compexity, Divide",
+  "metadata": [
+    {
+      "title": "1. Compexity, Divide",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "代价分析和复杂度",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "示例与概念",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "函数增长的渐进记号",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "分析分治算法，以归并排序为例",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "分治法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "分治法求最大和的子数组",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "矩阵乘法的 Strassen 算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "朴素的矩阵乘法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "简单的分治算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Strassen 方法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "求解递归式",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "代入法 / 简单的数学归纳法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "递归树法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "主定理",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "概率分析和随机算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "雇用问题",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "问题描述",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "使用随机指示器分析雇用问题",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "随机算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "随机排列数组",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "原地随机化",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "其他随机相关问题",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "球与箱子问题",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "特征序列",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "在线雇用问题",
+      "anchor": null
+    }
+  ],
+  "code": []
+}

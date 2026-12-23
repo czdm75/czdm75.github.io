@@ -1,0 +1,811 @@
+{
+  "path": "pl/monad-scala-perspective/index.html",
+  "type": "page",
+  "title": "Scala: Monad, from Scala Perspective",
+  "metadata": [
+    {
+      "title": "Scala: Monad, from Scala Perspective",
+      "lang": "zh",
+      "year": 2019
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "从 Scala 视角看 Monad",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "群 Group",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "范畴 Category",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "函子 Functor",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "函子与逆变、协变",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "自函子范畴上的幺半群",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "用 Monad 解决回调地狱",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Functor, Applicative, Monad",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "用 Monad 隔离副作用",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "op"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduce"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fold"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduce"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fold"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait Monoid[A] {\n  def op(a1: A, a2: A): A\n  def zero: A\n}\n\nval intAddMonoid = new Monoid[Int] {\n  def op(a1: Int, a2: Int) = a1 + a2\n  def zero = 0\n}\n\nval intMultiplyMonoid = new Monoid[Int] {\n  def op(a1: Int, a2: Int) = a1 * a2\n  def zero = 1\n}\n\nval stringMonoid = new Monoid[String] {\n  def op(a1: String, a2: String) = a1 + a2\n  def zero = \"\"\n}\n\ndef listMonoid[A] = new Monoid[List[A]] {\n def op(a1: List[A], a2: List[A]) = a1 ++ a2\n def zero = Nil\n}\n\ndef optionMonoid[A] = new Monoid[Option[A]] {\n def op(a1: Option[A], a2: Option[A]) = a1 orElse a2\n def zero = None\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "identity"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "Int\nString\ndef toString(i: Int): String = i.toString\ndef identity(i: Int): Int = i\ndef identity(s: String): String = s"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "List[Int]\nList[String]\ndef mapToString(ints: List[Int]): List[String] = ints map toString\ndef identity(ints: List[Int]): List[Int] = ints\ndef identity(strs: List[String]): List[String] = strs"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Identity"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mapToString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object ListFunctor {\n  def map[A, B](fa: List[A], f: A => B): List[B] = fa map f\n}\n// 使用函子\nListFunctor.map[Int, String](List(1, 2, 3), _.toString)\nListFunctor.map(List(1, 2, 3), (i: Int) => i.toString)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "f"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait Functor[F[_]] {\n    def map[A,B](fa: F[A], f: A=>B): F[B]\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "F"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Array"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List.apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "A B"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "F[A] F[B]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int => String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List[Int] => List[String]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "// 并非真实的标准库\nobject List{\n  def apply(elem: A) = new List(elem)   //映射物件\n}\nclass List[A] {\n  def map[B](f: A => B): List[B] = ...  //映射态射\n}\n\nList(1).map(_.toString)\nList(1).map((i: Int) => i.toString)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class List[+A] {\n  def map[B](f: A => B): List[B] = ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "contramap"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def contramap[A, B](fa: F[A])(f: B => A): F[B]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "A => B"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "F[B] => F[A]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ordering.on"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def on[U](f: U => T): Ordering[U] = new Ordering[U] {\n  def compare(x: U, y: U) = outer.compare(f(x), f(y))\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "U => T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ordering[T] => Ordering[U]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int String List[Int] List[String] List[List[Int]]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ListFunctor"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OptionFunctor"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int.toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List[Int].map(_.toString)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option[Int].map(_.toString)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List[T] => Option[T]"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def safeDiv(a: Double, b: Double) = b match {\n  case 0 => None\n  case _ => Some(a / b)\n}"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "safeDiv(6, 3) match {\n  case None => None\n  case o => safeDiv(2, o.get)\n}\n\nsafeDiv(6, 3).map(safeDiv(2, _))  // type: Option[Option[Double]]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "safeDiv"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def joinOption[T](o: Option[Option[T]]) = o match {\n  case None => None\n  case _ => o.get\n}\njoinOption(safeDiv(6, 3).map(safeDiv(1, _)))  // type: Option[Double]\n\nimplicit class JoinableOption[T](o: Option[Option[T]]) {\n  def join = o match {\n    case None => None\n    case _ => o.get\n  }\n}\nsafeDiv(6, 3).map(safeDiv(2, _)).join.map(safeDiv(1, _)).join  // type: Option[Double]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "join"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "join"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "join"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatten"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatten"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatMap"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def explode3(i: Int) = List(i, i, i)\nList(1, 2, 3).map(explode3).flatten  // type: List[Int]\nList(1, 2, 3).flatMap(explode3)  // type: List[Int]\nsafeDiv(6, 2).flatMap(safeDiv(2, _))  // type: Option[Double]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Join"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ">>="
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait Monad[M[_]] {\n def unit[A](a: A): M[A]   //identity\n def join[A](mma: M[M[A]]): M[A]\n}\n// or, another expression\ntrait Monad[M[_]] {\n def unit[A](a: A): M[A]\n def flatMap[A, B](fa: M[A])(f: A => M[B]): M[B]\n}\n// or, another way\ntrait Monad[M[_]] {\n  def unit[A](a: A): M[A]\n  def  compose [A, B, C](f: A => M[B], g: B => M[C]): A => M[C]\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "M"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object List[T] {\n  def apply(elem: T): List[T] = ???\n}\nclass List[T] {\n  def flatMap[B](f: T => List[B]): List[B] = ???\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "do"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "for"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val o = Some(Some(Some(1)))\n\nfor { x <- o; y <- x; z <- y } yield z\n// results Some(1), in order to keep structure like o\nfor { x <- o; y <- x; z <- y } println(z)\n// results 1, for z is an Int(1)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "z"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "yield"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Some(1)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "yield"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val l = List(List(1, 2), List(3, 4))\nfor {x <- l; y <- x} yield y\n// results List(1, 2, 3, 4)"
+    },
+    {
+      "language": "haskell",
+      "block": true,
+      "text": "safeDiv a b >>= (\\x -> safeDiv c x >>= (\\y -> safeDiv d y >>= (\\z -> safeDiv e z)))\n\nal = do\n  x <- safeDiv a b\n  y <- safeDiv c x\n  z <- safeDiv d y\n  safeDiv e z"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "unit"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fmap"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def map[A, B](a: F[A])(f: A => B): F[B]\n// A => B ➡️ F[A] => F[B]"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def join[A](a: M[M[A]]): M[A]  // flatten\ndef flatMap[A, B](fa: M[A])(f: A => M[B]): M[B]  // map + join\n// A => M[B] ➡️ M[A] => M[B]\ndef  compose [A, B, C](f: A => M[B], g: B => M[C]): A => M[C]  // unit + map + join\n// A => M[B] => M[M[C]] ➡️ A => M[C]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatMap"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def map[A, B](fa: F[A])(f: A => B): F[B] = flatMap(fa)((a: A) => unit(f(_)))"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def apply[A, B](fab: F[A => B])(fa: F[A]): F[B]\n// F[A => B] ➡️ F[A] => F[B]\ndef map2[A, B, C](fa: F[A], fb: F[B])(f: (A, B) => C): F[C]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(A, B) => C"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "A => (B => C)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def map2[A, B, C](fa: F[A], fb: F[B])(f: (A, B) => C): F[C] = {\n  val fb2c: F[B => C] = apply(unit(f))(fa)  // apply[A, B]\n  val fc = apply(fb2c)(fb)  // apply[B, C]\n  fc\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatMap"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def map2[A, B, C](fa: F[A], fb: F[B])(f: (A, B) => C): F[C] =\n  flatMap(fa)(a => map(fb)(b => f(a, b)))"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait Functor[F[_]] {\n  def unit[A](a: A): F[A]\n  def map[A, B](f: A => B): F[B]\n}\ntrait ApplicativeFunctor[F[_]] extends Functor {\n  def apply[A, B](f: F[A => B])(fa: F[A]): F[B]\n}\ntrait Monad[M[_]] extends ApplicativeFunctor {\n  def join[A](mma: M[M[A]]): M[A]\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "interface"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "trait"
+    },
+    {
+      "language": "haskell",
+      "block": true,
+      "text": "Char -> Char = (Char -> IO Char) . (IO Char -> Char)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "."
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IO Char"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Char"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Char"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IO Char"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "unit"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "return"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "join"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatten"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ">>="
+    },
+    {
+      "language": "haskell",
+      "block": true,
+      "text": "getChar :: IO Char\nputChar :: Char -> IO ()\necho = (getChar >>= putChar) :: IO ()"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def getChar: IO[Char] = Some('a')  // IO[Char]\ndef putChar(c: Char): IO = { println(c); None }  // Char => IO\ndef echo = getChar flatMap putChar  // IO"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IO -> ()"
+    }
+  ]
+}

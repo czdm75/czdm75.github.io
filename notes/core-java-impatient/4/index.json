@@ -1,0 +1,531 @@
+{
+  "path": "notes/core-java-impatient/4/index.html",
+  "type": "page",
+  "title": "4. Exception, Logging",
+  "metadata": [
+    {
+      "title": "4. Exception, Logging",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "异常",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "异常对象",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "异常捕获",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "多种异常",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "try-with-resources",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "finally",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "异常处理",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "重抛",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "链（chaining）",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "堆栈信息",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "requireNotNull()",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "断言",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "日志",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "使用日志",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "配置日志",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "配置等级",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "配置 Handler",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Filter 和 Formatter",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "RuntimeException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CheckedException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Exception"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Exception"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Error"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Throwable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Error"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RuntimeException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "NumberFormatException"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "try {\n    ...\n} catch (ExceptionClass | ExceptionClazz ex) {\n    ex.fun()...\n} catch (ExClass ex) {\n    ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AutoClosable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface AutoClosable {\n    public void close() throws Exception;\n}\npublic interface Closable implements AutoClosable {\n    public void close() throws IOException;\n}\n//use try-with-resources\ntry (PrintWriter out = new Printwriter(\"output.txt\")) {\n    ...\n} catch (Exception e) {  //Catch statment is optional\n    ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "close()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "close()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "catch"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "try"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "close()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "catch (IOException ex) {\n    Throwable[] closeExceptions = ex.getSuppressed();\n}\n// manually set suppressed exception\nex.addSuppressed(e);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "try {\n    ...\n} catch (Exception ex) {\n    ...\n} finally {\n    ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "try"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "try"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "try"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "return"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "break"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "continue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public void fun() throws IOException\ntry {\n    ...\n} catch (Exception ex) {\n    ...\n        throw ex;\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "catch (SQLException ex) {\n    throw new ServletException(\"info\", ex);  // Exception that privides constructor\n} catch (OtherException ex) {\n    Throwble e = new CruftyOldException(\"info\");  // Exception that don't provide\n    e.initCause(ex);\n    throw e;\n}\n\n//outer caller\ncatch (ServletException ex) {\n    Throwable cause = ex.getCause();  // can't figure out what kind of cause it is\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "System.err"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Thread.setDefaultUncaughtExceptionHandler((thread, ex) -> {\n    ...\n})"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ex.printStackTrace();\n//---------------\nByteArrayOutputStream out = new ByteArrayOutputStream();\nex.printstackTrace(out);\nString description = out.toString();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Objects"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "requireNotNull"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "null"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "assert x >= 0;\nassert x >= 0: x;"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "x"
+    },
+    {
+      "language": "sh",
+      "block": true,
+      "text": "java -ea MainClass\njava -enableassertions MainClass\n# enable assertion for specific class or package\njava -ea:MyClass -ea:com.test.package MainClass\n# -disableassertions\njava -ea:com -da:com.StableClass MainClass\n# for \"System Classes\" that are not managed by class loader\njava -esa\njava -enablesystemassertions"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "void ClassLoader.setDefaultAssertionStatus(boolean enabled);\nvoid ClassLoader.setClassAssertionStatus(String className, boolean enabled);\nvoid ClassLoader.setPackageAssertionStatus(String packageName, boolean enabled);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.util.logging.Logger"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Logger.getGlobal().info(\"info\" + filename + ...);\nLogger.getGlobal().log(Level.INFO, \"info\");\n// prints Time, class, method, level and info\n// 有些情况难以得到准确的堆栈信息，例如方法被内联的时候\n// 这时，可以手动指定信息\nLogger.getGlobal.logp(Level l, String className, String methodName, String message);\nLogger.getGlobal.setLevel(Level.OFF);\n// create your own logger\nLogger logger = Logger.getLogger(\"com.test.000\");"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Logger.getGlobal().info(() -> \"info\" + filename + ...);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "com"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "com.test"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "com.test"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "void entering(String className, String methodName);\nvoid entering(String className, String methodName, Object param);\nvoid entering(String className, String methodName, Object[] params);\nvoid exiting(String className, String methodName);\nvoid entering(String className, String methodName, Object result);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "void log(Level l, String message, Throwable t);\nvoid throwing(String className, String methodName, Throwable t);"
+    },
+    {
+      "language": "sh",
+      "block": true,
+      "text": "# 指定有关日志的配置文件的位置：\njava -Djava.util.logging.config.file=configFile MainClass"
+    },
+    {
+      "language": "properties",
+      "block": true,
+      "text": "com.test.level=FINE\n# for Handlers below\njava.util.logging.ConsoleHandler.level=FINE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Handler"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConsoleHandler"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "System.err"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConsoleHandler"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Logger logger = Logger.getLogger(\"com.test\");\nlogger.setUseParentHandlers(false);  // stop sending to parent\nlogger.addHandler(new ConsolHandler);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Handler"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SocketHandler"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FileHandler"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "javax.log"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "x"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FileHandler"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "level"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "append"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "limit"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "pattern"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "count"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "filter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "encoding"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "formatter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "pattern"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "%h"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "%t"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "%u"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "%%"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Filter"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface Filter {\n    boolean isLoggable(LogRecord record);\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "setFilter()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Filter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Formatter"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "String format(LogRecord record);\n// for xml formatters:\nString getHead(Handler h);\nString getTail(Handler h);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "String formatMessage(LogRecord record);"
+    }
+  ]
+}

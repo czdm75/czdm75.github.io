@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>8. Threading</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html" aria-current="page">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">线程和进程</h2><h3 id="ssg-heading-2">线程</h3><p>如果要等待另一个线程完成，使用 <code>join</code> 方法。可以为这个方法加入超时时间。</p><pre><code data-lang="java">thread.<span style="color: #4b69c6">join</span>(millis);</code></pre><p>当 <code>run</code> 方法返回或者抛出异常时，线程结束。每个线程都有自己的异常处理器，默认继承自线程组，通常就是我们熟悉的全局错误处理器。（err 流）可以使用 <code>setUncaughtExceptionHandler</code> 来改变这个处理器。</p><p>有时，我们让几个线程执行类似的任务，而最终只需要一个结果，其他的线程都可以被取消。可以在 <code>Runnable</code> 中检查是否中断：</p><pre><code data-lang="java"><span style="color: #4b69c6">Runnable</span> task <span style="color: #d73948">=</span> () <span style="color: #d73948">-></span> {
+    <span style="color: #d73948">while</span> (check <span style="color: #d73948">==</span> <span style="color: #d73948">true</span>) {
+        <span style="color: #d73948">if</span> (<span style="color: #4b69c6">Thread</span>.<span style="color: #4b69c6">currentThread</span>().<span style="color: #4b69c6">isInterrupted</span>()) <span style="color: #d73948">return</span>;
+        ...;
+    }
+}</code></pre><p>实际上，中断（Interrupt）并没有一个非常准确的定义，更多的是程序员自己用来处理一些问题。</p><p>如果线程在 wait 等待状态或者 sleep 休眠状态被中断，就会直接抛出 <code>InterruptedException</code>。对于这种情况，可以直接在 <code>Runnable</code> 中使用 try-catch 块进行处理。</p><pre><code data-lang="java"><span style="color: #4b69c6">Runnable</span> task <span style="color: #d73948">=</span> () <span style="color: #d73948">-></span> {
+    <span style="color: #d73948">try</span> {
+        ...;
+    } <span style="color: #d73948">catch</span> (<span style="color: #4b69c6">InterruptedException</span> ex) {
+        <span style="color: #4b69c6">Thread</span>.<span style="color: #4b69c6">currentThread</span>().<span style="color: #4b69c6">interrupt</span>();
+    }
+}</code></pre><p>如果线程在运行中被中断，那么一旦 <code>sleep</code> 被调用，就会立刻抛出异常。很多情况下我们并没有什么可做的，可以考虑直接把线程设置一下中断状态，或者继续将其抛出给真正能够处理的位置。</p><h3 id="ssg-heading-3">线程变量和其他属性</h3><p>很多时候我们并不真的需要在线程之间共享变量。Java 提供了 <code>ThreadLocal</code> 类来解决这个问题。这样，每个线程都将得到独立的变量。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">final</span> <span style="color: #4b69c6">NumberFormat</span> format <span style="color: #d73948">=</span> <span style="color: #4b69c6">NumberFormat</span>.<span style="color: #4b69c6">getCurrencyInstance</span>();
+<span style="color: #4b69c6">String</span> amount <span style="color: #d73948">=</span> format.<span style="color: #4b69c6">format</span>(total);
+<span style="color: #74747c">//</span><span style="color: #74747c"> may cause race condition, but no need of synchronize</span>
+
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">final</span> <span style="color: #4b69c6">ThreadLocal</span>&lt;<span style="color: #4b69c6">NumberFormat</span>> format <span style="color: #d73948">=</span>
+    <span style="color: #4b69c6">ThreadLocal</span>.<span style="color: #4b69c6">withInicial</span>(() <span style="color: #d73948">-></span> <span style="color: #4b69c6">NumberFormat</span>.<span style="color: #4b69c6">getCurrencyInstance</span>());
+<span style="color: #4b69c6">String</span> amount <span style="color: #d73948">=</span> format.<span style="color: #4b69c6">get</span>().<span style="color: #4b69c6">format</span>(total);</code></pre><p><code>Thread</code> 类还有一些不常用的其他属性。线程可以分组，但在有了线程池之后，这种方法就不再常用。线程的优先级和虚拟机的实现有关，因此意义不大。线程有状态，但在 Java 中很少用到，对系统开发可能更有用。对于未捕获的异常，可以为每个线程设置不同的<strong>异常处理器</strong>。</p><p>此外还有 <code>thread.setDaemon(true)</code> 方法。当虚拟机中只剩下 daemon 线程时，虚拟机会退出。因此我们就不再需要手动处理这个问题。</p><h3 id="ssg-heading-4">进程</h3><pre><code data-lang="java"><span style="color: #4b69c6">ProcessBuilder</span> builder <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ProcessBuilder</span>(<span style="color: #198810">"</span><span style="color: #198810">gcc</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">myapp.c</span><span style="color: #198810">"</span>);
+builder <span style="color: #d73948">=</span> builder.<span style="color: #4b69c6">directory</span>(path.<span style="color: #4b69c6">toFile</span>());  <span style="color: #74747c">//</span><span style="color: #74747c"> returns itself, so:</span>
+<span style="color: #4b69c6">Process</span> p <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ProcessBuilder</span>(<span style="color: #198810">"</span><span style="color: #198810">gcc</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">myapp.c</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">redirectInout</span>(inputFile)
+    .<span style="color: #4b69c6">directory</span>(path.<span style="color: #4b69c6">toFile</span>()).<span style="color: #4b69c6">start</span>();
+
+<span style="color: #4b69c6">OutputStream</span> processIn <span style="color: #d73948">=</span> p.<span style="color: #4b69c6">getOutputStream</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> input of process</span>
+<span style="color: #4b69c6">InputStream</span> processOut <span style="color: #d73948">=</span> p.<span style="color: #4b69c6">getInputStream</span>();
+<span style="color: #4b69c6">InputStream</span> processErr <span style="color: #d73948">=</span> p.<span style="color: #4b69c6">getErrorStream</span>();
+
+builder.<span style="color: #4b69c6">redirectErrotStream</span>(<span style="color: #d73948">true</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> combine err and out stream</span>
+
+<span style="color: #4b69c6">Map</span>&lt;<span style="color: #4b69c6">String</span>, <span style="color: #4b69c6">String</span>> env <span style="color: #d73948">=</span> builder.<span style="color: #4b69c6">environment</span>();
+env.<span style="color: #4b69c6">put</span>(<span style="color: #198810">"</span><span style="color: #198810">LANG</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">zh_CN</span><span style="color: #198810">"</span>);
+env.<span style="color: #4b69c6">remove</span>(<span style="color: #198810">"</span><span style="color: #198810">JAVA_HOME</span><span style="color: #198810">"</span>);
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> wait for process to end</span>
+<span style="color: #d73948">int</span> result <span style="color: #d73948">=</span> p.<span style="color: #4b69c6">waitfor</span>();
+<span style="color: #74747c">//</span><span style="color: #74747c"> or with timeout</span>
+<span style="color: #d73948">if</span> (p.<span style="color: #4b69c6">waitfor</span>(delay, <span style="color: #4b69c6">TimeUnit</span>.<span style="color: #b60157">SECONDS</span>)) {
+    <span style="color: #d73948">int</span> result <span style="color: #d73948">=</span> p.<span style="color: #4b69c6">exitValue</span>()
+} <span style="color: #d73948">else</span> {
+    p.<span style="color: #4b69c6">destroy</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> SIGTERN</span>
+    <span style="color: #74747c">//</span><span style="color: #74747c"> or</span>
+    p.<span style="color: #4b69c6">destroyForcibly</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> SIGKILL</span>
+}</code></pre><h3 id="ssg-heading-5">异步</h3><p>这种问题最常见于 GUI 程序：UI 线程不应该被任务阻塞，因此需要把任务方法其他的线程里。而且，UI 框架（例如 JavaFX 和 Android）通常不是线程安全的，因此只有 UI 线程本身应当修改屏幕上的组件。</p><pre><code data-lang="java"><span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">String</span>> contents <span style="color: #d73948">=</span> <span style="color: #4b69c6">readPage</span>(url);
+<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">List</span>&lt;<span style="color: #4b69c6">URL</span>>> links <span style="color: #d73948">=</span> contens.<span style="color: #4b69c6">thenApply</span>(<span style="color: #4b69c6">Parser</span>::<span style="color: #4b69c6">getLinks</span>);</code></pre><p>这样，代码的每一句都不会被阻塞，所有数据都被包装在 Future 中。只有上一步结束之后，下一步才会被执行。</p><p>类似 <code>thenApply</code> 这样的方法通常都有两个变种，其中带有 <code>Async</code> 的会在另一个线程中执行。</p><pre><code data-lang="java"><span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">U</span>> future.<span style="color: #4b69c6">thenApply</span>(<span style="color: #4b69c6">Function</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">super</span> <span style="color: #4b69c6">T</span>, <span style="color: #4b69c6">U</span>>);
+<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">U</span>> future.<span style="color: #4b69c6">thenApplyAsync</span>(<span style="color: #4b69c6">Function</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">super</span> <span style="color: #4b69c6">T</span>, <span style="color: #4b69c6">U</span>>);
+
+void future.<span style="color: #4b69c6">thenAccept</span>(<span style="color: #4b69c6">Consumer</span>&lt;<span style="color: #4b69c6">T</span>>);
+void <span style="color: #4b69c6">thenRun</span>(<span style="color: #4b69c6">Runnable</span>);
+<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">U</span>> future.<span style="color: #4b69c6">thenCompose</span>(<span style="color: #4b69c6">Function</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">super</span> <span style="color: #4b69c6">T</span>, <span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">U</span>>);</code></pre><p>然后我们要考虑抛出异常的情况。当 <code>CompletableFuture</code> 里抛出异常时，异常会被包装在一个 Unchecked 的 <code>ExecutionException</code> 里，在 <code>get</code> 方法被调用时抛出。很多时候我们并不一定调用 <code>get</code>，这时使用 <code>handle</code> 方法，这些方法同样也有 Async 变种：</p><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> handle exception, returns null if no exception</span>
+future.<span style="color: #4b69c6">handle</span>(<span style="color: #4b69c6">BiFunction</span>&lt;<span style="color: #4b69c6">T</span>, <span style="color: #4b69c6">Throwable</span>, <span style="color: #4b69c6">U</span>>);
+future.<span style="color: #4b69c6">whenComplete</span>(<span style="color: #4b69c6">BiConsumer</span>&lt;<span style="color: #4b69c6">T</span>, <span style="color: #4b69c6">Throwable</span>>);</code></pre><p>此外，还有一些用来对多个 <code>CompletableFuture</code> 的结果进行处理的方法。技术上说，它们的参数实际上是 <code>CompletionStage</code> 接口类型，但 Java 类库中只有 <code>CompletableFuture</code> 实现了这个接口。第三方框架可能会有其他实现在这里也省去了必须的 <code>super</code> 和 <code>extends</code>。</p><pre><code data-lang="java"><span style="color: #4b69c6">thenCombine</span>(<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">U</span>>, <span style="color: #4b69c6">BiFunction</span>&lt;<span style="color: #4b69c6">T</span>, <span style="color: #4b69c6">U</span>, <span style="color: #4b69c6">V</span>>);
+<span style="color: #4b69c6">thenAcceptBoth</span>(<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">U</span>>, <span style="color: #4b69c6">BiConsumer</span>&lt;<span style="color: #4b69c6">T</span>, <span style="color: #4b69c6">U</span>>);
+<span style="color: #4b69c6">runAfterBoth</span>(<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #d73948">?</span>>, <span style="color: #4b69c6">Runnable</span>);
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> apply when one of them complete</span>
+<span style="color: #4b69c6">applyToEither</span>(<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">T</span>>, <span style="color: #4b69c6">Function</span>&lt;<span style="color: #4b69c6">T</span>, <span style="color: #4b69c6">V</span>>);
+<span style="color: #4b69c6">AcceptEither</span>(<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #4b69c6">T</span>>, <span style="color: #4b69c6">Function</span>&lt;<span style="color: #4b69c6">T</span>, <span style="color: #4b69c6">V</span>>);
+<span style="color: #4b69c6">runAfterEither</span>(<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #d73948">?</span>>, <span style="color: #4b69c6">Runnable</span>);
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> returns void after condition</span>
+<span style="color: #d73948">static</span> <span style="color: #4b69c6">allOf</span>(<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #d73948">?</span>>...);
+<span style="color: #d73948">static</span> <span style="color: #4b69c6">anyOf</span>(<span style="color: #4b69c6">CompletableFuture</span>&lt;<span style="color: #d73948">?</span>>...);</code></pre><h2 id="ssg-heading-6">线程池</h2><h3 id="ssg-heading-7">Executor</h3><pre><code data-lang="java"><span style="color: #4b69c6">Runnable</span> task <span style="color: #d73948">=</span> () <span style="color: #d73948">-></span> {};
+<span style="color: #4b69c6">Executor</span> exec <span style="color: #d73948">=</span> ...;
+exec.<span style="color: #4b69c6">execute</span>(task);
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> get executors from factory</span>
+<span style="color: #4b69c6">Executors</span>.<span style="color: #4b69c6">newCachedThreadPool</span>();
+<span style="color: #4b69c6">Executors</span>.<span style="color: #4b69c6">newFixedThreadPool</span>(nthreads);
+<span style="color: #74747c">//</span><span style="color: #74747c"> get CPU core for fixed pool</span>
+<span style="color: #d73948">int</span> processors <span style="color: #d73948">=</span> <span style="color: #4b69c6">Runtime</span>.<span style="color: #4b69c6">getRuntime</span>().<span style="color: #4b69c6">availableProcessors</span>();</code></pre><p>这里，CachedThreadPool 适合大量小任务，或者等待（阻塞）时间较长的任务，如网络相关的。如果加入新任务时有空闲的线程，就会直接利用空闲线程。如果线程空闲超过一分钟，就会被移除。</p><p>FixedThreadPool 硬性限制了线程的最大数量，适合计算密集型的任务，有利于将一个任务长期绑定在一个 CPU 核心上，避免上下文切换开销。</p><h3 id="ssg-heading-8">ExecutorService</h3><p>对于可能抛出异常和需要返回值的任务，需要使用 <code>Callable</code> 和 <code>ExecutorService</code> 实例。<code>ExecutorService</code> 是 <code>Executor</code> 的子接口。同样使用两种 ThreadPool，调用的方式有所不同：</p><pre><code data-lang="java"><span style="color: #4b69c6">Callable</span>&lt;<span style="color: #4b69c6">V</span>> task <span style="color: #d73948">=</span> ...;
+<span style="color: #4b69c6">Future</span>&lt;<span style="color: #4b69c6">V</span>> result <span style="color: #d73948">=</span> exec.<span style="color: #4b69c6">submit</span>(task);</code></pre><p><code>Future&lt;V></code> 接口表示未来可能用到的的结果，包含这些方法：</p><pre><code data-lang="java"><span style="color: #4b69c6">V</span> <span style="color: #4b69c6">get</span>() throws <span style="color: #4b69c6">InterruptedException</span>, <span style="color: #4b69c6">ExecutionException</span>;
+<span style="color: #4b69c6">V</span> <span style="color: #4b69c6">get</span>(<span style="color: #d73948">long</span> timeout, <span style="color: #4b69c6">TimeUnit</span> unit) throws
+    <span style="color: #4b69c6">InterruptedException</span>, <span style="color: #4b69c6">ExecutionException</span>, <span style="color: #4b69c6">TimeoutException</span>;
+<span style="color: #d73948">boolean</span> <span style="color: #4b69c6">cancel</span>(<span style="color: #d73948">boolean</span> mayInterruptIfRunning);
+<span style="color: #d73948">boolean</span> <span style="color: #4b69c6">isCanceled</span>();
+<span style="color: #d73948">boolean</span> <span style="color: #4b69c6">isDone</span>();</code></pre><p><code>get</code> 方法可以阻塞，或者使用超时时间，然后返回计算值。如果抛出了异常，这个异常将被包装，并作为 <code>ExecutorException</code> 被抛出。</p><p>如果在任务尚未开始时取消任务，那么任务会直接被删除。否则，只有在 <code>MayInterruptIfRunning</code> 为真时，才能中断线程，这是为了安全考虑。</p><p>如果要让任务可中断，除了标记之外，还要在任务内部循环检查是否被中断，以便正确处理。</p><pre><code data-lang="java"><span style="color: #4b69c6">Callable</span>&lt;<span style="color: #4b69c6">V</span>> task <span style="color: #d73948">=</span> () <span style="color: #d73948">-></span> {
+    <span style="color: #d73948">while</span> (...) {
+        <span style="color: #d73948">if</span> (<span style="color: #4b69c6">Thread</span>.<span style="color: #4b69c6">currentThread</span>().<span style="color: #4b69c6">isInterrupted</span>()) <span style="color: #d73948">return</span> <span style="color: #d73948">null</span>;
+        <span style="color: #74747c">//</span><span style="color: #74747c"> actrual work</span>
+    }
+    <span style="color: #d73948">return</span> result;
+}</code></pre><h3 id="ssg-heading-9">多个任务的情形</h3><p>如果有一批任务需要分别处理，可以把 <code>Callable</code> 集合传进 <code>exec</code>：</p><pre><code data-lang="java"><span style="color: #4b69c6">List</span>&lt;<span style="color: #4b69c6">Callable</span>&lt;<span style="color: #4b69c6">Long</span>>> tasks <span style="color: #d73948">=</span> ...;
+<span style="color: #4b69c6">List</span>&lt;<span style="color: #4b69c6">Future</span>&lt;<span style="color: #4b69c6">Long</span>>> results <span style="color: #d73948">=</span> executor.<span style="color: #4b69c6">invokeAll</span>(tasks);</code></pre><p><code>invokeAll</code> 还有一个支持超时的变种。不过，这种方式下，直到所有任务都完成，主调任务都会阻塞。</p><p>一种解决方法是使用 <code>ExecutorCompletionService</code>：</p><pre><code data-lang="java"><span style="color: #4b69c6">ExecutorCompletionService</span> service <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ExecutorCompletionService</span>(executor);
+<span style="color: #d73948">for</span> (<span style="color: #4b69c6">Callable</span>&lt;<span style="color: #4b69c6">V</span>> c <span style="color: #d73948">:</span> tasks) service.<span style="color: #4b69c6">submit</span>(task);
+<span style="color: #d73948">for</span> (<span style="color: #d73948">int</span> i <span style="color: #d73948">=</span> <span style="color: #b60157">0</span>; i <span style="color: #d73948">&lt;</span> tasks.<span style="color: #4b69c6">size</span>(); i<span style="color: #d73948">++</span>) {
+    service.<span style="color: #4b69c6">take</span>().<span style="color: #4b69c6">get</span>();
+    ...
+}</code></pre><p>任务返回的 <code>Future</code> 会以结束的顺序来排列，也就是说，程序将在 <code>get()</code> 处阻塞。</p><p>另外一种方式是使用 <code>invokeAny</code> 方法，这种方式适用于搜索之类的任务。只要有任何一个任务完成，就直接返回结果，而其他尚未完成的任务则被取消。因此这个方法只有一个返回值，而不是一个 <code>List</code>。</p><pre><code data-lang="java"><span style="color: #4b69c6">V</span> found <span style="color: #d73948">=</span> executor.<span style="color: #4b69c6">invokeAny</span>(tasks);</code></pre><h2 id="ssg-heading-10">线程安全</h2><ul><li>非原子操作</li><li>缓存</li><li>指令重排</li></ul><h3 id="ssg-heading-11">保证更新可见的几种情况</h3><p>这里讨论的是由于线程各自有独立的栈带来的问题：线程 A 对变量 a 的更新，可能在一定时间之后才会显示在线程 B 的栈上。下面这些情形下，一个线程进行的改变会立刻体现到所有的线程里：</p><ul><li><code>final</code> 变量在初始化后的值对所有线程可见</li><li>静态变量在静态初始化结束后的值对所有线程可见</li><li>对 <code>volatile</code> 变量的更新对所有线程可见</li><li>发生在锁释放前的改变，对任何试图获取同一个锁的线程是可见的</li></ul><p>这些情况适合处理只有一个线程对变量的值进行修改的情况。</p><h3 id="ssg-heading-12">竞争条件</h3><p>竞争条件出现在两个线程同时修改一个变量的情形。由于对变量的更新不是<strong>原子的</strong>，变量修改可能无法正常体现。这种情况下，<code>volatile</code> 关键字就不足以解决问题。常用的方法有三种：</p><ul><li>不使用多线程共享变量。</li><li>使用 Immutable 变量（实际上也是避免了多线程的共享）</li><li>使用锁（降低性能）。</li><li>使用分区锁，这是锁的一种特殊情况。<code>ConcurrentHashMap</code> 和流都使用了这种方法。</li></ul><p>在实现 Immutable 类的过程中，要保证所有的实例变量都是 <code>final</code> 的，所有的修改方法都返回新的对象，而且所有的方法也都是 <code>final</code> 的，以免被继承覆盖。除此之外，还要保证构造方法里没有可能访问的情形。例如，如果在构造方法里运行一个新的线程，那么这时使用的 <code>Runnable</code> 对象就持有当前对象的 <code>this</code> 引用。如果 <code>Runnable</code> 运行时构造还没有结束，就有可能改变我们创建的对象。</p><h3 id="ssg-heading-13">使用并行算法</h3><p>Stream API 中的 <code>parallelStream</code> 可以生成并行的类，这里就使用了分段锁。因此，在这个流上进行的操作需要避免共享变量。类似地，<code>Arrays</code> 类中也有一些并行方法：</p><pre><code data-lang="java"><span style="color: #4b69c6">Arrays</span>.<span style="color: #4b69c6">parallelSetAll</span>(values, i <span style="color: #d73948">-></span> i <span style="color: #d73948">%</span> <span style="color: #b60157">10</span>);
+<span style="color: #4b69c6">Arrays</span>.<span style="color: #4b69c6">parallelSort</span>(words, <span style="color: #4b69c6">Comparator</span>.<span style="color: #4b69c6">comparing</span>(<span style="color: #4b69c6">String</span>::<span style="color: #4b69c6">length</span>));
+<span style="color: #4b69c6">Arrays</span>.<span style="color: #4b69c6">parallelSort</span>(words, words.length <span style="color: #d73948">/</span> <span style="color: #b60157">2</span>, words.length);  <span style="color: #74747c">//</span><span style="color: #74747c"> range to be sorted</span>
+
+<span style="color: #4b69c6">Arrays</span>.<span style="color: #4b69c6">parallelPrefix</span>(arr, (left, right) <span style="color: #d73948">-></span> ...);
+<span style="color: #74747c">//</span><span style="color: #74747c"> for [1, 3, 5, 7], (left, right) -> left * right  :</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> get [1, 3, 15, 105] which is [1*1(default), 1*3, 1*3*5, 1*3*5*7]</span></code></pre><h3 id="ssg-heading-14">使用线程安全的数据结构</h3><p>多个线程同时处理一个数据结构，如队列或者 <code>HashMap</code>，可能会造成数据结构的损坏，甚至线程死锁。</p><p><code>java.util.concurrent</code> 包中的集合都是线程安全的，相应地，它们产生的迭代器都是 <strong>弱一致</strong>的。这意味着，相比<code>java.util</code> 包中的集合，即使迭代器构造之后修改集合，也不会抛出 <code>ConcurrentModificationException</code> 异常。不过相应地，迭代器有可能不能准确地反映出元素的修改情况。</p><h4 id="ssg-heading-15">ConcurrentHashMap</h4><p>考虑一个计数器的例子：</p><pre><code data-lang="java"><span style="color: #4b69c6">ConcurrentHashMap</span>&lt;<span style="color: #4b69c6">String</span>, <span style="color: #4b69c6">Long</span>> map <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ConcurrentHashMap</span>&lt;>();
+...
+<span style="color: #4b69c6">Long</span> oldVal <span style="color: #d73948">=</span> map.<span style="color: #4b69c6">get</span>(word);
+map.<span style="color: #4b69c6">put</span>(word, (oldVal <span style="color: #d73948">==</span> <span style="color: #d73948">null</span>) <span style="color: #d73948">?</span> <span style="color: #b60157">1</span> <span style="color: #d73948">:</span> oldVal <span style="color: #d73948">+</span> <span style="color: #b60157">1</span>);</code></pre><p><code>ConcurrentHashMap</code> 中的锁没有办法控制 <code>map.put</code> 的原子性。我们可能先取出值，这个值被另一个线程修改，再放回这个值，这时就出现了数据的错误。因此，需要使用 map 中的其他方法：</p><pre><code data-lang="java">map.<span style="color: #4b69c6">compute</span>(word, (k, v) <span style="color: #d73948">-></span> (v <span style="color: #d73948">==</span> <span style="color: #d73948">null</span>) <span style="color: #d73948">?</span> <span style="color: #b60157">1</span> <span style="color: #d73948">:</span> v <span style="color: #d73948">+</span> <span style="color: #b60157">1</span>);</code></pre><p>类似的，还有 <code>computeIfAbsent</code> <code>computeIfPresent</code> <code>putIfAbsent</code> 方法。</p><p>或者，对于计数器这种操作，还可以用更加简单的 <code>merge</code> 方法：</p><pre><code data-lang="java">map.<span style="color: #4b69c6">merge</span>(word, <span style="color: #b60157">1</span><span style="color: #d73948">L</span>, (oldVal, newVal) <span style="color: #d73948">-></span> oldVal <span style="color: #d73948">+</span> newVal);
+mep.<span style="color: #4b69c6">merge</span>(word, <span style="color: #b60157">1</span><span style="color: #d73948">L</span>, <span style="color: #4b69c6">Long</span>::<span style="color: #4b69c6">sum</span>);</code></pre><p>这样，如果 map 中不存在对应的值，就会使用默认值 <code>1L</code>。</p><p>当然，这里传入的 lambda 表达式应当是短小快速的，并且不应该视图修改 map 的映射本身。这样，map 才能很好地保证其原子性。在 <code>compute</code> 方法出现之前，人们使用一种反复取值以保证修改成功的模式：</p><pre><code data-lang="java"><span style="color: #d73948">do</span> {
+    oldVal <span style="color: #d73948">=</span> map.<span style="color: #4b69c6">get</span>(word);
+    newVal <span style="color: #d73948">=</span> oldVal <span style="color: #d73948">+</span> <span style="color: #b60157">1</span>;
+} <span style="color: #d73948">while</span> (<span style="color: #d73948">!</span>map.<span style="color: #4b69c6">replace</span>(word, oldVal, newVal));</code></pre><p>如果 map 中的值已经不再是我们取出来的值，就需要从头进行取值和计算工作。</p><h4 id="ssg-heading-16">阻塞队列 Blocking Queues</h4><p>阻塞队列是一个常用的解决生产者-消费者问题的数据结构。生产者从一端压入，消费者从另一端取出。如果像一个满队列压入或对一个空队列取出，操作就会阻塞。</p><p>对于 <code>BlockingQueue</code> 来说，<code>put</code> 方法和 <code>take</code> 方法是阻塞的，而 <code>add</code> 方法和 <code>remove</code> 方法会抛出异常。这样就使其和一般的 <code>Queue</code> 接口兼容。<code>offer</code> 方法添加一个元素并返回真，如果队列满则返回假。<code>poll</code> 和 <code>peek</code> 则是在队列为空时返回 null。此外，还有使用超时方式的变种：</p><pre><code data-lang="java"><span style="color: #d73948">boolean</span> success <span style="color: #d73948">=</span> q.<span style="color: #4b69c6">offer</span>(x, <span style="color: #b60157">100</span>, <span style="color: #4b69c6">TimeUnit</span>.<span style="color: #b60157">MILLISECONDS</span>);
+<span style="color: #4b69c6">Object</span> head <span style="color: #d73948">=</span> q.<span style="color: #4b69c6">poll</span>(<span style="color: #b60157">100</span>, <span style="color: #4b69c6">TimeUnit</span>.<span style="color: #b60157">MILLISECONDS</span>);</code></pre><p>与普通的集合类似，也有 <code>BlockingDeque</code> 提供双向队列，<code>LinkedBlockingQueue</code> 提供链表，<code>ArrayBlockingQueue</code> 使用数组，<code>LinkedBlockingDeque</code> 等实现。</p><h4 id="ssg-heading-17">其他数据结构</h4><p>Java 的 concurrent 包提供了另外一些数据结构：<code>ConcurrentSkipListMap</code> <code>ConcurrentSkipListSet</code> <code>CopyOnWriteArrayList</code> <code>CopyOnWriteArraySet</code>。</p><p><code>SkipListMap</code> 中的数据是有序的。在有序集合中，显然 <code>TreeMap</code> 效率最高，其次是使用 <code>Collections.synchronizedSortedMap()</code> 来包装 <code>TreeMap</code>，当并发量很高时，跳跃链表的优势才显现出来。</p><p><a href="https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Skip_list.svg/470px-Skip_list.svg.png">SkipListMap</a></p><p>暂时还没有并发的<code>Set</code> 数据结构。<code>ConcurrentHashMap</code> 的静态方法 <code>newKeySet</code> 产生一个 <code>Set&lt;K></code> 对象，实际上是一个 <code>ConcurrentHashMap</code> 的包装，一个内部类 <code>KeySetView</code>，其所有的 value 都是 <code>Boolean.TRUE</code>，可以直接当做一个 <code>Set</code> 来使用。在这个 <code>Set</code> 中删除元素会影响 Map 本身，但向其中插入是没有意义的，因为没有相应的 value。相比之下，如果向 <code>Map.keySet(V default)</code> 得到的 <code>Set</code> 中插入值，则会使用默认值作为 value。</p><h4 id="ssg-heading-18">原子值</h4><p>原子值放在 <code>java.util.concurrent.atomic</code>，包括 <code>AtomicXxx</code> <code>AtomicXxxArray</code> <code>AtomicXxxFieldUpdater</code> 等，其中 <code>Xxx</code> 可以为 <code>Integer</code> <code>Long</code> <code>Reference</code>。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">AtomicLong</span> num <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">AtomicLong</span>();
+<span style="color: #d73948">long</span> id <span style="color: #d73948">=</span> num.<span style="color: #4b69c6">incrementAndGet</span>();
+num.<span style="color: #4b69c6">updateAndGet</span>(x <span style="color: #d73948">-></span> <span style="color: #4b69c6">Math</span>.<span style="color: #4b69c6">max</span>(x, someOtherNum));  <span style="color: #74747c">//</span><span style="color: #74747c"> DO NOT use num.set()</span>
+num.<span style="color: #4b69c6">accumulateAndGet</span>(someOtherNum, <span style="color: #4b69c6">Math</span>::<span style="color: #4b69c6">max</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> combine the value and param</span></code></pre><p>这一类更新操作是<strong>乐观的</strong>（在 JDK 8 中，其实现就是上面的 do-while 方式）。这意味着当并发量很高时，竞争将会十分激烈。这时，可以使用 <code>LongAdder</code> 或 <code>LongAccumulator</code>。</p><pre><code data-lang="java"><span style="color: #d73948">final</span> <span style="color: #4b69c6">LongAdder</span> count <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">LongAdder</span>();
+count.<span style="color: #4b69c6">increment</span>();
+count.<span style="color: #4b69c6">add</span>(<span style="color: #b60157">1</span><span style="color: #d73948">L</span>);
+<span style="color: #d73948">long</span> total <span style="color: #d73948">=</span> count.<span style="color: #4b69c6">sum</span>();</code></pre><p><code>LongAccumulator</code> 的用法我们之前也见过类似的例子，常用于处理累加类的问题。在构造时提供操作和中立元素，即离散数学中的单位元，对于累加是 0，对于累乘是 1。然后使用 <code>accumulate</code> 方法传入值，使用 <code>get</code> 方法获取值。</p><pre><code data-lang="java"><span style="color: #4b69c6">LongAccumulator</span> acc <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">LongAccumulator</span>(<span style="color: #4b69c6">Long</span>::<span style="color: #4b69c6">sum</span>, <span style="color: #b60157">0</span>);
+acc.<span style="color: #4b69c6">accumulate</span>(val);
+<span style="color: #d73948">long</span> sum <span style="color: #d73948">=</span> acc.<span style="color: #4b69c6">get</span>();</code></pre><p>这两个原子值类的思想是类似的：将运算操作推后，集中起来进行。因为大多数情况下，我们并不需要在运算的每一步立刻得到结果，而只是需要一个最终的累加值。显然，这样的操作应该遵守交换律和结合律。Java 提供了类似的 <code>DoubleAdder</code> 和 <code>DoubleAccumulator</code>。</p><p>实现上，<code>LongAccumulator</code> 内部实际上有一个 <code>Long</code> 类型的集合，每个元素都被初始化为单位元，在这里是 0。每当 <code>accumulate(param)</code> 的时候，就将新加入的值与其中一个值进行运算，例如在这里是用 <code>0 + param</code> 来替换原来的 0。最后，到了调用 <code>get</code> 时，所有的值才会进行累加操作。</p><p>之前我们已经看到 <code>compute(K, Function&lt;? super K, ? extends V>)</code>。如果把 <code>LongAdder</code> 作为 map 的 value，那么就可以使用：<code>counts.computeIfAbsent(key, k -> new LongAdder()).increment()</code>，对映射中的原子值进行操作。</p><h2 id="ssg-heading-19">锁</h2><h3 id="ssg-heading-20">可重入锁 ReentrantLock</h3><pre><code data-lang="java"><span style="color: #4b69c6">Lock</span> countLock <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ReentrantLock</span>();
+<span style="color: #d73948">int</span> count;  <span style="color: #74747c">//</span><span style="color: #74747c"> variable to be shared</span>
+countLock.<span style="color: #4b69c6">lock</span>();
+
+<span style="color: #d73948">try</span> {
+    count<span style="color: #d73948">++</span>;  <span style="color: #74747c">//</span><span style="color: #74747c"> critical area</span>
+} <span style="color: #d73948">finally</span> {
+    countLock.<span style="color: #4b69c6">unlock</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> release the lock，no matter throw exception or not</span>
+}</code></pre><p>这里，我们显式地使用锁来处理多线程冲突问题。可以看到，这个过程和操作系统提供的锁非常类似。不过，大多数情况下我们使用 <code>synchronized</code> 关键字来隐式地锁住对象。不过，处理锁的问题相当复杂，有可能会造成糟糕的死锁。所以如果能使用线程安全的数据结构，在线程之间传递数据，应该尽量避免使用锁。</p><p>“可重入”的典型情况体现在递归方法上。假设我们在一个线程上递归访问同一个同步变量，那么这个线程的栈中的每一次方法调用之间并不会发生冲突，而是被计数。直到计数为 0 的时候，说明所有的方法调用都结束，放开对象的锁，这时整个锁也被放开。</p><h3 id="ssg-heading-21">synchronized 关键字</h3><p>上面的代码相当于：</p><pre><code data-lang="java"><span style="color: #d73948">synchronized</span> (count) {
+    count<span style="color: #d73948">++</span>;
+}</code></pre><p>使用 <code>synchronized</code> 关键字也能够保证可见性。例如：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Flag</span> {
+    <span style="color: #d73948">private</span> <span style="color: #d73948">boolean</span> done;
+    <span style="color: #d73948">public</span> <span style="color: #d73948">synchronized</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">set</span>() { done <span style="color: #d73948">=</span> <span style="color: #d73948">true</span>; }
+    <span style="color: #d73948">public</span> <span style="color: #d73948">synchronized</span> <span style="color: #d73948">boolean</span> <span style="color: #4b69c6">get</span>() { <span style="color: #d73948">return</span> done; }
+}</code></pre><p>这样，在 <code>synchronized</code> 方法内对变量进行修改，在所有的线程里都能观察到改变。</p><p>由于对象的锁是公有的，所有位置都可以对一个对象上锁。对实例方法使用 <code>synchronized</code> 关键字相当于锁住整个对象，对静态方法使用相当于锁住整个类。对变量上锁则只是锁住对象。</p><p>在标准库中，<code>HashTable</code> 的几乎所有方法都是 <code>synchronized</code> 的。因此它是线程安全的，但性能较差。更多关于锁的细节可以看<a href="/2018/01/19/Java-%E7%9A%84-synchronized-%E5%85%B3%E9%94%AE%E5%AD%97%E4%B8%8E%E9%94%81/">这里</a>。</p><h3 id="ssg-heading-22">条件等待</h3><p>现在我们尝试编写一个阻塞的多线程的队列。为了方便起见，我们使用链表来实现这个队列。这样，插入过程永远不会阻塞，删除过程在队列为空时阻塞。对于一个非阻塞的实现，方法应该这样实现：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Queue</span> {
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">Node</span> head;
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">Node</span> tail;
+    ...;
+
+    <span style="color: #d73948">public</span> <span style="color: #d73948">synchronized</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">add</span>(<span style="color: #4b69c6">Object</span> val) {
+        <span style="color: #74747c">//</span><span style="color: #74747c"> push at the tail</span>
+    }
+    <span style="color: #d73948">public</span> <span style="color: #d73948">synchronized</span> <span style="color: #4b69c6">Object</span> <span style="color: #4b69c6">remove</span>() {
+        <span style="color: #d73948">if</span> (head <span style="color: #d73948">==</span> <span style="color: #d73948">null</span>) <span style="color: #d73948">return</span> <span style="color: #d73948">null</span>;
+        <span style="color: #74747c">//</span><span style="color: #74747c"> remove and return value</span>
+    }
+}</code></pre><p>如果要实现一个阻塞形式的队列，我们就需要在判断 <code>head == null</code> 时让线程等待。不能在这里直接自旋，因为当前线程持有队列对象的锁，其他线程无法进来插入新的元素。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">synchronized</span> <span style="color: #4b69c6">Objetc</span> <span style="color: #4b69c6">take</span>() throws <span style="color: #4b69c6">InterruptedException</span> {
+    <span style="color: #d73948">while</span> (head <span style="color: #d73948">==</span> <span style="color: #d73948">null</span>) <span style="color: #4b69c6">wait</span>();
+    ...;
+}
+<span style="color: #d73948">public</span> <span style="color: #d73948">synchronized</span> void <span style="color: #4b69c6">add</span>(<span style="color: #4b69c6">Object</span> val) {
+    ...;
+    <span style="color: #4b69c6">notifyAll</span>();
+}</code></pre><p>两个方法持有的都是所在对象的锁。在 <code>notifyAll()</code> 之后，所有正在 <code>wait()</code> 的线程都会被唤醒。因此，需要使用循环再次检查，最终只有一个线程能够进行操作，其他所有的都会再次进入 <code>wait</code>（因为是 <code>synchronized</code> 的）。如果只想唤醒一个线程，则可以使用 <code>notify()</code>，但如果被唤醒的线程再次等待，而没有其他的 <code>notify</code>，就可能发生死锁。</p><p>这种方法可以用来构建阻塞的数据结构，但如果只是想让线程等待某个条件，最好直接使用 Java 提供的其他同步类库，例如 <code>CountDownLatch</code> 和 <code>CyclicBarrier</code>。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 线程和进程">■</a><a class="toc-label" href="#ssg-heading-1">线程和进程</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 线程">■</a><a class="toc-label" href="#ssg-heading-2">线程</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 线程变量和其他属性">■</a><a class="toc-label" href="#ssg-heading-3">线程变量和其他属性</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 进程">■</a><a class="toc-label" href="#ssg-heading-4">进程</a>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 异步">■</a><a class="toc-label" href="#ssg-heading-5">异步</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 线程池">■</a><a class="toc-label" href="#ssg-heading-6">线程池</a><ul>
+<li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 Executor">■</a><a class="toc-label" href="#ssg-heading-7">Executor</a>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 ExecutorService">■</a><a class="toc-label" href="#ssg-heading-8">ExecutorService</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 多个任务的情形">■</a><a class="toc-label" href="#ssg-heading-9">多个任务的情形</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 线程安全">■</a><a class="toc-label" href="#ssg-heading-10">线程安全</a><ul>
+<li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 保证更新可见的几种情况">■</a><a class="toc-label" href="#ssg-heading-11">保证更新可见的几种情况</a>
+</li><li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 竞争条件">■</a><a class="toc-label" href="#ssg-heading-12">竞争条件</a>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 使用并行算法">■</a><a class="toc-label" href="#ssg-heading-13">使用并行算法</a>
+</li><li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 使用线程安全的数据结构">■</a><a class="toc-label" href="#ssg-heading-14">使用线程安全的数据结构</a><ul>
+<li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 ConcurrentHashMap">■</a><a class="toc-label" href="#ssg-heading-15">ConcurrentHashMap</a>
+</li><li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 阻塞队列 Blocking Queues">■</a><a class="toc-label" href="#ssg-heading-16">阻塞队列 Blocking Queues</a>
+</li><li><a class="bullet" href="#ssg-heading-17" aria-label="跳转到 其他数据结构">■</a><a class="toc-label" href="#ssg-heading-17">其他数据结构</a>
+</li><li><a class="bullet" href="#ssg-heading-18" aria-label="跳转到 原子值">■</a><a class="toc-label" href="#ssg-heading-18">原子值</a>
+</li>
+</ul>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-19" aria-label="跳转到 锁">■</a><a class="toc-label" href="#ssg-heading-19">锁</a><ul>
+<li><a class="bullet" href="#ssg-heading-20" aria-label="跳转到 可重入锁 ReentrantLock">■</a><a class="toc-label" href="#ssg-heading-20">可重入锁 ReentrantLock</a>
+</li><li><a class="bullet" href="#ssg-heading-21" aria-label="跳转到 synchronized 关键字">■</a><a class="toc-label" href="#ssg-heading-21">synchronized 关键字</a>
+</li><li><a class="bullet" href="#ssg-heading-22" aria-label="跳转到 条件等待">■</a><a class="toc-label" href="#ssg-heading-22">条件等待</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,135 @@
+{
+  "path": "notes/in-depth-jvm/synchronization/index.html",
+  "type": "page",
+  "title": "Java Synchronization",
+  "metadata": [
+    {
+      "title": "Java Synchronization",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Java 中的线程同步",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Java 中的 synchronized 关键字",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "轻量级锁和偏向锁",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "轻量级锁",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "加锁",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "解锁",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "偏向锁",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "获取",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "撤销",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "其他优化",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "适应性自旋（Adaptive Spinning）",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "锁粗化（Lock Coarsening）",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "锁消除（Lock Elimination）",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized(this.class)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized(this)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "byte[0]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new Object()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Synchronize {\n    private String name;\n    private static final byte[] sb = new byte[0];\n    private final byte[] b = new byte[0];\n    private Synchronize(String name) {\n        this.name = name;\n    }\n    public static void print(String s) {\n        System.out.println(\"start\" + s);\n        try {\n            Thread.sleep(1000);\n        } catch (InterruptedException e) {\n        }\n        System.out.println(\"stop\" + s);\n    }\n\n\n    public void syncStatic() {//锁住一个静态变量\n        synchronized (sb) {\n            print(name);\n        }\n    }\n    public void syncMember() {//锁住一个实例变量\n        synchronized (b) {\n            print(name);\n        }\n    }\n    public static synchronized void syncClass() {//锁住整个类\n        print(\"static\");\n    }\n    public synchronized void syncObject() {//锁住对象\n        print(name);\n    }\n}"
+    },
+    {
+      "language": "bytecode",
+      "block": true,
+      "text": "  public void syncMember();\n    descriptor: ()V\n    flags: (0x0001) ACC_PUBLIC\n    Code:\n      stack=2, locals=3, args_size=1\n         5: astore_1\n         6: monitorenter                      //!!!获得对象b的monitor锁\n         7: aload_0\n        14: aload_1\n        15: monitorexit                       //!!!释放对象b的monitor锁\n        16: goto          24\n\n  public static synchronized void syncClass();\n    descriptor: ()V\n    flags: (0x0029) ACC_PUBLIC, ACC_STATIC, ACC_SYNCHRONIZED\n    //!!!常量池中增加了ACC__SYNCHRONIZED常量，同步工作由JVM完成\n    Code:\n      stack=1, locals=0, args_size=0\n         0: ldc           #6                  // String static\n         2: invokestatic  #5                  // Method print:(Ljava/lang/String;)V\n         5: return\n      LineNumberTable:\n        line 21: 0\n        line 22: 5"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:PreBlockSpin"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StringBuffer"
+    }
+  ]
+}

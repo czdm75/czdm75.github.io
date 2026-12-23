@@ -1,0 +1,396 @@
+{
+  "path": "cs/io/java-nio-1/index.html",
+  "type": "page",
+  "title": "Java NIO Usage",
+  "metadata": [
+    {
+      "title": "Java NIO Usage",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Java NIO: 应用",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "基本概念",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Channel",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Buffer",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Scatter / Gather",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "网络和异步 IO",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "TCP 异步 IO 的例子",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "SelectionKey",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Selector",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "异步 IO 设计",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "概述",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Message Reader 的实现",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "拷贝扩容",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "追加扩容",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "使用 TLV 消息",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "写不完整的消息",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "集成",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "FileChannel"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DatagramChannel"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SocketChannel"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ServerSocketChannel"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ByteBuffer"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ByteBuffer buffer = ByteBuffer.allocate(1024);\n// through a channel\nint bytesRead = inChannel.read(buf);\n// manually input\nbuf.put((byte)127);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flip()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "buf.flip();\n// write from buffer into channel.\nint bytesWritten = inChannel.write(buf);\n// manually get\nbyte aByte = buf.get();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FileChannel"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SocketChannel"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "write"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "while(buf.hasRemaining()) {\n    channel.write(buf);\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "RandomAccessFile aFile = new RandomAccessFile(\"data/nio-data.txt\", \"rw\");\nFileChannel inChannel = aFile.getChannel();\nByteBuffer buf = ByteBuffer.allocate(48);\n\nint bytesRead = inChannel.read(buf);\nwhile (bytesRead != -1) {\n    buf.flip();\n    while(buf.hasRemaining()){\n        System.out.print((char) buf.get());\n    }\n    buf.clear();\n    bytesRead = inChannel.read(buf);\n}\naFile.close();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "InputStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OutputStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getChannel"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "while (true) {\n    buffer.clear();\n    int r = fcin.read( buffer );\n\n    if (r==-1) {\n        break;\n    }\n\n    buffer.flip();\n    fcout.write( buffer );\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ServerSocketChannel ssc = ServerSocketChannel.open();\nssc.socket().bind( address );\nSocketChannel sc = ssc.accept();\n\nint messageLength = firstHeaderLength + secondHeaderLength + bodyLength;\n\nByteBuffer buffers[] = new ByteBuffer[3];\nbuffers[0] = ByteBuffer.allocate( firstHeaderLength );\nbuffers[1] = ByteBuffer.allocate( secondHeaderLength );\nbuffers[2] = ByteBuffer.allocate( bodyLength );\n\nint bytesRead = 0;\nwhile (bytesRead < messageLength) {\n    long r = sc.read( buffers );\n    bytesRead += r;\n}\n\n// flip all buffers\n\nlong bytesWritten = 0;\nwhile (bytesWritten<messageLength) {\n    long r = sc.write( buffers );\n    bytesWritten += r;\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ServerSocket"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Socket"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ServerSocket.accept()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Socket"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "int[] ports = ...;\nSelector selector = Selector.open();\nfor (int i : ports) {\n    // new channel\n    ServerSockertChannel channel = ServerSocketChannel.open();\n    // config\n    channel.configureBlocking(false);\n    channel.socket().bind(new InetSocketAddress(i));\n    // register to selector\n    SelectionKey key = channel.register(selector, SelectionKey.OP_ACCEPT);\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SelectionKey.OP_ACCEPT"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ServerSocketChannel"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "int num = selector.select();\nSet<SelectionKey> keys = selector.selectedKeys()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "selectedKeys"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set<SelectionKey>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "accept"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "for (SelectKey key : keys) {\n    if ((key.readyOps() & SelectionKey.OP_ACCEPT) == SelectionKey.OP_ACCEPT){\n\n        // Accept the new connection\n        // accept() the new socket and register to selector\n        ServerSocketChannel channel = (ServerSocketChannel)key.channel();\n        SocketChannel sc = ssc.accept();\n        sc.configureBlocking( false );\n        SelectionKey newKey = sc.register(selector, SelectionKey.OP_READ);\n\n    } else if ((key.readyOps() & SelectionKey.OP_READ) == SelectionKey.OP_READ) {\n\n        // Read the data from socket\n        SocketChannel sc = (SocketChannel)key.channel();\n        // use buffer to proccess\n    }\n    keys.remove(key);\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "accept"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "selector"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SelectionKey.OP_READ"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ServerSocket.accept()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Socket"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "if"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "channel()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "keys"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Selector"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OP_READ"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OP_ACCEPT"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OP_WRITE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OP_CONNECT"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OP_READ"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "int intreastSet = OP_READ | OP_ACCEPT;\nif ((interest & OP_READ) == OP_READ) {}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SelecttionKey"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "boolean isAcceptable();\nint interestOps();  // all interest ops\nint readyOps();     // ops that already triggered"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SectionKey"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "selectionKey.attach(theObject);\n// or\nSelectionKey key = channel.register(selector, SelectionKey.OP_READ, theObject);\n\nObject attachedObj = selectionKey.attachment();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Selector"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "int select(int timeout);\nint selectNow();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Selector"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "wakeUp()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Selector.close()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SelectionKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "write()"
+    }
+  ]
+}

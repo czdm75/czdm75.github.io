@@ -1,0 +1,386 @@
+{
+  "path": "distributed/hadoop-basic/index.html",
+  "type": "page",
+  "title": "Hadoop Basic Concepts",
+  "metadata": [
+    {
+      "title": "Hadoop Basic Concepts",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Hadoop 基本概念",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "HDFS",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "功能特性",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "结构",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "HDFS Client",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "NameNode",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "DataNode",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "SecondaryNameNode",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "SecondaryNameNode 的作用",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "HDFS 的读写流程",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "HDFS 的副本策略",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "MapReduce",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "代码示例",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "MR 内部逻辑",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "Map 阶段",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "Reduce 阶段",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "Shuffle 阶段的具体细节",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Hadoop 序列化",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "MR 的可插拔（pluggable）组件",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "IO Format",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "多输入 / 输出",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Combiner",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Partitioner",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "YARN",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "YARN 的组成",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "YARN 的容错",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "edits"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsimage"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "edits"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsimage"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "edits"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "edits"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "edits"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "edits.new"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "edits"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsimage"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsimage.ckpt"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsimage.ckpt"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsimage"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "edits.new"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "edits"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "create"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DFSOutputStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "data queue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DFSOutputStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ack queue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "data queue"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class WordCount {\n\n  public static class TokenizerMapper extends Mapper<Object, Text, Text, IntWritable> {\n    private final static IntWritable one = new IntWritable(1);\n    private Text word = new Text();\n\n    public void map(Object key, Text value, Context context\n                    ) throws IOException, InterruptedException {\n      StringTokenizer itr = new StringTokenizer(value.toString());\n      while (itr.hasMoreTokens()) {\n        word.set(itr.nextToken());\n        context.write(word, one);\n      }\n    }\n  }\n\n  public static class IntSumReducer extends Reducer<Text,IntWritable,Text,IntWritable> {\n    private IntWritable result = new IntWritable();\n\n    public void reduce(Text key, Iterable<IntWritable> values,\n                       Context context\n                       ) throws IOException, InterruptedException {\n      int sum = 0;\n      for (IntWritable val : values) {\n        sum += val.get();\n      }\n      result.set(sum);\n      context.write(key, result);\n    }\n  }\n\n  public static void main(String[] args) throws Exception {\n    Configuration conf = new Configuration();\n    Job job = Job.getInstance(conf, \"word count\");\n    job.setJarByClass(WordCount.class);\n    job.setMapperClass(TokenizerMapper.class);\n    job.setCombinerClass(IntSumReducer.class);\n    job.setReducerClass(IntSumReducer.class);\n    job.setOutputKeyClass(Text.class);\n    job.setOutputValueClass(IntWritable.class);\n    FileInputFormat.addInputPath(job, new Path(args[0]));\n    FileOutputFormat.setOutputPath(job, new Path(args[1]));\n    System.exit(job.waitForCompletion(true) ? 0 : 1);\n  }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TextInputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<k1,1> <k1,1> <k2,1>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<k1,2> <k2,1>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TextOutputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "io.sort.mb"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "io.sort.spill.percent"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Writable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Text"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Text text = new Text(\"xxx\");\ntext.set(\"xxx\");\ntext.set(\"\".toByteArray());"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WritableComparable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface Writable {\n  void write(DataOutput out) throws IOException;\n  void readFields(DataInput in) throws IOException;\n}\n\npublic class IntWritable implements WritableComparable<IntWritable> {\n  private int value;\n  @Override\n  public void readFields(DataInput in) throws IOException {\n    value = in.readInt();\n  }\n  @Override\n  public void write(DataOutput out) throws IOException {\n    out.writeInt(value);\n  }\n  @Override\n  public int compareTo(IntWritable o) {\n    int thisValue = this.value;\n    int thatValue = o.value;\n    return (thisValue<thatValue ? -1 :\n            (thisValue==thatValue ? 0 : 1));\n  }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TextInputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "KeyvalueInputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "NLineInputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SequenceInputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TextOutputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "KeyValueInputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SequenceFileOutputFormat"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "MultipleInputs.addInputPath(\n    job,\n    aInputPath,\n    TextInputFormat.class,\n    ADataMapper.class\n);\nMultipleInputs.addInputPath(\n    job,\n    bInputPath,\n    TextInputFormat.class,\n    BDataMapper.class\n);\nMultipleOutputs.addNamedOutput(\n    job,\n    \"text\",\n    TextOutputFormat.class,\n    LongWritable.class,\n    Text.class\n);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "job.setCombinerClass(IntSumReducer.class);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hash(key) mod R"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getPartition"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "class MyPartitioner<K, V> extends Partitioner<K, V> {\n    @Override\n    public int getPartition(K key, V value, int numPartitions) {\n        return key.hashCode() % numPartitions;\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "job.setNumReduceTasks(number);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "HashPartitioner"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TotalOrderPartitioner"
+    }
+  ]
+}

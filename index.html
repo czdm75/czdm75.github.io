@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章与笔记</title>
+<link rel="stylesheet" href="_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><div class="index-page">
+  <header>
+    <p class="eyebrow">KNOWLEDGE / NOTES</p>
+    <h1>文章与笔记</h1>
+    <p class="index-intro">Article List</p>
+    <p class="article-count">44 篇文章 · 6 个主题</p>
+  </header>
+  <div class="index-list"><section class="index-group"><h2>计算机系统</h2><section class="index-group"><h2>计算机系统 / I/O 与网络</h2><ul class="index-articles"><li><a href="cs/io/linux-io-multiplex/index.html"><span>Linux IO Multiplexing</span><small>cs/io/linux-io-multiplex</small></a></li></ul><ul class="index-articles"><li><a href="cs/io/java-nio-1/index.html"><span>Java NIO Usage</span><small>cs/io/java-nio-1</small></a></li></ul><ul class="index-articles"><li><a href="cs/io/java-nio-2/index.html"><span>Java NIO Internal</span><small>cs/io/java-nio-2</small></a></li></ul>
+</section>
+</section><section class="index-group"><h2>编程语言</h2><ul class="index-articles"><li><a href="pl/lambda-calculus-y-combinator/index.html"><span>Lambda Calculus and Y Combinator</span><small>pl/lambda-calculus-y-combinator</small></a></li></ul><ul class="index-articles"><li><a href="pl/scala-currying-partials/index.html"><span>Scala: Currying, Partially Applied, Partial</span><small>pl/scala-currying-partials</small></a></li></ul><ul class="index-articles"><li><a href="pl/monad-scala-perspective/index.html"><span>Scala: Monad, from Scala Perspective</span><small>pl/monad-scala-perspective</small></a></li></ul>
+</section><section class="index-group"><h2>分布式系统与大数据</h2><ul class="index-articles"><li><a href="distributed/hadoop-basic/index.html"><span>Hadoop Basic Concepts</span><small>distributed/hadoop-basic</small></a></li></ul><ul class="index-articles"><li><a href="distributed/spark-rdd/index.html"><span>Spark RDD Programming</span><small>distributed/spark-rdd</small></a></li></ul><ul class="index-articles"><li><a href="distributed/spark-sql/index.html"><span>Spark SQL Programming</span><small>distributed/spark-sql</small></a></li></ul><ul class="index-articles"><li><a href="distributed/spark-tuning-cases/index.html"><span>Two Spark Tuning Cases</span><small>distributed/spark-tuning-cases</small></a></li></ul>
+</section><section class="index-group"><h2>数学与统计</h2><ul class="index-articles"><li><a href="math/max-likelihood-estimation/index.html"><span>最大似然估计</span><small>math/max-likelihood-estimation</small></a></li></ul>
+</section><section class="index-group"><h2>读书笔记</h2><section class="index-group"><h2>读书笔记 / 算法导论</h2><ul class="index-articles"><li><a href="notes/intro-algo/1/index.html"><span>1. Compexity, Divide</span><small>notes/intro-algo/1</small></a></li></ul><ul class="index-articles"><li><a href="notes/intro-algo/2/index.html"><span>2. Sorting, Order Statistic</span><small>notes/intro-algo/2</small></a></li></ul><ul class="index-articles"><li><a href="notes/intro-algo/3/index.html"><span>3. LinkedList, HashTable</span><small>notes/intro-algo/3</small></a></li></ul><ul class="index-articles"><li><a href="notes/intro-algo/4/index.html"><span>4. BST, Balanced BSTs</span><small>notes/intro-algo/4</small></a></li></ul><ul class="index-articles"><li><a href="notes/intro-algo/5/index.html"><span>5. Trie-Tree, Extending Data Structures</span><small>notes/intro-algo/5</small></a></li></ul><ul class="index-articles"><li><a href="notes/intro-algo/6/index.html"><span>6. Dynamic Programming, Greedy, Amortize</span><small>notes/intro-algo/6</small></a></li></ul><ul class="index-articles"><li><a href="notes/intro-algo/7/index.html"><span>7. B-Tree, Fibonacci Heap, vEB Tree</span><small>notes/intro-algo/7</small></a></li></ul><ul class="index-articles"><li><a href="notes/intro-algo/8/index.html"><span>8. Graphs</span><small>notes/intro-algo/8</small></a></li></ul>
+</section><section class="index-group"><h2>读书笔记 / 写给大忙人看的 Java 核心技术</h2><ul class="index-articles"><li><a href="notes/core-java-impatient/1/index.html"><span>1. Basic OOP</span><small>notes/core-java-impatient/1</small></a></li></ul><ul class="index-articles"><li><a href="notes/core-java-impatient/2/index.html"><span>2. Interface, Lambda</span><small>notes/core-java-impatient/2</small></a></li></ul><ul class="index-articles"><li><a href="notes/core-java-impatient/3/index.html"><span>3. Inheritance, Reflection</span><small>notes/core-java-impatient/3</small></a></li></ul><ul class="index-articles"><li><a href="notes/core-java-impatient/4/index.html"><span>4. Exception, Logging</span><small>notes/core-java-impatient/4</small></a></li></ul><ul class="index-articles"><li><a href="notes/core-java-impatient/5/index.html"><span>5. Generics</span><small>notes/core-java-impatient/5</small></a></li></ul><ul class="index-articles"><li><a href="notes/core-java-impatient/6/index.html"><span>6. Collections, Streams</span><small>notes/core-java-impatient/6</small></a></li></ul><ul class="index-articles"><li><a href="notes/core-java-impatient/7/index.html"><span>7. IO, Regexp, Serialization</span><small>notes/core-java-impatient/7</small></a></li></ul><ul class="index-articles"><li><a href="notes/core-java-impatient/8/index.html"><span>8. Threading</span><small>notes/core-java-impatient/8</small></a></li></ul><ul class="index-articles"><li><a href="notes/core-java-impatient/9/index.html"><span>9. Notations</span><small>notes/core-java-impatient/9</small></a></li></ul>
+</section><section class="index-group"><h2>读书笔记 / 深入理解 Java 虚拟机</h2><ul class="index-articles"><li><a href="notes/in-depth-jvm/memory-region/index.html"><span>JVM Memory Regions</span><small>notes/in-depth-jvm/memory-region</small></a></li></ul><ul class="index-articles"><li><a href="notes/in-depth-jvm/gc/index.html"><span>Garbage Collection</span><small>notes/in-depth-jvm/gc</small></a></li></ul><ul class="index-articles"><li><a href="notes/in-depth-jvm/memory-model/index.html"><span>JVM Memory Model</span><small>notes/in-depth-jvm/memory-model</small></a></li></ul><ul class="index-articles"><li><a href="notes/in-depth-jvm/synchronization/index.html"><span>Java Synchronization</span><small>notes/in-depth-jvm/synchronization</small></a></li></ul><ul class="index-articles"><li><a href="notes/in-depth-jvm/threadlocal-reference/index.html"><span>ThreadLocal and Reference</span><small>notes/in-depth-jvm/threadlocal-reference</small></a></li></ul>
+</section><section class="index-group"><h2>读书笔记 / Scala 编程</h2><ul class="index-articles"><li><a href="notes/programming-scala/1/index.html"><span>1. Basics</span><small>notes/programming-scala/1</small></a></li></ul><ul class="index-articles"><li><a href="notes/programming-scala/2/index.html"><span>2. Functions</span><small>notes/programming-scala/2</small></a></li></ul><ul class="index-articles"><li><a href="notes/programming-scala/3/index.html"><span>3 .Inheritance, Package, Assertion</span><small>notes/programming-scala/3</small></a></li></ul><ul class="index-articles"><li><a href="notes/programming-scala/4/index.html"><span>4. Pattern Matching, Collections</span><small>notes/programming-scala/4</small></a></li></ul><ul class="index-articles"><li><a href="notes/programming-scala/5/index.html"><span>5. Generics, Abstract, Implicits</span><small>notes/programming-scala/5</small></a></li></ul><ul class="index-articles"><li><a href="notes/programming-scala/6/index.html"><span>6. Collections, Extractor, etc</span><small>notes/programming-scala/6</small></a></li></ul>
+</section><section class="index-group"><h2>读书笔记 / 设计数据密集型应用</h2><ul class="index-articles"><li><a href="notes/ddia/1/index.html"><span>1. Data System and Data Model</span><small>notes/ddia/1</small></a></li></ul><ul class="index-articles"><li><a href="notes/ddia/2/index.html"><span>2. Storage, Query, Encoding</span><small>notes/ddia/2</small></a></li></ul><ul class="index-articles"><li><a href="notes/ddia/3/index.html"><span>3. Replication and Partition</span><small>notes/ddia/3</small></a></li></ul><ul class="index-articles"><li><a href="notes/ddia/4/index.html"><span>4. Transaction and Consistency</span><small>notes/ddia/4</small></a></li></ul>
+</section>
+</section><section class="index-group"><h2>杂谈</h2><ul class="index-articles"><li><a href="etc/tiktok-in-my-memory/index.html"><span>关于 TikTok 案的几句杂谈</span><small>etc/tiktok-in-my-memory</small></a></li></ul>
+</section>
+</div>
+</div>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <p class="empty-toc">选择主题，或浏览文章列表。</p>
+    </div>
+  </nav>
+</div>
+</body>
+</html>

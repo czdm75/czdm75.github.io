@@ -1,0 +1,496 @@
+{
+  "path": "notes/core-java-impatient/7/index.html",
+  "type": "page",
+  "title": "7. IO, Regexp, Serialization",
+  "metadata": [
+    {
+      "title": "7. IO, Regexp, Serialization",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "IO 流",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "创建和使用字节流",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "处理字符流",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "编码，大小端序和 BOM",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Reader",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Writer",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "读写二进制数据",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "内存映射文件",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "文件锁",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "路径和文件",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "使用 Path 类",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "文件和目录",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "URL 连接",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "正则表达式",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "匹配和提取",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "处理",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "正则表达式标记",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "序列化",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Serializable",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "继承与序列化",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "重写 writeObject 和 readObject",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "readResolve 和 writeReplace",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "版本化",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "java",
+      "block": true,
+      "text": "// Create Stream\nPath path = new Path(\"...\")\nInputStream in = Files.newInputStream(path);\nOutputStream in = Files.newOutputStream(path);\n\nbyte[] bytes = ...;\nInputStream in = new ByteArrayInputStream(bytes);\nByteArrayOutputStream out = new ByteArrayOutputStream();\nbyte[] bytes = out.toByteArray();"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// read bytes\nint b = in.read();  //single byte, 0~255, or -1 for EOF. but byte is -128~127.\nbyte[] bytes = ...;\nactualBytesRead = in.read(bytes);  //read till EOF or byte[] full, return count\nactualBytesRead = in.read(bytes, start, length);\n\n//to read all bytes from a file\nbyte[] bytes = Files.readAllBytes(path);\n\n//to read all byte from a stream\npublic static byte[] readAllBytes(InputStream in) throws IOException {\n    ByteArrayOutputStream out = new ByteArrayOutputStream();\n    // will show below\n    copy(in, out);\n    out.close();\n    return out.toByteArray();\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "//write bytes\nout.write(int);\nout.write(bytes);\nout.write(bytes, start, length);\n// must close to flush. better:\ntry (OutputStream out = ...) {\n    out.write(bytes);\n}\n\n// save an input stream to file\nFiles.copy(in, path, StandardCopyOption.REPLACE_EXISTING);\n\n// the copy method used above\npublic static void copy(InputStream in, OutputStream out) throws IOException {\n    final int BLOCKSIZE = 1024;\n    byte[] bytes = new byte[BLOCKSIZE];\n    int len;\n    while ((len = in.read(bytes)) != -1) {\n        out.write(bytes, 0, len);\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "0x00FF"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "0xFEFF"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "0xFEFF"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "0xFFFE"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Charset shiftJIS = Charset.forName(\"Shift-JIS\");\nString str = new String(bytes, shiftJIS);\nString str = new String(bytes, StandarCharsets.UTF_8);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StandardCharset"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Charset.forName(UTF 8)"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Reader in = new InputStreamReader(inStream, charset);\nint ch = in.read();  // UTF-16 Code Unit\nString content = new String(Files.readAllBytes(path), charset);\n\n//throws UncheckedIOException\nList<String> lines = Files.readAllLines(path, charset);\ntry (Stream<String> lines = Files.lines(path, charset)) {\n    ...\n}\n\nScanner in = new Scanner(path, \"UTF-8\");  // a charset string\nin.useDelimiter(\"\\\\PL+\");  // regex\n\n// read with buffer (by block)\ntry (BufferedReader reader = new BufferedReader(\n    new InpitStreamReader(url.openStream()))) {\n    Stream<String> lines = reader.lines();\n}\n\n// from file\nFiles.newBufferedReader(path, charset);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Writer writer = new OutputStreamWriter(outStream, charset);\nwriter.write(str);\n\n// to file\nWriter writer = Files.newBufferedWriter(path, charset);\n\n// PrintWriter with println() and such\nPrintWriter out = new printWriter(writer);\nPrintWriter out = new PrintWriter(outStream, \"UTF-8\");  // a charset string"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "System.out"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PrintStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PrintWriter"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "String content = ...;\nFiles.write(path, content.getBytes(charset));\n// here, lines is an Iterable<? entends CharSequence>\nFiles.write(path, lines, charset);\n// similarly, append to a file:\nFiles.write(path, content.getBytes(charset), StandardOpenOption.APPEND);\n// for unsupported character in the charset, will be transfered as ? or \\ufffd\n\nStringWriter writer = new Strignwriter();\nthrowable.printStackTrace(new PrinWriter(writer));\nStrin stackTrace = writer.toString();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DataInput"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DataOutput"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "readUTF"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "writeUTF"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "DataInput in = new DataInputStream(Files.newInputStream(path));\nDataOutput out = new DataOutputStream(Files.newOutputStream(path));"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RandomAccessFile"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "RandomAccessFile file = new RandomAccessFile(path.toString(), \"rw\");\n// \"r\" for read only\n\nint value = file.readInt();\nfile.seek(file.getFilePointer() - 4);  // move the ponter\nfile.seek(file.length());\nfile.writeInt(value + 1);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "FileChannel channel = FileChannel.open(path,\n                                       StandardOpenOption.READ,\n                                       StandardOpenOption.WRITE);\nByteBuffer buffer = channel.map(FileChannel.MapMode.READ_WRITE,\n                                0, channel.size());\nint offset = ...;\nint value = buffer.getInt(offset);\nbuffer.put(offset, value + 1);\n\nbuffer.order(ByteOrder.LITTLE_ENDIAN);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "FileChannel channel = FileChannel.open(path);\nFileLock lock = channel.lock();  // 阻塞，直到被放开，然后被当前线程锁住\n\nFileLock lock = channel.tryLock();  // 如果被锁，返回 null\n\ntry (FileLock lock = channel.lock()) {\n    ...\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Path homeFolder = Paths.get(\"/home/xxx\");\n\nPath picFolder = homefolder.resolve(\"pic\");  // relative path\nPath picFolder = homefolder.resolve(Path.get(\"pic\"));  // relative path\nPath musicFolder = picFolder.resolveSibing(\"music\");  // to /home/xxx/music\n\nPaths.get(\"/home/cay\").relativize(Paths.get(\"/home/fred/app\"));  // get ../fred/app\n\npath.normalize();\npath.toAbsolutePath();  // with application working folder\npath.getParent();\npath.getFileName();\npath.getRoot();\npath.getName(0);\n\npath.subpath(1, p.getNameCount());\n// @param: (start, length). here get all files but the first\n\nfor (Path p : path) {  // Iterable<Path>\n    ...\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Files.createDirectory(path);\nFiles.createDirectories(path);\nFiles.createFile(path);  // throws exception if exist\nFiles.exists(path);  // create an check exist are atom oparation in java\nFiles.isDirectory(path);\nFiles.isRegularFile(path);  // rather than symlink and such\n\n// system temp\nFiles.createTempFile(dir, prefix, suffix);\nFiles.createTempFile(prefix, suffix);\nFiles.createTempDirectory(dir, prefix);\nFiles.createTempDirectory(prefix);\n//for example, createTempFile(null, \".txt\") may get /tmp/1231.txt\n\nFiles.copy(fromPath, toPath);\nFiles.move(fromPath, toPath);\n//if want to replace\nFiles.copy(fromPath, toPath, StandardCopyOption.REPLACE_EXISTING,\n           StandardCopyOption.COPY_ATTRIBUTES);\nFiles.mvoe(fromPath, toPath, StandardCopyOption.ATOMIC_MOVE);\n\nFiles.delete(path);  // throws Exception if not exist\nboolean deleted = Files.deleteIfExists(path);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "try (Stream<Path> entries = Files.list(path)) {  // deal with subs\n    ...\n}\ntry (Stream<Path> entries = Files.walk(path)) {  // recurrsively, DFS\n    ...\n}\nFiles.walk(path, depth, FileVisitOption.FOLLOW_LINKS);  // follow symlinks\nFiles.walk(path, depth, (path, basicFileAttribute) -> ...);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "FileSystem zipfs = FileSystems.newFileSystem(Paths.get(zipname), null);\nzipfs.get(\"path_in_zip\");\n\nURI uri = new URI(\"jar\", zipPath.toUri().toString(), null);\n// file://myfile.zip\ntry (FileSystem zipfs = FileSystems.newFileSystem(\n    uri, Collections.singletonMap(\"create\". \"true\"))) {\n    Files.copy(sourcePath, zipfs.getPath(\"/\").resolve(targetPath))\n}  // save to an zip"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "InputStream in = new URL(\"http://xxx\").openStream();"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "URLConnection conn = url.openConnnection();\nconn.setRequestProperty(\"Accept-Charset\". \"UTF-8, GBK\");\nconn.setDoOutput(true);\ntry (OutputStream out = conn.getOutputStream()) {\n    // write to out\n}\n\nconn.connect();\nMap<String List<String>> headers = conn.getHeaderFields();\ntry (InputStream in = conn.getInputStream()) {\n    // read from in\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// match one\nString regex = \"\";\nCharSequence input = ...;\nif (Pattern.matches(regex, input)) {\n    ...\n}\n\n// precompile and match much\nPattern pattern = Pattern.compile(regex);\nMatcher matcher = pattern.matcher(input);\nif (matcher.matches()) {\n    ...\n}\nstrs.filter(pattern.asPredicate());  // all that matches"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// find all match patterns in a string, one at once\nwhile (matcher.find()) {\n    String match = matcher.group();\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Alnum"
+    },
+    {
+      "language": "regex",
+      "block": true,
+      "text": "(\\p{Alnum}+(\\s+\\p{Alnum}+)*)\\s+([A-Z]{3})([0-9.]*)"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "if (matcher.matches()) {\n    item = matcher.group(1);\n    currency = matcher.group(3);\n    price = matcher.group(4);\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "plain text 0: Blackwell Toaster USD29.95 1: Blackwell Toaster 2: Toaster 3: USD 4: 29.95"
+    },
+    {
+      "language": "regex",
+      "block": true,
+      "text": "(\\p{Alnum}+(?:\\s+\\p{Alnum}+)*)\\s+([A-Z]{3})([0-9.]*)"
+    },
+    {
+      "language": "regex",
+      "block": true,
+      "text": "(?<item>\\p{Alnum}+(?:\\s+\\p{Alnum}+)*)\\s+(?<currency>[A-Z]{3})(?<price>[0-9.]*)"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "matcher.matches();\nitem = matcher.group(\"item\");"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Pattern commas = Pattern.compile(\"\\\\s*,\\\\s*\");\nString input = \"1, 2, 3\";\n\n// split\nString[] tokens = commas.split(input);  // get [\"1\", \"2\", \"3\"]\nStream<String> tokens = commas.splitAsStream(input);  // stream\nString[] tokens = input.split(\"\\\\s*,\\\\s*\");  // no compile\n\n// replace\nmatcher.replaceAll(\",\");\ninput.replaceAll(\"\\\\s*,\\\\s*\", \",\");\n\"3:45\".replaceAll(\"(\\\\d{1,2}):(?<minutes>)\\\\d{2}\",\n                  \"$1 hours and ${minutes} minutes\");\n// $num or ${match name}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);  // integers, bit operation\n\n// or, in regex string:\nString regex = \"(?iU:expression)\";"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Serializable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Serializable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(path));\nout.writeObject(obj);\n\nObjectInputStream in = new ObjectInputStream(Files.newInputStream(path));\nEmployee e = (Employee) in.readObject();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "writeObject"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "transient"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Serializable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Serializable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "private"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Point2D"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LabeledPoint"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Point2D"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "class LabeledPoint {\n    private String label;\n    private transient Point2D point;  // transient, to prevent NotSerializableException\n    private void writeObject(ObjectOutputStream out) throws IOException {\n        out.defaultWriteObject();  // normally serialize this obj and label\n        out.writeDouble(point.getX());\n        out.writeDouble(point.getY());\n    }\n    private void readObject(ObjectInputStream in)\n        throws IOException, ClassNotFoundException {\n        in.defaultReadObject();\n        double x = in.readDouble();\n        double y = in.readDouble();\n        point = new Point2D(x, y);\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Externalizable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Serializable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public enum PersonDB {\n    INSTANCE;\n    public Person findByID(int id) { ... }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Person implements Serializable {\n    private int id;\n\n    priavte Object writeReplace() {\n        return new PersonProxy(id);\n    }\n}\npublic class PersonProxy implements Serializable {\n    private int id;\n    public PersonProxy(int id) { this.id = id; }\n    public Object readResolve() {\n        return PersonDB.INSTANCE.findById(id);\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Person"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "writeReplace"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PersonProxy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PersonProxy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "readResolve"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Person"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "id"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "id"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Person"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "private static final long serialVersionUID = 1L;"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "InvalidClassException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "serialver"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "serialver com.test.Clazz"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "serialVersionUID"
+    }
+  ]
+}

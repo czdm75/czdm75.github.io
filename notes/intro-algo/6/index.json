@@ -1,0 +1,145 @@
+{
+  "path": "notes/intro-algo/6/index.html",
+  "type": "page",
+  "title": "6. Dynamic Programming, Greedy, Amortize",
+  "metadata": [
+    {
+      "title": "6. Dynamic Programming, Greedy, Amortize",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "动态规划",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "钢条切割问题",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "矩阵链乘法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "动态规划原理",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "最长公共子序列问题",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "最优二叉树",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "贪心算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "活动选择问题",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "背包问题",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "摊还分析",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "聚合分析",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "核算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "势能法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "表的扩张和收缩",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "pseudocode",
+      "block": true,
+      "text": "CUT_ROD(prices, n)\nq = 0\nfor i = i to n\n    q = max(q, prices[i] + CUT_ROD(prices, n - i))\nreturn q"
+    },
+    {
+      "language": "pseudocode",
+      "block": true,
+      "text": "let r[0..n] be a new array\nr[0] = 0\nfor j = 1 to n\n    q = -1\n    for i = 1 to j\n        q = max(q, prices[i] + r[j - i])\n    r[k] = q\nreturn r[n]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MUILTIPOP"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PUSH"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "POP"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MULTIPOP"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PUSH"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "POP"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MULTIPOP"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PUSH"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "POP"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList"
+    }
+  ]
+}

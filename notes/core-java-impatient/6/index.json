@@ -1,0 +1,1026 @@
+{
+  "path": "notes/core-java-impatient/6/index.html",
+  "type": "page",
+  "title": "6. Collections, Streams",
+  "metadata": [
+    {
+      "title": "6. Collections, Streams",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "集合",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Collections 的一些静态方法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "迭代器",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "常见的集合",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Set",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Map",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Properties - 一种 Map",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "BitSet",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "枚举 Set 和 Map",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "队列，栈，优先级队列",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "WeakHashMap",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "视图",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "流",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "创建流",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "流转换",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "Optional",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "创建 Optional",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "使用 Optional",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "收集和处理流",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "收集到集合内",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "归约操作 reduce",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "分组，分片，下游收集器",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "并行流",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "Collections.nCopies(n, o)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Coolections$CopiesList"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Queue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Deque"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List<T> l = new ArrayList<>()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "boolean disjoint(Collection<?> c1, Collection<?> c2)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "void copy(List<? super T> dest, List<? extends T> src)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "boolean replaceAll(List<T> list, T oldVal, T newVal)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "void fill(List<? super T> list, T obj)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int frequency(Collection<?> c, Object o)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int indexOfSubList(List<?> source, List<?> target)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Iterable<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Iterator<T> iterator()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hasNext()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "next()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "remove()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "next()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "remove()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ListIterator<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "add"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "previous"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConcurrentModificationException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SortedSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "NavigableSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TreeSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "HashSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hashCode()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparator<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SortedSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "first()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "last()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "headSet()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "subSet()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "tailSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "NavigableSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "higher()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ceiling()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "floor()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "lower()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "pollFirst()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "pollLast()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TreeSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getOrDefault()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "merge"
+    },
+    {
+      "language": null,
+      "block": true,
+      "text": "java\ncounts.merge(word, 1, Integer::sum);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "HashTable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConcurrentHashMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "V putIfAbsent(K key, V value)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "V compute(K key, V value, BiFunction<...> remappingFunction)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "V remove(Object key)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "replace()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "boolean remove(Object key, Object value)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set<K> keySet()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "values()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "entrySet()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Properties setings = new Properties();\nsettings.put(\"width\", \"200\");\ntry (OutputStream out = Files.newOutPutStream(path)) {\n    settings.store(out, \"ProgramProperties\");\n}"
+    },
+    {
+      "language": "properties",
+      "block": true,
+      "text": "#ProgramProperties\n#{DateTime}\nwidth=200"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "\\uxxxx"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "try (InputStream in = Files.newInputStream(path)) {\n    settings.laod(in);\n}\nString title = settings.getProperty(\"title\", \"defaultValue\");\n// don't use get(), for it consumes (Object, Object) rather than String\nSystem.getProperties();  // Some system properties"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "long[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "boolean[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "boolean"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Collection<Integer>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "clear"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flip"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "previous"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "next"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "EnumSet"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Set<WeekDay> always = EnumSet.allOf(Weekday.class);\nSet<WeekDay> never = EnumSet.noneOf(Weekday.class);\nSet<WeekDay> workday = EnumSet.range(Weekday.MON, Weekday.FRI);\nSet<WeekDay> three = EnumSet.of(Weekday.MON, Weekday.TUE, Weekday.WED);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "EnumMap"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "EnumMap<Weekday, String> map = new EnumMap<>(Weekday.class);\nmap.put(WeekDay.MON, \"abc\");"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Stack"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Queue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Deque"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayDeque"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "add()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "remove()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WeakHashMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WeakReference"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "keySet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "values"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Arrays.asList"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// Ranges\nList<String> nextFive = sentence.subList(5, 10)；\n\n// in Navigable interface\nNavigableSet<E> headSet(E toElement, boolean inclusive);\nNavigableSet<E> subSet(E fromElement, E toElement, boolean inclusive);\nNavigableSet<E> tailSet(E fromElement, boolean inclusive);\n\n// other set and map, similar\nSortedSet<String> asOnly = words.subSet(\"a\", \"b\");\n//subMap, headMap, tailMap..."
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// empty views and singleton views\nCollections.emptyMap();\nCollections.singletonMap();"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// Immutable/readonly views\npublic class Person {\n    public List<Person> getFriends() {\n        return Collections.unmodifiableList(friends);\n    }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "List<String> strings = Collections.checkedList(new ArrayList<>(), String.class);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Collections"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "concurrent"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "filter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Collection"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Stream()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "parallelStream()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Stream.of()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Arrays.stream(arrya, from, to)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Stream.empty()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Stream.<String>empty()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "generate"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "iterate"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Stream<String> echos = Stream.generate(() -> \"Echo\");  // a Supplier<T>\nStream<Double> ramdoms = Stream.generate(Math::random);\n\nStream<BigInteger> integers = Stream.iterate(\n    BigInteger.ZERO, n -> n.add(BigInteger.ONE));\n// a seed and an UnaryOperator<T> to apply on it"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Pattern"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "splitToStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "limit(n)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "skip(n)"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Stream<Double> randoms = Stream.generate(Math::random).limit(100);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Stream.concat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sorted"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "peek"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "intStream.peek(System.out::println).limit(20).toArray();"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Optional.empty();\nOptional.of(obj);\nOptional.ofNullable(obj);  // empty if null"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "String s = opt.get();  // if empty, throw NoSuchElementException\nString s = opt.orElse(\"\");  // default value\nString s = opt.orElseGet(() -> System.getProperty(\"user.dir\"));  // calculate default\nString s = opt.orElseThrow(IllegalStateException::new);  // throw an exception\n// use value in optional, or do nothing\nopt.ifPresent(results::add);  // return void\n\n// or check the return value\nOptional<Boolean> added = opt.map(results::add);\n//now added may be true or false(return of add) or empty optional(if opt is empty)"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static Optional<T> f() {\n    ...\n}\n//in the T class\nOptional<U> g() {\n    ...\n}\nOptional<U> result = s.f().flatMap(T::g);\n// s.f() returns a Optional<T>, flatMap to T , then T::g\n// overall ,if s.f() presents, call g. otherwise, return empty Optinal<U>"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "stream.toArray();\nstream.collect(Collectors.toList());\nstream.collect(Collectors.toSet());\nstream.collect(Collectors.toCollection(TreeSet::new));\n\n// collect to string\nString result = stream.collect(Collectors.joining());\nString result = stream.collect(Collectors.joining(\"\\t\"));\nString result = stream.map(Object::toString).collect(Collectors.joining());\n\n// same with long and double, sum and min and such\nIntSummaryStatics summary = stream.collect(Collectors.summarizingInt(String::length));\ndouble averageLength = summary.getAverage();\ndouble maxLength = summary.getMax();"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// collect to Map\nMap<Integer, String> idToName = people.collect(\n    Collectors.toMap(Person::getId, Person::getName));\n// or\nMap<Integer, Person> idToPerson = people.collect(\n    Collectors.toMap(Person::getId, Function.identity()));\n// thows IllegalStateException if has same ids, or\nCollectors.toMap(Person::getId, Function.identity,\n                 (exsitingVal, newVal) -> existingVal);  //to keep the old one\n// if you want to specify the map, since it is the 4th param, must write the 3rd\nCollectors.toMap(Person::getId, Function.identity,\n                 (exsitingVal, newVal) -> existingVal, TreeMap::new);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toConcurrentMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "count"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "max"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "min"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Optional<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "findAny"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "filter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "findFirst"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "anyMatch"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "predicate<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "boolean"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "noneMatch"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "forEach"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "forEachOrdered"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduce"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// sum of all elements, empty if stream is empty\nOptional<Integer> sum = values.stream().reduce((x, y) -> x + y);\nOptional<Integer> sum = values.stream().reduce(Integer::sum);\n// or offer an \"start point\", 0 for add, 1 for multiply, etc. act as default value.\nint sum = values.stream().reduce(0, Integer::sum);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduce"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(T, T) -> T"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Optional<Integer> result = words.reduce((total, word) -> total + word.length(),\n                                        (total1 ,total2) -> total1 + total2);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IntStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IntStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LongStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DoubleStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toArray"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "max"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sum"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "average"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OptinalInt"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Map<String, List<Locale>> contryToLocales = locales.collect(\n    Collectors.groupingBy(Locale::getCountry));  // group by country\n// while group by boolean, faster method\nMap<Boolean, List<Locale>> englishAndOthers = locales.collect(\n    Collectors.partitioningBy(l -> l.getLanguage().equals(\"en\")));\n// concurrent map\nCollectors.groupingByConcurrent(Locale::getCountry);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Map<String, List<Locale>> contryToLocales = locales.collect(\n    Collectors.groupingBy(Locale::getCountry, Collectors.toSet()));"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "counting"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "summing"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "maxBy(Comparator)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "minBy(Comparator)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mapping"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "groupingByConcurrent"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "import java.util.stream.Collectors.*\nMap<String, Set<String>> counttryToLangs = locales.collect(\n    groupingBy(Locale::getCountry, mapping(Locale::getDisplayLanguage, toSet())));"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "long"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "summarizingInt"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "groupingBy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "partitioningBy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "max"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "count"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduce"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "words.parallelStream();\nStream.of(wordArr).parallel();"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// WRONG way\nint[] shortWords = new in[12];\nwords.parallelStream().foreach(s -> {\n    if (s.length() < 12) {\n        shortWords[s.length()]++;  // competing condition\n    }\n});\n//Right Way\nMap<Integer, Long> shortWordCounts = words.parallelStream()\n    .filter(s -> s.length < 12)\n    .collect(Collectors.groupingBy(String::length, counting()));"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sorted"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "unordered"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "limit"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "distinct"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "groupingBy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "groupingByConcurrent"
+    }
+  ]
+}

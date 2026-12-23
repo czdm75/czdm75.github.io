@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>4. BST, Balanced BSTs</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html" aria-current="page">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">二叉搜索树</h2><p>对一个二叉搜索树，任何一个结点的左子结点不大于它本身，右子结点不小于它本身。这样，就可以简单地使用中序遍历查找元素。中序遍历打印出来的序列，就是已经排序完成的序列。中序遍历的时间代价为 <math><mi mathvariant="normal">Θ</mi><mrow><mo>(</mo><mi>𝑛</mi><mo>)</mo></mrow></math>。</p><h3 id="ssg-heading-2">二叉搜索树的基本操作</h3><p>在高 <math><mi>ℎ</mi></math> 的树上，以下操作的时间代价均为 <math><mi>𝑂</mi><mrow><mo>(</mo><mi>ℎ</mi><mo>)</mo></mrow></math>。</p><ul><li>查找：比较和当前结点的大小，选择子树。</li><li>最大和最小：不断取左子结点或右子结点。</li></ul><p>深度优先遍历的方式：</p><ul><li>前序遍历</li><li>中序遍历</li><li>后序遍历</li></ul><h3 id="ssg-heading-3">后继前驱</h3><p>如果关键字不重复，那么一个结点的中序遍历后继为大于这个结点的最小者，即升序序列中的下一个。如果结点的右子树非空，那么右树中的最左结点即为后继结点，不断向左寻找即可。</p><p>如果右子树为空，说明这个结点是某个左子树的最右结点，而这个左子树的父结点即为后继结点。这意味着，遍历这个结点之后，这个左子树遍历完成，进入某个遍历过程的根结点部分。于是，不断向上寻找，如果当前结点不再是右结点，说明已经找到了这个根结点。如果找到了 <math><mtext>nil</mtext></math>，则说明没有后继，这个结点是整个树的最右结点。</p><p>前驱和后继的过程对称，时间代价均为 <math><mi>𝑂</mi><mrow><mo>(</mo><mi>ℎ</mi><mo>)</mo></mrow></math>。</p><h3 id="ssg-heading-4">插入和删除</h3><p>插入过程比较简单。寻找结点的关键字应该在的位置，并修改父结点的指针即可。</p><p>删除结点可分为三种情况：</p><ul><li>没有子结点，直接删除并修改父结点的指针即可。</li><li>只有一个孩子，则用这个孩子来替代这个结点。</li><li>两个孩子，则使用后继结点来替代这个结点。由于被删除的这个后继结点是右子树的最左结点，其一定没有左子节点。因此，使用其右子节点代替它的位置，并用这个节点代替待删除的结点。于是，删除完成。</li></ul><p>显然，这两种操作的时间代价也是 <math><mi>𝑂</mi><mrow><mo>(</mo><mi>ℎ</mi><mo>)</mo></mrow></math>。</p><h3 id="ssg-heading-5">随机构建二叉搜索树</h3><p>二叉搜索树的构建由插入和删除操作完成。显然，实际情况中，这是一个随机过程。在最坏情况下，当元素严格升序或降序插入，二叉搜索树将成为一个链表。十分显而易见的是，在完全随机的情况下，元素均匀插入，二叉树接近完全，其高度的期望为 <math><mi>𝑂</mi><mrow><mo>(</mo><mrow><msub><mo lspace="0em" rspace="0.16666666666666666em">log</mo><mn>2</mn></msub><mi>𝑛</mi></mrow><mo>)</mo></mrow></math>。</p><h2 id="ssg-heading-6">红黑树</h2><h3 id="ssg-heading-7">性质</h3><p>一个基于二叉搜索树增加一个颜色属性的树，保证没有任何路径会比另一条路径长出二倍的近似平衡树。</p><ul><li>每个结点是红色或黑色的</li><li>根结点是黑色的</li><li>每个叶子结点都是黑色的</li><li>如果一个结点是红色的，则其两个子结点都是黑色的</li><li>对每个结点，从该结点到其所有后代叶结点的简单路径上，均包含相同树木的黑色结点。</li></ul><p>性质 5 是红黑树的核心：红黑树是一颗近似平衡二叉树。</p><p>为了避免叶子结点的空间浪费，可以指定一个哨兵结点为 NIL，并使所有叶子都指向这一个结点。通常忽略叶子结点，因为其并不储存 key 值。</p><p><a href="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Red-black_tree_example.svg/1350px-Red-black_tree_example.svg.png">An example of a red-black tree</a></p><p>定义任何一个结点的黑高为从该结点到其后代叶子结点的路径上黑色结点的数目。根据性质 5，任何一条简单路径的黑高都相同。一颗有 <math><mi>𝑛</mi></math> 个内部结点的红黑树的高度至多为 <math><mn>2</mn><msub><mo form="prefix" lspace="0.16666666666666666em" rspace="0em">log</mo><mn>2</mn></msub><mrow><mo>(</mo><mrow><mi>𝑛</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></math>。</p><h3 id="ssg-heading-8">旋转操作</h3><p>显然，红黑树的查找和一般的二叉搜索树一样。对于插入和删除，为了维护红黑树的性质，需要进行旋转操作。两种操作的时间代价均为 <math><mi>𝑂</mi><mrow><mo>(</mo><mrow><msub><mo lspace="0em" rspace="0.16666666666666666em">log</mo><mn>2</mn></msub><mi>𝑛</mi></mrow><mo>)</mo></mrow></math>。旋转操作分为左旋和右旋。旋转的目的是改变两棵子树的高度。旋转前后二叉搜索树的性质不变。可以看到，旋转前后，除 P、Q 两个结点之外的其他三个之间的左右顺序不变，这保持了二叉搜索树的性质。</p><p><a href="https://upload.wikimedia.org/wikipedia/commons/2/23/Tree_rotation.png">Rotation of Tree</a></p><h3 id="ssg-heading-9">插入</h3><p>将要插入的结点按照正常二叉搜索树插入，这时有可能破坏性质 4、5。我们把这个结点标记为红色，于是只可能违反性质 4。然后，调用一个过程，从这个新结点开始进行红黑树的调整。我们将所有情形概括为 5 种：</p><ol><li value="1"><p>如果新插入的结点是整棵树的根结点结点，显然直接将其涂为黑色即可。</p></li><li value="2"><p>或者，新结点的父结点是黑色。这时，红黑树的任何性质都没有受到影响，无需任何操作。否则，为了保证被插入结点的父结点左右黑高相等，我们就需要进行旋转调整。旋转调整分为以下三种情形：</p></li><li value="3"><p>父结点和叔父结点（父结点的兄弟结点）都是红色的。为了满足性质 4，将这两个结点都涂成黑色，并将祖父结点涂成红色。这时，新加入的结点和两个父辈结点都能保证符合红黑树的性质，而被涂红的祖父结点不一定。将祖父结点当成新加入的结点，递归地从情形 1 开始进行整个检查过程。</p></li></ol><p><a href="https://upload.wikimedia.org/wikipedia/commons/c/c8/Red-black_tree_insert_case_3.png">情形3示意图</a></p><ol><li value="4">父结点是红色，叔父结点为黑色或不存在（实际上是黑色的哨兵结点），并且，子结点方向不一致。形象地说，新结点、父结点、祖父结点不在同一条直线上，有一个拐弯。此时，首先进行一次旋转，将其与其父结点 P 对调。三代结点现在位于一条直线上，都是左子结点或右子结点。随后，把被调换到下面的 P 当做新加入的结点，进行情形 5 的操作。</li></ol><p><a href="https://upload.wikimedia.org/wikipedia/commons/5/56/Red-black_tree_insert_case_4.png">情形4示意图</a></p><ol><li value="5">父结点是红色，叔父结点为黑色或不存在，并且新结点 N 和其父结点 P 都是各自父结点的同一个方向的子结点。即，三代结点在一条直线上。对新结点的父结点和祖父结点进行一次旋转。即，将这条直线的中间一点变成高点。这个过程，实际上是由于无法直接通过着色来满足性质 4，于是选择通过旋转来改变新结点的父结点。</li></ol><p><a href="https://upload.wikimedia.org/wikipedia/commons/6/66/Red-black_tree_insert_case_5.png">情形5示意图</a></p><p>所有的情形，使用的都是尾递归。因此，整个算法是一个原地算法。算法的时间代价为 <math><mi>𝑂</mi><mrow><mo>(</mo><mrow><msub><mo lspace="0em" rspace="0.16666666666666666em">log</mo><mn>2</mn></msub><mi>𝑛</mi></mrow><mo>)</mo></mrow></math>，且最多发生两次旋转，即情形 4-5 的路径。</p><h3 id="ssg-heading-10">删除操作</h3><p>对任何一个结点，它本身有红色和黑色两种可能，子结点的情况有 0、1、2 三种可能，得到以下的这些情况：</p><ul><li><p>被删结点为红色，没有子结点：直接删除即可。</p></li><li><p>被删结点为黑色，并有一个子结点。这时，这个子结点必然为红色。于是，交换这两个结点并改变颜色，就可以安全删除。</p></li><li><p>被删结点为红色，并有一个子结点。这种情况不可能存在。</p></li><li><p>被删结点有两个子结点。这时，首先使用与二叉搜索树一样的方法，用后继结点替代这个结点。在这里只对 key 进行替代即可。此时，实际上就变成了删除后继结点的情况，可以进行递归讨论。</p></li></ul><p>接下来讨论被删结点为黑色且没有子结点的情况。以下所有的图中，N 为被删除的结点的位置，P 是父结点，S 是兄弟结点。</p><ol><li value="1">兄弟结点为黑色，且有一个与兄弟结点方向一致的红色子结点。这时，进行旋转操作。</li></ol><p><a href="https://upload.wikimedia.org/wikipedia/commons/3/31/Red-black_tree_delete_case_6.png">情形 6 示意图</a></p><ol><li value="2">兄弟结点为黑色，且兄弟结点有一个方向不一致的红色子结点。这时，先将兄弟结点进行一次旋转，转化为第 1 种情形。</li></ol><p><a href="https://upload.wikimedia.org/wikipedia/commons/3/30/Red-black_tree_delete_case_5.png">情形 5 示意图</a></p><ol><li value="3"><p>兄弟结点为黑色，且兄弟结点没有红色子结点。</p><ol><li value="1"><p>若父结点为红，直接对兄弟结点和父结点重新着色即可。</p></li><li value="2"><p>若父结点为黑色，则对兄弟结点标为黑色，并对父结点进行递归判断。</p></li></ol></li></ol><p><a href="https://upload.wikimedia.org/wikipedia/commons/d/d7/Red-black_tree_delete_case_4.png">情形 4 示意图</a></p><p><a href="https://upload.wikimedia.org/wikipedia/commons/c/c7/Red-black_tree_delete_case_3.png">情形 3 示意图</a></p><ol><li value="4">兄弟结点为红色。此时，父结点一定是黑色。对父结点和兄弟结点进行一次旋转并重新上色。</li></ol><p><a href="https://upload.wikimedia.org/wikipedia/commons/3/39/Red-black_tree_delete_case_2.png">情形 2 示意图</a></p><h2 id="ssg-heading-11">AVL 树</h2><p>AVL 树是另一种二叉平衡树。由于这种树的维护代价比较高，在实际应用中并不常见。不过其操作的复杂度同样为 <math><mi>𝑂</mi><mrow><mo>(</mo><mrow><msub><mo lspace="0em" rspace="0.16666666666666666em">log</mo><mn>2</mn></msub><mi>𝑛</mi></mrow><mo>)</mo></mrow></math>。在 AVL 树中，两个分支的高度最多相差 1。AVL 树的旋转操作与红黑树类似，只是对于每个结点，不再有红黑属性值，而是变成了高度值（从一个布尔值变成一个整型）。另一种实现是存储两个子树高度的差，此时这个值的范围是 −1、0 或 1。</p><p>由于所有路径的高度最多相差 1，从任何一个结点向上到根的路径上，最多有两个不平衡的结点（只有一个子结点）。在改变结点之后，如果路径上存在两个不平衡的结点，就需要调整。</p><h3 id="ssg-heading-12">插入</h3><p>我们把插入之后得到的情况分为 4 种，分别称为 LL、LR、RL、RR。通过旋转操作，将树重新平衡。在按照二叉搜索树的方法插入新结点后，要从新的结点一直回溯到根，逐个遍历，判断是否需要进行旋转。</p><p><a href="https://upload.wikimedia.org/wikipedia/commons/c/c7/Tree_Rebalancing.png">avl树旋转的图形描述</a></p><h3 id="ssg-heading-13">删除</h3><p>与一般的二叉搜索树一样，将含有两个子结点的结点的删除操作转化为其前驱或后继结点的删除。随后，同样回溯到根，检查是否出现失衡。</p><h2 id="ssg-heading-14">B 树与红黑树</h2><h3 id="ssg-heading-15">2-3 树（3 阶 B 树）</h3><p>我们将结点分为两种，2 - 结点有一个 key，并有两个子结点。3 - 结点有两个 key，有三个子结点并保持类似于二叉搜索树的性质。注意，2-3 树中每一层都必须是完全的，也就是不存在 NIL。在向 3 - 结点进行插入时，结点分裂，挤出一个 key 给父结点，并向上回溯。2-3 树是一个绝对平衡的树，操作的复杂度为 <math><mi mathvariant="normal">Θ</mi><mrow><mo>(</mo><mrow><msub><mo lspace="0em" rspace="0.16666666666666666em">log</mo><mn>2</mn></msub><mi>𝑛</mi></mrow><mo>)</mo></mrow></math>。</p><p><a href="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/2-3_insertion.svg/581px-2-3_insertion.svg.png">2-3 树的插入</a></p><h3 id="ssg-heading-16">2-3-4 树与红黑树</h3><p>2-3-4 树的结构和 2-3 树类似，只是最大的结点变成了 4- 结点。可以看到，这类树的实现比较复杂。现在考虑：将红黑树的所有红色的边放平。并合并。于是，红黑树的黑高变成了 2-3-4 树的高，红色的结点与其父结点合并变成了 2-3-4 树的结点。于是，红黑树与 2-3-4 树是等价的。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 二叉搜索树">■</a><a class="toc-label" href="#ssg-heading-1">二叉搜索树</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 二叉搜索树的基本操作">■</a><a class="toc-label" href="#ssg-heading-2">二叉搜索树的基本操作</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 后继前驱">■</a><a class="toc-label" href="#ssg-heading-3">后继前驱</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 插入和删除">■</a><a class="toc-label" href="#ssg-heading-4">插入和删除</a>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 随机构建二叉搜索树">■</a><a class="toc-label" href="#ssg-heading-5">随机构建二叉搜索树</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 红黑树">■</a><a class="toc-label" href="#ssg-heading-6">红黑树</a><ul>
+<li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 性质">■</a><a class="toc-label" href="#ssg-heading-7">性质</a>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 旋转操作">■</a><a class="toc-label" href="#ssg-heading-8">旋转操作</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 插入">■</a><a class="toc-label" href="#ssg-heading-9">插入</a>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 删除操作">■</a><a class="toc-label" href="#ssg-heading-10">删除操作</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 AVL 树">■</a><a class="toc-label" href="#ssg-heading-11">AVL 树</a><ul>
+<li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 插入">■</a><a class="toc-label" href="#ssg-heading-12">插入</a>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 删除">■</a><a class="toc-label" href="#ssg-heading-13">删除</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 B 树与红黑树">■</a><a class="toc-label" href="#ssg-heading-14">B 树与红黑树</a><ul>
+<li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 2-3 树（3 阶 B 树）">■</a><a class="toc-label" href="#ssg-heading-15">2-3 树（3 阶 B 树）</a>
+</li><li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 2-3-4 树与红黑树">■</a><a class="toc-label" href="#ssg-heading-16">2-3-4 树与红黑树</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

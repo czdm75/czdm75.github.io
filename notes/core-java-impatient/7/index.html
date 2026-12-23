@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>7. IO, Regexp, Serialization</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html" aria-current="page">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">IO 流</h2><h3 id="ssg-heading-2">创建和使用字节流</h3><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> Create Stream</span>
+<span style="color: #4b69c6">Path</span> path <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Path</span>(<span style="color: #198810">"</span><span style="color: #198810">...</span><span style="color: #198810">"</span>)
+<span style="color: #4b69c6">InputStream</span> in <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">newInputStream</span>(path);
+<span style="color: #4b69c6">OutputStream</span> in <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">newOutputStream</span>(path);
+
+<span style="color: #d73948">byte</span><span style="color: #d73948">[]</span> bytes <span style="color: #d73948">=</span> ...;
+<span style="color: #4b69c6">InputStream</span> in <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ByteArrayInputStream</span>(bytes);
+<span style="color: #4b69c6">ByteArrayOutputStream</span> out <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ByteArrayOutputStream</span>();
+<span style="color: #d73948">byte</span><span style="color: #d73948">[]</span> bytes <span style="color: #d73948">=</span> out.<span style="color: #4b69c6">toByteArray</span>();</code></pre><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> read bytes</span>
+<span style="color: #d73948">int</span> b <span style="color: #d73948">=</span> in.<span style="color: #4b69c6">read</span>();  <span style="color: #74747c">//</span><span style="color: #74747c">single byte, 0~255, or -1 for EOF. but byte is -128~127.</span>
+<span style="color: #d73948">byte</span><span style="color: #d73948">[]</span> bytes <span style="color: #d73948">=</span> ...;
+actualBytesRead <span style="color: #d73948">=</span> in.<span style="color: #4b69c6">read</span>(bytes);  <span style="color: #74747c">//</span><span style="color: #74747c">read till EOF or byte[] full, return count</span>
+actualBytesRead <span style="color: #d73948">=</span> in.<span style="color: #4b69c6">read</span>(bytes, start, length);
+
+<span style="color: #74747c">//</span><span style="color: #74747c">to read all bytes from a file</span>
+<span style="color: #d73948">byte</span><span style="color: #d73948">[]</span> bytes <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">readAllBytes</span>(path);
+
+<span style="color: #74747c">//</span><span style="color: #74747c">to read all byte from a stream</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">byte</span><span style="color: #d73948">[]</span> <span style="color: #4b69c6">readAllBytes</span>(<span style="color: #4b69c6">InputStream</span> in) throws <span style="color: #4b69c6">IOException</span> {
+    <span style="color: #4b69c6">ByteArrayOutputStream</span> out <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ByteArrayOutputStream</span>();
+    <span style="color: #74747c">//</span><span style="color: #74747c"> will show below</span>
+    <span style="color: #4b69c6">copy</span>(in, out);
+    out.<span style="color: #4b69c6">close</span>();
+    <span style="color: #d73948">return</span> out.<span style="color: #4b69c6">toByteArray</span>();
+}</code></pre><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c">write bytes</span>
+out.<span style="color: #4b69c6">write</span>(<span style="color: #d73948">int</span>);
+out.<span style="color: #4b69c6">write</span>(bytes);
+out.<span style="color: #4b69c6">write</span>(bytes, start, length);
+<span style="color: #74747c">//</span><span style="color: #74747c"> must close to flush. better:</span>
+<span style="color: #d73948">try</span> (<span style="color: #4b69c6">OutputStream</span> out <span style="color: #d73948">=</span> ...) {
+    out.<span style="color: #4b69c6">write</span>(bytes);
+}
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> save an input stream to file</span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">copy</span>(in, path, <span style="color: #4b69c6">StandardCopyOption</span>.<span style="color: #b60157">REPLACE_EXISTING</span>);
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> the copy method used above</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> void <span style="color: #4b69c6">copy</span>(<span style="color: #4b69c6">InputStream</span> in, <span style="color: #4b69c6">OutputStream</span> out) throws <span style="color: #4b69c6">IOException</span> {
+    <span style="color: #d73948">final</span> <span style="color: #d73948">int</span> <span style="color: #b60157">BLOCKSIZE</span> <span style="color: #d73948">=</span> <span style="color: #b60157">1024</span>;
+    <span style="color: #d73948">byte</span><span style="color: #d73948">[]</span> bytes <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #d73948">byte</span>[<span style="color: #b60157">BLOCKSIZE</span>];
+    <span style="color: #d73948">int</span> len;
+    <span style="color: #d73948">while</span> ((len <span style="color: #d73948">=</span> in.<span style="color: #4b69c6">read</span>(bytes)) <span style="color: #d73948">!=</span> <span style="color: #d73948">-</span><span style="color: #b60157">1</span>) {
+        out.<span style="color: #4b69c6">write</span>(bytes, <span style="color: #b60157">0</span>, len);
+    }
+}</code></pre><h3 id="ssg-heading-3">处理字符流</h3><h4 id="ssg-heading-4">编码，大小端序和 BOM</h4><p>对于 16 进制数 <code>0x00FF</code> ：</p><table><thead><tr><th>地址</th><th>0x00</th><th>0x01</th></tr></thead><tbody><tr><td>大端序</td><td>0x00</td><td>0xFF</td></tr><tr><td>小端序</td><td>0xFF</td><td>0x00</td></tr></tbody></table><p>这就是 “大端序高地址存放低位，小端序高地址存放高位”。也就是说，小端序是逆习惯的。但这对 CPU 设计有利。对于文本编码，在文件头使用一个值为 <code>0xFEFF</code> 的值来标记。如果文件头是 <code>0xFEFF</code>，说明是大端序。如果是 <code>0xFFFE</code>，说明为小端序。这就是 BOM（byte order mark）。</p><p>显然，对于 UTF-8，不存在大小端序问题。对于更多字节编码的文本，实际上，Unicode 推荐即使是 UTF-8 也使用 BOM，Windows 记事本就是这样做的。但很多其他编辑器对其支持不好。Java 选择忽略了这个问题，所以如果要手动处理文本文件，需要手动进行判断。</p><pre><code data-lang="java"><span style="color: #4b69c6">Charset</span> shiftJIS <span style="color: #d73948">=</span> <span style="color: #4b69c6">Charset</span>.<span style="color: #4b69c6">forName</span>(<span style="color: #198810">"</span><span style="color: #198810">Shift-JIS</span><span style="color: #198810">"</span>);
+<span style="color: #4b69c6">String</span> str <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">String</span>(bytes, shiftJIS);
+<span style="color: #4b69c6">String</span> str <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">String</span>(bytes, <span style="color: #4b69c6">StandarCharsets</span>.<span style="color: #b60157">UTF_8</span>);</code></pre><p>对于常见的字符集，建议使用 <code>StandardCharset</code> 枚举变量。这样可以避免拼写错误，例如 <code>Charset.forName(UTF 8)</code> 会抛出异常。</p><h4 id="ssg-heading-5">Reader</h4><pre><code data-lang="java"><span style="color: #4b69c6">Reader</span> in <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">InputStreamReader</span>(inStream, charset);
+<span style="color: #d73948">int</span> ch <span style="color: #d73948">=</span> in.<span style="color: #4b69c6">read</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> UTF-16 Code Unit</span>
+<span style="color: #4b69c6">String</span> content <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">String</span>(<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">readAllBytes</span>(path), charset);
+
+<span style="color: #74747c">//</span><span style="color: #74747c">throws UncheckedIOException</span>
+<span style="color: #4b69c6">List</span>&lt;<span style="color: #4b69c6">String</span>> lines <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">readAllLines</span>(path, charset);
+<span style="color: #d73948">try</span> (<span style="color: #4b69c6">Stream</span>&lt;<span style="color: #4b69c6">String</span>> lines <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">lines</span>(path, charset)) {
+    ...
+}
+
+<span style="color: #4b69c6">Scanner</span> in <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Scanner</span>(path, <span style="color: #198810">"</span><span style="color: #198810">UTF-8</span><span style="color: #198810">"</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> a charset string</span>
+in.<span style="color: #4b69c6">useDelimiter</span>(<span style="color: #198810">"</span><span style="color: #1d6c76">\\</span><span style="color: #198810">PL+</span><span style="color: #198810">"</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> regex</span>
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> read with buffer (by block)</span>
+<span style="color: #d73948">try</span> (<span style="color: #4b69c6">BufferedReader</span> reader <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">BufferedReader</span>(
+    <span style="color: #d73948">new</span> <span style="color: #4b69c6">InpitStreamReader</span>(url.<span style="color: #4b69c6">openStream</span>()))) {
+    <span style="color: #4b69c6">Stream</span>&lt;<span style="color: #4b69c6">String</span>> lines <span style="color: #d73948">=</span> reader.<span style="color: #4b69c6">lines</span>();
+}
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> from file</span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">newBufferedReader</span>(path, charset);</code></pre><h4 id="ssg-heading-6">Writer</h4><pre><code data-lang="java"><span style="color: #4b69c6">Writer</span> writer <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">OutputStreamWriter</span>(outStream, charset);
+writer.<span style="color: #4b69c6">write</span>(str);
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> to file</span>
+<span style="color: #4b69c6">Writer</span> writer <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">newBufferedWriter</span>(path, charset);
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> PrintWriter with println() and such</span>
+<span style="color: #4b69c6">PrintWriter</span> out <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">printWriter</span>(writer);
+<span style="color: #4b69c6">PrintWriter</span> out <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">PrintWriter</span>(outStream, <span style="color: #198810">"</span><span style="color: #198810">UTF-8</span><span style="color: #198810">"</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> a charset string</span></code></pre><p><code>System.out</code> 实际上是一个 <code>PrintStream</code> 对象，它和 <code>PrintWriter</code> 类具有类似的方法。</p><pre><code data-lang="java"><span style="color: #4b69c6">String</span> content <span style="color: #d73948">=</span> ...;
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">write</span>(path, content.<span style="color: #4b69c6">getBytes</span>(charset));
+<span style="color: #74747c">//</span><span style="color: #74747c"> here, lines is an Iterable&lt;? entends CharSequence></span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">write</span>(path, lines, charset);
+<span style="color: #74747c">//</span><span style="color: #74747c"> similarly, append to a file:</span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">write</span>(path, content.<span style="color: #4b69c6">getBytes</span>(charset), <span style="color: #4b69c6">StandardOpenOption</span>.<span style="color: #b60157">APPEND</span>);
+<span style="color: #74747c">//</span><span style="color: #74747c"> for unsupported character in the charset, will be transfered as ? or \ufffd</span>
+
+<span style="color: #4b69c6">StringWriter</span> writer <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Strignwriter</span>();
+throwable.<span style="color: #4b69c6">printStackTrace</span>(<span style="color: #d73948">new</span> <span style="color: #4b69c6">PrinWriter</span>(writer));
+<span style="color: #4b69c6">Strin</span> stackTrace <span style="color: #d73948">=</span> writer.<span style="color: #4b69c6">toString</span>();</code></pre><h3 id="ssg-heading-7">读写二进制数据</h3><ul><li><code>DataInput</code> 接口提供了一系列读取基本类型的方法，全部都是大端序的。<code>DataOutput</code> 情况类似。</li><li><code>readUTF</code> 和 <code>writeUTF</code> 是 JVM 的修改过的格式，不能直接用来输出 UTF-8。</li></ul><pre><code data-lang="java"><span style="color: #4b69c6">DataInput</span> in <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">DataInputStream</span>(<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">newInputStream</span>(path));
+<span style="color: #4b69c6">DataOutput</span> out <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">DataOutputStream</span>(<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">newOutputStream</span>(path));</code></pre><p><code>RandomAccessFile</code> 类支持对一个文件进行随机读写。第二个参数代表读写模式。</p><pre><code data-lang="java"><span style="color: #4b69c6">RandomAccessFile</span> file <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">RandomAccessFile</span>(path.<span style="color: #4b69c6">toString</span>(), <span style="color: #198810">"</span><span style="color: #198810">rw</span><span style="color: #198810">"</span>);
+<span style="color: #74747c">//</span><span style="color: #74747c"> "r" for read only</span>
+
+<span style="color: #d73948">int</span> value <span style="color: #d73948">=</span> file.<span style="color: #4b69c6">readInt</span>();
+file.<span style="color: #4b69c6">seek</span>(file.<span style="color: #4b69c6">getFilePointer</span>() <span style="color: #d73948">-</span> <span style="color: #b60157">4</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> move the ponter</span>
+file.<span style="color: #4b69c6">seek</span>(file.<span style="color: #4b69c6">length</span>());
+file.<span style="color: #4b69c6">writeInt</span>(value <span style="color: #d73948">+</span> <span style="color: #b60157">1</span>);</code></pre><h3 id="ssg-heading-8">内存映射文件</h3><p>内存映射方式适合用来随机存取大文件，只将文件的一部分取到内存中。</p><pre><code data-lang="java"><span style="color: #4b69c6">FileChannel</span> channel <span style="color: #d73948">=</span> <span style="color: #4b69c6">FileChannel</span>.<span style="color: #4b69c6">open</span>(path,
+                                       <span style="color: #4b69c6">StandardOpenOption</span>.<span style="color: #b60157">READ</span>,
+                                       <span style="color: #4b69c6">StandardOpenOption</span>.<span style="color: #b60157">WRITE</span>);
+<span style="color: #4b69c6">ByteBuffer</span> buffer <span style="color: #d73948">=</span> channel.<span style="color: #4b69c6">map</span>(<span style="color: #4b69c6">FileChannel</span>.<span style="color: #4b69c6">MapMode</span>.<span style="color: #b60157">READ_WRITE</span>,
+                                <span style="color: #b60157">0</span>, channel.<span style="color: #4b69c6">size</span>());
+<span style="color: #d73948">int</span> offset <span style="color: #d73948">=</span> ...;
+<span style="color: #d73948">int</span> value <span style="color: #d73948">=</span> buffer.<span style="color: #4b69c6">getInt</span>(offset);
+buffer.<span style="color: #4b69c6">put</span>(offset, value <span style="color: #d73948">+</span> <span style="color: #b60157">1</span>);
+
+buffer.<span style="color: #4b69c6">order</span>(<span style="color: #4b69c6">ByteOrder</span>.<span style="color: #b60157">LITTLE_ENDIAN</span>);</code></pre><p>通道关闭时，更改会被写回文件。</p><h3 id="ssg-heading-9">文件锁</h3><pre><code data-lang="java"><span style="color: #4b69c6">FileChannel</span> channel <span style="color: #d73948">=</span> <span style="color: #4b69c6">FileChannel</span>.<span style="color: #4b69c6">open</span>(path);
+<span style="color: #4b69c6">FileLock</span> lock <span style="color: #d73948">=</span> channel.<span style="color: #4b69c6">lock</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> 阻塞，直到被放开，然后被当前线程锁住</span>
+
+<span style="color: #4b69c6">FileLock</span> lock <span style="color: #d73948">=</span> channel.<span style="color: #4b69c6">tryLock</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> 如果被锁，返回 null</span>
+
+<span style="color: #d73948">try</span> (<span style="color: #4b69c6">FileLock</span> lock <span style="color: #d73948">=</span> channel.<span style="color: #4b69c6">lock</span>()) {
+    ...
+}</code></pre><p>在锁或通道关闭后，其他线程就可以访问同一文件。</p><h2 id="ssg-heading-10">路径和文件</h2><h3 id="ssg-heading-11">使用 Path 类</h3><pre><code data-lang="java"><span style="color: #4b69c6">Path</span> homeFolder <span style="color: #d73948">=</span> <span style="color: #4b69c6">Paths</span>.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">/home/xxx</span><span style="color: #198810">"</span>);
+
+<span style="color: #4b69c6">Path</span> picFolder <span style="color: #d73948">=</span> homefolder.<span style="color: #4b69c6">resolve</span>(<span style="color: #198810">"</span><span style="color: #198810">pic</span><span style="color: #198810">"</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> relative path</span>
+<span style="color: #4b69c6">Path</span> picFolder <span style="color: #d73948">=</span> homefolder.<span style="color: #4b69c6">resolve</span>(<span style="color: #4b69c6">Path</span>.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">pic</span><span style="color: #198810">"</span>));  <span style="color: #74747c">//</span><span style="color: #74747c"> relative path</span>
+<span style="color: #4b69c6">Path</span> musicFolder <span style="color: #d73948">=</span> picFolder.<span style="color: #4b69c6">resolveSibing</span>(<span style="color: #198810">"</span><span style="color: #198810">music</span><span style="color: #198810">"</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> to /home/xxx/music</span>
+
+<span style="color: #4b69c6">Paths</span>.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">/home/cay</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">relativize</span>(<span style="color: #4b69c6">Paths</span>.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">/home/fred/app</span><span style="color: #198810">"</span>));  <span style="color: #74747c">//</span><span style="color: #74747c"> get ../fred/app</span>
+
+path.<span style="color: #4b69c6">normalize</span>();
+path.<span style="color: #4b69c6">toAbsolutePath</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> with application working folder</span>
+path.<span style="color: #4b69c6">getParent</span>();
+path.<span style="color: #4b69c6">getFileName</span>();
+path.<span style="color: #4b69c6">getRoot</span>();
+path.<span style="color: #4b69c6">getName</span>(<span style="color: #b60157">0</span>);
+
+path.<span style="color: #4b69c6">subpath</span>(<span style="color: #b60157">1</span>, p.<span style="color: #4b69c6">getNameCount</span>());
+<span style="color: #74747c">//</span><span style="color: #74747c"> @param: (start, length). here get all files but the first</span>
+
+<span style="color: #d73948">for</span> (<span style="color: #4b69c6">Path</span> p <span style="color: #d73948">:</span> path) {  <span style="color: #74747c">//</span><span style="color: #74747c"> Iterable&lt;Path></span>
+    ...
+}</code></pre><h3 id="ssg-heading-12">文件和目录</h3><pre><code data-lang="java"><span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">createDirectory</span>(path);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">createDirectories</span>(path);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">createFile</span>(path);  <span style="color: #74747c">//</span><span style="color: #74747c"> throws exception if exist</span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">exists</span>(path);  <span style="color: #74747c">//</span><span style="color: #74747c"> create an check exist are atom oparation in java</span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">isDirectory</span>(path);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">isRegularFile</span>(path);  <span style="color: #74747c">//</span><span style="color: #74747c"> rather than symlink and such</span>
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> system temp</span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">createTempFile</span>(dir, prefix, suffix);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">createTempFile</span>(prefix, suffix);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">createTempDirectory</span>(dir, prefix);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">createTempDirectory</span>(prefix);
+<span style="color: #74747c">//</span><span style="color: #74747c">for example, createTempFile(null, ".txt") may get /tmp/1231.txt</span>
+
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">copy</span>(fromPath, toPath);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">move</span>(fromPath, toPath);
+<span style="color: #74747c">//</span><span style="color: #74747c">if want to replace</span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">copy</span>(fromPath, toPath, <span style="color: #4b69c6">StandardCopyOption</span>.<span style="color: #b60157">REPLACE_EXISTING</span>,
+           <span style="color: #4b69c6">StandardCopyOption</span>.<span style="color: #b60157">COPY_ATTRIBUTES</span>);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">mvoe</span>(fromPath, toPath, <span style="color: #4b69c6">StandardCopyOption</span>.<span style="color: #b60157">ATOMIC_MOVE</span>);
+
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">delete</span>(path);  <span style="color: #74747c">//</span><span style="color: #74747c"> throws Exception if not exist</span>
+<span style="color: #d73948">boolean</span> deleted <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">deleteIfExists</span>(path);</code></pre><pre><code data-lang="java"><span style="color: #d73948">try</span> (<span style="color: #4b69c6">Stream</span>&lt;<span style="color: #4b69c6">Path</span>> entries <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">list</span>(path)) {  <span style="color: #74747c">//</span><span style="color: #74747c"> deal with subs</span>
+    ...
+}
+<span style="color: #d73948">try</span> (<span style="color: #4b69c6">Stream</span>&lt;<span style="color: #4b69c6">Path</span>> entries <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">walk</span>(path)) {  <span style="color: #74747c">//</span><span style="color: #74747c"> recurrsively, DFS</span>
+    ...
+}
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">walk</span>(path, depth, <span style="color: #4b69c6">FileVisitOption</span>.<span style="color: #b60157">FOLLOW_LINKS</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> follow symlinks</span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">walk</span>(path, depth, (path, basicFileAttribute) <span style="color: #d73948">-></span> ...);</code></pre><pre><code data-lang="java"><span style="color: #4b69c6">FileSystem</span> zipfs <span style="color: #d73948">=</span> <span style="color: #4b69c6">FileSystems</span>.<span style="color: #4b69c6">newFileSystem</span>(<span style="color: #4b69c6">Paths</span>.<span style="color: #4b69c6">get</span>(zipname), <span style="color: #d73948">null</span>);
+zipfs.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">path_in_zip</span><span style="color: #198810">"</span>);
+
+<span style="color: #4b69c6">URI</span> uri <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">URI</span>(<span style="color: #198810">"</span><span style="color: #198810">jar</span><span style="color: #198810">"</span>, zipPath.<span style="color: #4b69c6">toUri</span>().<span style="color: #4b69c6">toString</span>(), <span style="color: #d73948">null</span>);
+<span style="color: #74747c">//</span><span style="color: #74747c"> file://myfile.zip</span>
+<span style="color: #d73948">try</span> (<span style="color: #4b69c6">FileSystem</span> zipfs <span style="color: #d73948">=</span> <span style="color: #4b69c6">FileSystems</span>.<span style="color: #4b69c6">newFileSystem</span>(
+    uri, <span style="color: #4b69c6">Collections</span>.<span style="color: #4b69c6">singletonMap</span>(<span style="color: #198810">"</span><span style="color: #198810">create</span><span style="color: #198810">"</span>. <span style="color: #198810">"</span><span style="color: #198810">true</span><span style="color: #198810">"</span>))) {
+    <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">copy</span>(sourcePath, zipfs.<span style="color: #4b69c6">getPath</span>(<span style="color: #198810">"</span><span style="color: #198810">/</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">resolve</span>(targetPath))
+}  <span style="color: #74747c">//</span><span style="color: #74747c"> save to an zip</span></code></pre><h2 id="ssg-heading-13">URL 连接</h2><p>如果我们有一个资源的 URL，可以直接从 URL 打开：</p><pre><code data-lang="java"><span style="color: #4b69c6">InputStream</span> in <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">URL</span>(<span style="color: #198810">"</span><span style="color: #198810">http://xxx</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">openStream</span>();</code></pre><pre><code data-lang="java"><span style="color: #4b69c6">URLConnection</span> conn <span style="color: #d73948">=</span> url.<span style="color: #4b69c6">openConnnection</span>();
+conn.<span style="color: #4b69c6">setRequestProperty</span>(<span style="color: #198810">"</span><span style="color: #198810">Accept-Charset</span><span style="color: #198810">"</span>. <span style="color: #198810">"</span><span style="color: #198810">UTF-8, GBK</span><span style="color: #198810">"</span>);
+conn.<span style="color: #4b69c6">setDoOutput</span>(<span style="color: #d73948">true</span>);
+<span style="color: #d73948">try</span> (<span style="color: #4b69c6">OutputStream</span> out <span style="color: #d73948">=</span> conn.<span style="color: #4b69c6">getOutputStream</span>()) {
+    <span style="color: #74747c">//</span><span style="color: #74747c"> write to out</span>
+}
+
+conn.<span style="color: #4b69c6">connect</span>();
+<span style="color: #4b69c6">Map</span>&lt;<span style="color: #4b69c6">String</span> <span style="color: #4b69c6">List</span>&lt;<span style="color: #4b69c6">String</span>>> headers <span style="color: #d73948">=</span> conn.<span style="color: #4b69c6">getHeaderFields</span>();
+<span style="color: #d73948">try</span> (<span style="color: #4b69c6">InputStream</span> in <span style="color: #d73948">=</span> conn.<span style="color: #4b69c6">getInputStream</span>()) {
+    <span style="color: #74747c">//</span><span style="color: #74747c"> read from in</span>
+}</code></pre><h2 id="ssg-heading-14">正则表达式</h2><h3 id="ssg-heading-15">匹配和提取</h3><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> match one</span>
+<span style="color: #4b69c6">String</span> regex <span style="color: #d73948">=</span> <span style="color: #198810">"</span><span style="color: #198810">"</span>;
+<span style="color: #4b69c6">CharSequence</span> input <span style="color: #d73948">=</span> ...;
+<span style="color: #d73948">if</span> (<span style="color: #4b69c6">Pattern</span>.<span style="color: #4b69c6">matches</span>(regex, input)) {
+    ...
+}
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> precompile and match much</span>
+<span style="color: #4b69c6">Pattern</span> pattern <span style="color: #d73948">=</span> <span style="color: #4b69c6">Pattern</span>.<span style="color: #4b69c6">compile</span>(regex);
+<span style="color: #4b69c6">Matcher</span> matcher <span style="color: #d73948">=</span> pattern.<span style="color: #4b69c6">matcher</span>(input);
+<span style="color: #d73948">if</span> (matcher.<span style="color: #4b69c6">matches</span>()) {
+    ...
+}
+strs.<span style="color: #4b69c6">filter</span>(pattern.<span style="color: #4b69c6">asPredicate</span>());  <span style="color: #74747c">//</span><span style="color: #74747c"> all that matches</span></code></pre><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> find all match patterns in a string, one at once</span>
+<span style="color: #d73948">while</span> (matcher.<span style="color: #4b69c6">find</span>()) {
+    <span style="color: #4b69c6">String</span> match <span style="color: #d73948">=</span> matcher.<span style="color: #4b69c6">group</span>();
+}</code></pre><p>也可以按照下标提取匹配子串。例如，对于字符串 :</p><p>> Blackwell Toaster USD29.95</p><p>使用正则表达式，其中 <code>Alnum</code> 表示 字母和数字：</p><pre><code data-lang="regex">(\p{Alnum}+(\s+\p{Alnum}+)*)\s+([A-Z]{3})([0-9.]*)</code></pre><p>于是可以使用：</p><pre><code data-lang="java"><span style="color: #d73948">if</span> (matcher.<span style="color: #4b69c6">matches</span>()) {
+    item <span style="color: #d73948">=</span> matcher.<span style="color: #4b69c6">group</span>(<span style="color: #b60157">1</span>);
+    currency <span style="color: #d73948">=</span> matcher.<span style="color: #4b69c6">group</span>(<span style="color: #b60157">3</span>);
+    price <span style="color: #d73948">=</span> matcher.<span style="color: #4b69c6">group</span>(<span style="color: #b60157">4</span>);
+}</code></pre><p>这里的下标从 1 开始。0 下标表示整个字符串。group 按照左小括号分组。因此，四个 group 分别为：</p><p><code>plain text 0: Blackwell Toaster USD29.95 1: Blackwell Toaster 2: Toaster 3: USD 4: 29.95</code></p><p>在这里我们不需要第二个匹配。因此，可以把这个匹配忽略：</p><pre><code data-lang="regex">(\p{Alnum}+(?:\s+\p{Alnum}+)*)\s+([A-Z]{3})([0-9.]*)</code></pre><p>或者，为每个匹配命名：</p><pre><code data-lang="regex">(?&lt;item>\p{Alnum}+(?:\s+\p{Alnum}+)*)\s+(?&lt;currency>[A-Z]{3})(?&lt;price>[0-9.]*)</code></pre><p>然后，在 Java 代码中：</p><pre><code data-lang="java">matcher.<span style="color: #4b69c6">matches</span>();
+item <span style="color: #d73948">=</span> matcher.<span style="color: #4b69c6">group</span>(<span style="color: #198810">"</span><span style="color: #198810">item</span><span style="color: #198810">"</span>);</code></pre><h3 id="ssg-heading-16">处理</h3><pre><code data-lang="java"><span style="color: #4b69c6">Pattern</span> commas <span style="color: #d73948">=</span> <span style="color: #4b69c6">Pattern</span>.<span style="color: #4b69c6">compile</span>(<span style="color: #198810">"</span><span style="color: #1d6c76">\\</span><span style="color: #198810">s*,</span><span style="color: #1d6c76">\\</span><span style="color: #198810">s*</span><span style="color: #198810">"</span>);
+<span style="color: #4b69c6">String</span> input <span style="color: #d73948">=</span> <span style="color: #198810">"</span><span style="color: #198810">1, 2, 3</span><span style="color: #198810">"</span>;
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> split</span>
+<span style="color: #4b69c6">String</span><span style="color: #d73948">[]</span> tokens <span style="color: #d73948">=</span> commas.<span style="color: #4b69c6">split</span>(input);  <span style="color: #74747c">//</span><span style="color: #74747c"> get ["1", "2", "3"]</span>
+<span style="color: #4b69c6">Stream</span>&lt;<span style="color: #4b69c6">String</span>> tokens <span style="color: #d73948">=</span> commas.<span style="color: #4b69c6">splitAsStream</span>(input);  <span style="color: #74747c">//</span><span style="color: #74747c"> stream</span>
+<span style="color: #4b69c6">String</span><span style="color: #d73948">[]</span> tokens <span style="color: #d73948">=</span> input.<span style="color: #4b69c6">split</span>(<span style="color: #198810">"</span><span style="color: #1d6c76">\\</span><span style="color: #198810">s*,</span><span style="color: #1d6c76">\\</span><span style="color: #198810">s*</span><span style="color: #198810">"</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> no compile</span>
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> replace</span>
+matcher.<span style="color: #4b69c6">replaceAll</span>(<span style="color: #198810">"</span><span style="color: #198810">,</span><span style="color: #198810">"</span>);
+input.<span style="color: #4b69c6">replaceAll</span>(<span style="color: #198810">"</span><span style="color: #1d6c76">\\</span><span style="color: #198810">s*,</span><span style="color: #1d6c76">\\</span><span style="color: #198810">s*</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">,</span><span style="color: #198810">"</span>);
+<span style="color: #198810">"</span><span style="color: #198810">3:45</span><span style="color: #198810">"</span>.<span style="color: #4b69c6">replaceAll</span>(<span style="color: #198810">"</span><span style="color: #198810">(</span><span style="color: #1d6c76">\\</span><span style="color: #198810">d{1,2}):(?&lt;minutes>)</span><span style="color: #1d6c76">\\</span><span style="color: #198810">d{2}</span><span style="color: #198810">"</span>,
+                  <span style="color: #198810">"</span><span style="color: #198810">$1 hours and ${minutes} minutes</span><span style="color: #198810">"</span>);
+<span style="color: #74747c">//</span><span style="color: #74747c"> $num or ${match name}</span></code></pre><h3 id="ssg-heading-17">正则表达式标记</h3><pre><code data-lang="java"><span style="color: #4b69c6">Pattern</span> pattern <span style="color: #d73948">=</span> <span style="color: #4b69c6">Pattern</span>.<span style="color: #4b69c6">compile</span>(regex, <span style="color: #4b69c6">Pattern</span>.<span style="color: #b60157">CASE_INSENSITIVE</span> <span style="color: #d73948">|</span> <span style="color: #4b69c6">Pattern</span>.<span style="color: #b60157">UNICODE_CHARACTER_CLASS</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> integers, bit operation</span>
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> or, in regex string:</span>
+<span style="color: #4b69c6">String</span> regex <span style="color: #d73948">=</span> <span style="color: #198810">"</span><span style="color: #198810">(?iU:expression)</span><span style="color: #198810">"</span>;</code></pre><h2 id="ssg-heading-18">序列化</h2><h3 id="ssg-heading-19">Serializable</h3><p><code>Serializable</code> 是一个标记接口，没有方法。如果对象中所有的成员都是基本类型、枚举或其他 <code>Serializable</code> 对象，那么对这个对象进行序列化就是安全的。对于数组和集合，如果他们存储的对象是可序列化的，那么它们就也是可序列化的。</p><pre><code data-lang="java"><span style="color: #4b69c6">ObjectOutputStream</span> out <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ObjectOutputStream</span>(<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">newOutputStream</span>(path));
+out.<span style="color: #4b69c6">writeObject</span>(obj);
+
+<span style="color: #4b69c6">ObjectInputStream</span> in <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ObjectInputStream</span>(<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">newInputStream</span>(path));
+<span style="color: #4b69c6">Employee</span> e <span style="color: #d73948">=</span> (<span style="color: #4b69c6">Employee</span>) in.<span style="color: #4b69c6">readObject</span>();</code></pre><p>在序列化的过程中，对于基本类型，直接以二进制方式写入。对于对象，则会递归地使用 <code>writeObject</code>。Java 会为每一个对象保持一个序列号。这样，如果两个对象引用同一个对象，那么重复的对象就可以只存储一次。</p><p>打上 <code>transient</code>（瞬态）标记的变量不会被序列化。通常是缓存等类型的数据。</p><p><strong>反序列化得到的对象并不会被构造，而是直接从对象流读取进来。</strong></p><h3 id="ssg-heading-20">继承与序列化</h3><p>考虑这样一个情况：父类没实现 <code>Serializable</code> 接口，而子类实现了。那么，父类的实例变量就不会被序列化。</p><p>于是，当我们反序列化一个子类对象时，Java 选择的办法只能是使用默认的无参构造函数构造一个父类对象（因为子类的构造函数也没有被调用）。如果父类没有无参构造方法，就会抛出异常。对于这种情况，我们还有一些其他的解决办法。</p><h3 id="ssg-heading-21">重写 writeObject 和 readObject</h3><p>这两个方法非常特殊：它们并不是存在于 <code>Serializable</code> 接口中。甚至，它们是 <code>private</code> 的。事实上，Java 通过反射方式来寻找这两个方法。</p><p>例如，JavaFX 中的 <code>Point2D</code> 类是不可序列化的。假设我们实现了一个 <code>LabeledPoint</code> 类，其中包含一个 <code>String</code> 和一个 <code>Point2D</code>，并要将其序列化：</p><pre><code data-lang="java"><span style="color: #d73948">class</span> <span style="color: #4b69c6">LabeledPoint</span> {
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">String</span> label;
+    <span style="color: #d73948">private</span> <span style="color: #d73948">transient</span> <span style="color: #4b69c6">Point2D</span> point;  <span style="color: #74747c">//</span><span style="color: #74747c"> transient, to prevent NotSerializableException</span>
+    <span style="color: #d73948">private</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">writeObject</span>(<span style="color: #4b69c6">ObjectOutputStream</span> out) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span> {
+        out.<span style="color: #4b69c6">defaultWriteObject</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> normally serialize this obj and label</span>
+        out.<span style="color: #4b69c6">writeDouble</span>(point.<span style="color: #4b69c6">getX</span>());
+        out.<span style="color: #4b69c6">writeDouble</span>(point.<span style="color: #4b69c6">getY</span>());
+    }
+    <span style="color: #d73948">private</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">readObject</span>(<span style="color: #4b69c6">ObjectInputStream</span> in)
+        <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span>, <span style="color: #4b69c6">ClassNotFoundException</span> {
+        in.<span style="color: #4b69c6">defaultReadObject</span>();
+        <span style="color: #d73948">double</span> x <span style="color: #d73948">=</span> in.<span style="color: #4b69c6">readDouble</span>();
+        <span style="color: #d73948">double</span> y <span style="color: #d73948">=</span> in.<span style="color: #4b69c6">readDouble</span>();
+        point <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Point2D</span>(x, y);
+    }
+}</code></pre><p>这里的两个方法只应该访问自己的变量，而不能访问父类的变量。显然，那些应该被放在父类的方法里。</p><p>另外，还有 <code>Externalizable</code> 接口提供两个方法可以用来自定义序列化格式。和 <code>Serializable</code> 不同，这个接口提供的流程是先使用无参构造函数构造，再调用接口方法来读取变量数据。</p><h3 id="ssg-heading-22">readResolve 和 writeReplace</h3><p>前面说到，反序列化的对象没有被构造。这会带来一些问题。例如，传统的单例模式，只允许构造方法调用一次。以前用来模拟枚举类型的方法以及一些数据库连接池也类似。不过现在，枚举类型的序列化已经自动化，你也可以使用枚举来构建单例模式：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">enum</span> <span style="color: #4b69c6">PersonDB</span> {
+    <span style="color: #b60157">INSTANCE</span>;
+    <span style="color: #d73948">public</span> <span style="color: #4b69c6">Person</span> <span style="color: #4b69c6">findByID</span>(<span style="color: #d73948">int</span> id) { ... }
+}</code></pre><p>虽然已经不常见，我们仍然需要处理这一类的问题。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Person</span> <span style="color: #d73948">implements</span> <span style="color: #8b41b1">Serializable</span> {
+    <span style="color: #d73948">private</span> <span style="color: #d73948">int</span> id;
+
+    priavte <span style="color: #4b69c6">Object</span> <span style="color: #4b69c6">writeReplace</span>() {
+        <span style="color: #d73948">return</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">PersonProxy</span>(id);
+    }
+}
+<span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">PersonProxy</span> <span style="color: #d73948">implements</span> <span style="color: #8b41b1">Serializable</span> {
+    <span style="color: #d73948">private</span> <span style="color: #d73948">int</span> id;
+    <span style="color: #d73948">public</span> <span style="color: #4b69c6">PersonProxy</span>(<span style="color: #d73948">int</span> id) { <span style="color: #d73948">this</span>.id <span style="color: #d73948">=</span> id; }
+    <span style="color: #d73948">public</span> <span style="color: #4b69c6">Object</span> <span style="color: #4b69c6">readResolve</span>() {
+        <span style="color: #d73948">return</span> <span style="color: #4b69c6">PersonDB</span>.<span style="color: #b60157">INSTANCE</span>.<span style="color: #4b69c6">findById</span>(id);
+    }
+}</code></pre><p>这样，当 <code>Person</code> 被序列化时，实际上被序列化的将会是 <code>writeReplace</code> 的返回值，即一个 <code>PersonProxy</code> 对象。然后，当我们从对象流中读取一个 <code>PersonProxy</code> 对象时，其 <code>readResolve</code> 方法将会被调用，最终恢复出来的将是其返回值，即一个 <code>Person</code> 对象。这样做的最终结果是，我们只序列化了 <code>id</code>，在读取时，通过 <code>id</code> 从数据库中将其他属性读取出来，成为我们最终需要的 <code>Person</code> 对象。</p><h3 id="ssg-heading-23">版本化</h3><p>在对象中定义一个常量：</p><pre><code data-lang="java"><span style="color: #d73948">private</span> <span style="color: #d73948">static</span> <span style="color: #d73948">final</span> <span style="color: #d73948">long</span> serialVersionUID <span style="color: #d73948">=</span> <span style="color: #b60157">1</span><span style="color: #d73948">L</span>;</code></pre><p>每当类实现的新版本产生了不兼容时，就改变这个值。这样，在试图将旧版的序列转换为新版的对象时，就会抛出 <code>InvalidClassException</code> 异常。</p><p>如果 UID 没有改变，却增加了新的实例变量，那么对象引用会被声明为 null，基本类型声明为 0。</p><p>如果没有定义 UID 常量，系统会在序列化时根据实例变量、方法和父类的信息自动生成一个 hash 值作为版本 UID。可以用命令行的 <code>serialver</code> 工具来查看这个值。显然，如果之前忘记定义这个值，同时希望新版本兼容旧版序列化，那么直接把 <code>serialver com.test.Clazz</code> 得到的结果写入 <code>serialVersionUID</code> 常量即可。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 IO 流">■</a><a class="toc-label" href="#ssg-heading-1">IO 流</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 创建和使用字节流">■</a><a class="toc-label" href="#ssg-heading-2">创建和使用字节流</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 处理字符流">■</a><a class="toc-label" href="#ssg-heading-3">处理字符流</a><ul>
+<li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 编码，大小端序和 BOM">■</a><a class="toc-label" href="#ssg-heading-4">编码，大小端序和 BOM</a>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 Reader">■</a><a class="toc-label" href="#ssg-heading-5">Reader</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 Writer">■</a><a class="toc-label" href="#ssg-heading-6">Writer</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 读写二进制数据">■</a><a class="toc-label" href="#ssg-heading-7">读写二进制数据</a>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 内存映射文件">■</a><a class="toc-label" href="#ssg-heading-8">内存映射文件</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 文件锁">■</a><a class="toc-label" href="#ssg-heading-9">文件锁</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 路径和文件">■</a><a class="toc-label" href="#ssg-heading-10">路径和文件</a><ul>
+<li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 使用 Path 类">■</a><a class="toc-label" href="#ssg-heading-11">使用 Path 类</a>
+</li><li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 文件和目录">■</a><a class="toc-label" href="#ssg-heading-12">文件和目录</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 URL 连接">■</a><a class="toc-label" href="#ssg-heading-13">URL 连接</a>
+</li><li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 正则表达式">■</a><a class="toc-label" href="#ssg-heading-14">正则表达式</a><ul>
+<li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 匹配和提取">■</a><a class="toc-label" href="#ssg-heading-15">匹配和提取</a>
+</li><li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 处理">■</a><a class="toc-label" href="#ssg-heading-16">处理</a>
+</li><li><a class="bullet" href="#ssg-heading-17" aria-label="跳转到 正则表达式标记">■</a><a class="toc-label" href="#ssg-heading-17">正则表达式标记</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-18" aria-label="跳转到 序列化">■</a><a class="toc-label" href="#ssg-heading-18">序列化</a><ul>
+<li><a class="bullet" href="#ssg-heading-19" aria-label="跳转到 Serializable">■</a><a class="toc-label" href="#ssg-heading-19">Serializable</a>
+</li><li><a class="bullet" href="#ssg-heading-20" aria-label="跳转到 继承与序列化">■</a><a class="toc-label" href="#ssg-heading-20">继承与序列化</a>
+</li><li><a class="bullet" href="#ssg-heading-21" aria-label="跳转到 重写 writeObject 和 readObject">■</a><a class="toc-label" href="#ssg-heading-21">重写 writeObject 和 readObject</a>
+</li><li><a class="bullet" href="#ssg-heading-22" aria-label="跳转到 readResolve 和 writeReplace">■</a><a class="toc-label" href="#ssg-heading-22">readResolve 和 writeReplace</a>
+</li><li><a class="bullet" href="#ssg-heading-23" aria-label="跳转到 版本化">■</a><a class="toc-label" href="#ssg-heading-23">版本化</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

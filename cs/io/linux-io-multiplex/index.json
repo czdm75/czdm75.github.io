@@ -1,0 +1,400 @@
+{
+  "path": "cs/io/linux-io-multiplex/index.html",
+  "type": "page",
+  "title": "Linux IO Multiplexing",
+  "metadata": [
+    {
+      "title": "Linux IO Multiplexing",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Linux IO 多路复用",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "同步/异步 阻塞/非阻塞",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "概念",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "同步阻塞 IO",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "同步非阻塞 IO",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "多路 IO 复用",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "信号驱动 IO",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "异步 IO",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "select 与 poll 的问题",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Linux 的 wakeup callback 机制",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "select",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "poll",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "epoll",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "epoll 的使用示例",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "解决集合拷贝问题",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "遍历 fd 集合",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "epoll 的边缘触发与水平触发",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "概念",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "区别",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "recvfrom"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "recvfrom"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "EWOULDBLOCK"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "poll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sleep_list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "wait_entry"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "poll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll_wait"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "wait_entry"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sleep_list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sleep_list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "wait_entry"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "wait_list"
+    },
+    {
+      "language": "c",
+      "block": true,
+      "text": "int select(\n    int nfds,\n    fd_set *restrict readfds,\n    fd_set *restrict writefds,\n    fd_set *restrict exceptfds,\n    struct timeval *restrict timeout\n);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fd_set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "long int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fd_set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fd_set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fd_set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "poll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": "c",
+      "block": true,
+      "text": "struct pollfd {\n    int fd;                        /* File descriptor to poll.  */\n    short int events;              /* Types of events poller cares about.  */\n    short int revents;             /* Types of events that actually occurred.  */\n};\n\nint poll(struct pollfd *fds, nfds_t nfds, int timeout);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "poll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fd_set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "pollfd"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "poll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": "c",
+      "block": true,
+      "text": "int epoll_create(int size);\n\nint epoll_ctl(\n    int epfd,\n    int op,\n    int fd,\n    struct epoll_event *event\n);\n\nint epoll_wait(\n    int epfd,\n    struct epoll_event *events,\n    int maxevents,\n    int timeout\n);"
+    },
+    {
+      "language": "c",
+      "block": true,
+      "text": "struct epoll_event ev;\n\nint main() {\n    // these functions return -1 while error occurs\n    epfd = epoll_create(argc - 1);\n    fd = open(argv[j], O_RDONLY);\n    epoll_ctl(epfd, EPOLL_CTL_ADD, fd, &ev)\n\n    ready = epoll_wait(epfd, evlist, MAX_EVENTS, -1);\n    for (int j = 0; j < ready; j++) {\n        if (evlist[j].events & EPOLLIN) {\n            // process event\n        }\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "poll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll_ctl"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "EPOLL_CTL_ADD"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "EPOLL_CTL_MOD"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "EPOLL_CTL_DEL"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll_create"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "select"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ready_list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ready_list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ready_list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ready_list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ready_list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ready_list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "recv"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll_wait"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "epoll_wait"
+    }
+  ]
+}

@@ -1,0 +1,586 @@
+{
+  "path": "distributed/spark-rdd/index.html",
+  "type": "page",
+  "title": "Spark RDD Programming",
+  "metadata": [
+    {
+      "title": "Spark RDD Programming",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Spark RDD 编程",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "使用数据集",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "并行化集合",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "外部数据集：文本文件",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "其他数据格式",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "RDD 操作",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Transformations",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Action",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "传递函数",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "理解闭包",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "使用键值对",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Shuffle",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Background",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "性能影响",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "RDD 持久化",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "共享变量",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "广播变量",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "累加器 Accumulator",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val data = Array(1, 2 ,3, 4, 5)\nval distData = sc.parallelize(data)\ndistData.reduce((a, b) => a + b)\nsc.parallelize(data, 10)  // 10 partitions"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "textFile"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val distFile = sc.textFile(\"data.txt\")\n// distFile: org.apache.spark.rdd.RDD[String] = data.txt MapPartitionsRDD[10] at textFile at <console>:26\ndistFile.map(line => line.length).reduce((a, b) => a + b)\n// full length of file"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "textFile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "textFile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sc.wholeTextFiles"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "filename, content"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "textFile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sc.sequenceFile[K, V]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Writable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IntWritable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Text"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Writable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IntWritable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Text"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sequenceFile[Int, String]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sc.hadoopRDD"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "JobConf"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sc.newAPIHadoopRDD"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "rdd.saveAsObjectFile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sc.objectFile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "filter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduceByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "groupByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sortByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "aggregateByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "union"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "join"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "repartition"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "coalesce"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "persist"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "cache"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val lines = sc.textFile(\"data.txt\")\nval lineLengths = lines.map(s => s.length).persist()\nval totalLength = lineLengths.reduce((a, b) => a + b)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduce"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "collect"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "first"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "take"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "countByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "saveAsTextFile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "foreachAsync"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FutureAction"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object MyFunctions {\n    def func1(s: String): String = { ... }\n}\nrdd.map(MyFunctions.func1)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class MyClass {\n    val field = \"Hello\"\n    def doStuff(rdd: RDD[String]): RDD[String] = rdd.map(x => field + x)\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MyClass"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def doStuff(rdd: RDD[String]): RDD[String] = {\n    val field_ = this.field\n    rdd.map(x => field_ + x)\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "field_"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "var counter = 0\nsc.parallelize(data).foreach(x => counter += x)  // WRONG"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Accumulator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "foreach"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "collect"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "take"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "rdd.collect().foreach(println)\nrdd.take(100).foreach(println)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "sc.textFile(\"data.txt\").map(s => (s, 1))\n                       .reduceByKey((a, b) => a + b)\n                       .sortByKey().collect()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hashCode"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduceByKey(func)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(key, reducedValue)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mapPartitions"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "repartitionAndSortWithinPartitions"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sortBy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "rePartition"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "coalesce"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "counting"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "join"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "cogroup"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduceByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "aggregateByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sortByKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SparkContext"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "spark.local.dir"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RDD.scala"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "private def persist(newLevel: StorageLevel, allowOverride: Boolean):       this.type = {\n  // TODO: Handle changes of StorageLevel\n  if (storageLevel != StorageLevel.NONE &&\n      newLevel != storageLevel &&\n      !allowOverride) {\n    throw new UnsupportedOperationException(\"...\")\n  }\n  // If this is the first time this RDD is marked for persisting\n  // register it\n  // with the SparkContext for cleanups and accounting. Do this only once.\n  if (storageLevel == StorageLevel.NONE) {\n    sc.cleaner.foreach(_.registerRDDForCleanup(this))\n    sc.persistRDD(this)\n  }\n  storageLevel = newLevel\n  this\n}\n\n\ndef persist(newLevel: StorageLevel): this.type = {\n  if (isLocallyCheckpointed) {\n    persist(LocalRDDCheckpointData.transformStorageLevel(newLevel),\n            allowOverride = true)\n  } else {\n    persist(newLevel, allowOverride = false)\n  }\n}\n\ndef persist(): this.type = persist(StorageLevel.MEMORY_ONLY)\ndef cache(): this.type = persist()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "persist"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "cache"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sc.cleaner.foreach(_.registerRDDForCleanup)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "unpersist"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MEMORY_ONLY"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MEMORY_ONLY"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MEMORY_AND_DISK"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MEMORY_ONLY_SER"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "byte[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MEMORY_AND_DISK_SER"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DISK_ONLY"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MEMORY_ONLY_2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OFF_HEAP"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val broadcastVar = sc.broadcast(Array(1, 2, 3))\n// broadcastVar: org.apache.spark.broadcast.Broadcast[Array[Int]] = Broadcast(0)\nbroadcastVar.value\n// res0: Array[Int] = Array(1, 2, 3)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "v"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "v"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val accum = sc.longAccumulator(\"My Accumulator\")\n// accum: org.apache.spark.util.LongAccumulator = LongAccumulator(id: 0, name: Some(My Accumulator), value: 0)\nc.parallelize(Array(1, 2, 3, 4)).foreach(x => accum.add(x))\n// 10/09/29 18:41:08 INFO SparkContext: Tasks finished in 0.317106 s\naccum.value\n// res2: Long = 10\ndata.map { x => accum.add(x); x }\n// now accum is still 0"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AccumulatorV2"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class VectorAccumulatorV2 extends AccumulatorV2[MyVector, MyVectot] {\n  private val myVector: MyVector = MyVector.createZeroVector\n\n  override def isZero: Boolean = ???\n  override def copy(): AccumulatorV2[MyVector, MyVector] = ???\n  override def reset(): Unit = ???\n  override def add(v: MyVector): Unit = ???\n  override def merge(other: AccumulatorV2[MyVector, MyVector]): Unit = ???\n  override def value: MyVector = ???\n}"
+    }
+  ]
+}

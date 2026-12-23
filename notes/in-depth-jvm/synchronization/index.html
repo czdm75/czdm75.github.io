@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Java Synchronization</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html" aria-current="page">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">Java 中的线程同步</h2><h3 id="ssg-heading-2">Java 中的 synchronized 关键字</h3><p>对函数使用 <code>synchronized</code> 关键字时，如果是静态函数，相当于 <code>synchronized(this.class)</code> 代码块。反之，则相当于 <code>synchronized(this)</code> 代码块。</p><p><code>synchronized</code> 代码块只能锁住对象。最经济的锁对象是 <code>byte[0]</code>，只需要三条字节码，比 <code>new Object()</code> 更少。锁住一个 static 变量，实际上相当于锁住一个类。锁住的对象必须是 private 的。否则，引用所指向的对象将能够被外部修改，破坏同步。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Synchronize</span> {
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">String</span> name;
+    <span style="color: #d73948">private</span> <span style="color: #d73948">static</span> <span style="color: #d73948">final</span> <span style="color: #d73948">byte</span><span style="color: #d73948">[]</span> sb <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #d73948">byte</span>[<span style="color: #b60157">0</span>];
+    <span style="color: #d73948">private</span> <span style="color: #d73948">final</span> <span style="color: #d73948">byte</span><span style="color: #d73948">[]</span> b <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #d73948">byte</span>[<span style="color: #b60157">0</span>];
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">Synchronize</span>(<span style="color: #4b69c6">String</span> name) {
+        <span style="color: #d73948">this</span>.name <span style="color: #d73948">=</span> name;
+    }
+    <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">print</span>(<span style="color: #4b69c6">String</span> s) {
+        <span style="color: #4b69c6">System</span>.out.<span style="color: #4b69c6">println</span>(<span style="color: #198810">"</span><span style="color: #198810">start</span><span style="color: #198810">"</span> <span style="color: #d73948">+</span> s);
+        <span style="color: #d73948">try</span> {
+            <span style="color: #4b69c6">Thread</span>.<span style="color: #4b69c6">sleep</span>(<span style="color: #b60157">1000</span>);
+        } <span style="color: #d73948">catch</span> (<span style="color: #4b69c6">InterruptedException</span> e) {
+        }
+        <span style="color: #4b69c6">System</span>.out.<span style="color: #4b69c6">println</span>(<span style="color: #198810">"</span><span style="color: #198810">stop</span><span style="color: #198810">"</span> <span style="color: #d73948">+</span> s);
+    }
+
+
+    <span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">syncStatic</span>() {<span style="color: #74747c">//</span><span style="color: #74747c">锁住一个静态变量</span>
+        <span style="color: #d73948">synchronized</span> (sb) {
+            <span style="color: #4b69c6">print</span>(name);
+        }
+    }
+    <span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">syncMember</span>() {<span style="color: #74747c">//</span><span style="color: #74747c">锁住一个实例变量</span>
+        <span style="color: #d73948">synchronized</span> (b) {
+            <span style="color: #4b69c6">print</span>(name);
+        }
+    }
+    <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">synchronized</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">syncClass</span>() {<span style="color: #74747c">//</span><span style="color: #74747c">锁住整个类</span>
+        <span style="color: #4b69c6">print</span>(<span style="color: #198810">"</span><span style="color: #198810">static</span><span style="color: #198810">"</span>);
+    }
+    <span style="color: #d73948">public</span> <span style="color: #d73948">synchronized</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">syncObject</span>() {<span style="color: #74747c">//</span><span style="color: #74747c">锁住对象</span>
+        <span style="color: #4b69c6">print</span>(name);
+    }
+}</code></pre><p>在字节码的实现中，方法的同步和代码块的同步采用了不同的两种方式：</p><pre><code data-lang="bytecode">  public void syncMember();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=3, args_size=1
+         5: astore_1
+         6: monitorenter                      //!!!获得对象b的monitor锁
+         7: aload_0
+        14: aload_1
+        15: monitorexit                       //!!!释放对象b的monitor锁
+        16: goto          24
+
+  public static synchronized void syncClass();
+    descriptor: ()V
+    flags: (0x0029) ACC_PUBLIC, ACC_STATIC, ACC_SYNCHRONIZED
+    //!!!常量池中增加了ACC__SYNCHRONIZED常量，同步工作由JVM完成
+    Code:
+      stack=1, locals=0, args_size=0
+         0: ldc           #6                  // String static
+         2: invokestatic  #5                  // Method print:(Ljava/lang/String;)V
+         5: return
+      LineNumberTable:
+        line 21: 0
+        line 22: 5</code></pre><h3 id="ssg-heading-3">轻量级锁和偏向锁</h3><p><code>synchronized</code> 关键字实现的锁通过对象的 monitor 锁调用<strong>操作系统的 mutex 锁</strong>，执行过程中需要在内核态与用户态之间切换，因此这种方式的开销比较大，被称为重量级锁。JDK1.6 之后，引入了轻量级锁和偏向锁。</p><p>锁可以从低级向高级膨胀，不能反向转化。轻量级锁适用于<strong>两个线程交替执行而不冲突</strong>的情况，此时轻量级锁可以节省性能损耗。当两个线程同时访问锁（两个线程“相撞”时），轻量级锁膨胀为重量级锁，以处理同步过程。此后锁不能再变回来。</p><p>偏向锁适合<strong>只有一个线程正在运行</strong>的情况，可以进一步减少同步成本的消耗。偏向锁认为只有自己一个线程正在执行，因此直到竞争出现或者执行完成才释放锁。偏向锁可以膨胀为轻量级锁。</p><p>这种处理锁的方式方式被称为乐观锁：发生碰撞后再进行处理。相应的，重量级锁属于悲观锁：无论如何，都要进行同步处理。</p><h3 id="ssg-heading-4">轻量级锁</h3><h4 id="ssg-heading-5">加锁</h4><ol><li value="1"><p>在代码进入同步块的时候，如果同步对象锁状态为无锁状态（锁标志位为“01”状态，是否为偏向锁为“0”），虚拟机首先将在当前线程的栈帧中建立一个名为锁记录（Lock Record）的空间。</p></li><li value="2"><p>拷贝对象头中的 Mark Word 复制到锁记录中。</p></li><li value="3"><p>拷贝成功后，虚拟机将使用 CAS 操作（Compare And Swap）尝试将对象的 Mark Word 更新为指向 Lock Record 的指针，并将 Lock record 里的 owner 指针指向对象 Mark Word。</p></li><li value="4"><p>如果这个更新动作成功了，那么这个线程就拥有了该对象的锁，并且对象Mark Word的锁标志位设置为“00”，即表示此对象处于轻量级锁定状态。</p><p>即：此时栈中有一个 Lock Record 段，其由两个部分组成：</p><ul><li>owner 指针，指向被锁的对象</li><li>从对象拷贝而来的 Mark Word，即内容为hashcode-age-01的段。与此同时，对象头部的 Mark Word 内容为一个 30bit 的指向此位置的指针，及锁标记位00.</li></ul></li><li value="5"><p>如果这个更新操作失败了，虚拟机首先会检查对象的Mark Word是否指向当前线程的栈帧：</p><p>如果是，就说明当前线程已经拥有了这个对象的锁，那就可以直接进入同步块继续执行。</p><p>否则，说明多个线程竞争锁，轻量级锁就要膨胀为重量级锁，锁标志的状态值变为“10”，Mark Word中存储的变成指向重量级锁（互斥量）的指针，后面等待锁的线程也要进入阻塞状态。而当前线程便尝试使用自旋来获取锁。</p></li></ol><h4 id="ssg-heading-6">解锁</h4><p>再次使用 CAS 操作将 Displaced Mark Word 换回，如果失败，则说明锁已经膨胀为重量级锁。</p><h3 id="ssg-heading-7">偏向锁</h3><p>JVM 用一个 epoch 表示一个偏向锁的时间戳。</p><h4 id="ssg-heading-8">获取</h4><p>当一个线程访问同步块并获取锁时，会在对象头和栈帧中的锁记录里存储锁偏向的线程ID，以后该线程在进入和退出同步块时不需要花费CAS操作来加锁和解锁，而只需简单的测试一下对象头的Mark Word里是否存储着指向当前线程的偏向锁，如果测试成功，表示线程已经获得了锁，如果测试失败，则需要再测试下Mark Word中偏向锁的标识是否设置成1（表示当前是偏向锁），如果没有设置，则使用CAS竞争锁，如果设置了，则尝试使用CAS将对象头的偏向锁指向当前线程。</p><h4 id="ssg-heading-9">撤销</h4><p>偏向锁使用了一种等到竞争出现才释放锁的机制，所以当其他线程尝试竞争偏向锁时，持有偏向锁的线程才会释放锁。偏向锁的撤销，需要等待全局安全点（在这个时间点上没有字节码正在执行），它会首先暂停拥有偏向锁的线程，然后检查持有偏向锁的线程是否活着，如果线程不处于活动状态，则将对象头设置成无锁状态，如果线程仍然活着，拥有偏向锁的栈会被执行，遍历偏向对象的锁记录，栈中的锁记录和对象头的Mark Word，要么重新偏向于其他线程，要么恢复到无锁或者标记对象不适合作为偏向锁，最后唤醒暂停的线程。</p><h3 id="ssg-heading-10">其他优化</h3><h4 id="ssg-heading-11">适应性自旋（Adaptive Spinning）</h4><p>当线程在获取轻量级锁的过程中执行CAS操作失败时，是要通过自旋来获取重量级锁的。为了减少CPU资源的浪费，指定自旋的次数，如果还没获取到锁就进入阻塞状态。可以使用 JVM 参数 <code>-XX:PreBlockSpin</code> 来调整，默认是 10。JDK 1.6 以后使用了适应性自旋，如果自旋成功了，那么这个锁的平均时间可能并不长，使用自选获得锁的几率比较大，更加经济，下次自旋的次数会更多，如果自旋失败了，则自旋的次数就会减少。</p><h4 id="ssg-heading-12">锁粗化（Lock Coarsening）</h4><p>将多次连接在一起的加锁、解锁操作合并为一次，将多个连续的锁扩展成一个范围更大的锁，避免在无冲突情况下反复加锁解锁的代价。不过，在代码编写时，还是应当把同步块限制的尽量小。</p><h4 id="ssg-heading-13">锁消除（Lock Elimination）</h4><p>锁消除即删除不必要的加锁操作。利用代码逃逸技术，如果判断到一段代码中，堆上的数据不会逃逸出当前线程，那么可以认为这段代码是线程安全的，不必要加锁。对于通常的代码，编写者应当已经明白数据是否进行逃逸。但作为库被使用的代码中可能有许多不必使用的同步块，如已经被废弃的 <code>StringBuffer</code>。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 Java 中的线程同步">■</a><a class="toc-label" href="#ssg-heading-1">Java 中的线程同步</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 Java 中的 synchronized 关键字">■</a><a class="toc-label" href="#ssg-heading-2">Java 中的 synchronized 关键字</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 轻量级锁和偏向锁">■</a><a class="toc-label" href="#ssg-heading-3">轻量级锁和偏向锁</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 轻量级锁">■</a><a class="toc-label" href="#ssg-heading-4">轻量级锁</a><ul>
+<li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 加锁">■</a><a class="toc-label" href="#ssg-heading-5">加锁</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 解锁">■</a><a class="toc-label" href="#ssg-heading-6">解锁</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 偏向锁">■</a><a class="toc-label" href="#ssg-heading-7">偏向锁</a><ul>
+<li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 获取">■</a><a class="toc-label" href="#ssg-heading-8">获取</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 撤销">■</a><a class="toc-label" href="#ssg-heading-9">撤销</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 其他优化">■</a><a class="toc-label" href="#ssg-heading-10">其他优化</a><ul>
+<li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 适应性自旋（Adaptive Spinning）">■</a><a class="toc-label" href="#ssg-heading-11">适应性自旋（Adaptive Spinning）</a>
+</li><li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 锁粗化（Lock Coarsening）">■</a><a class="toc-label" href="#ssg-heading-12">锁粗化（Lock Coarsening）</a>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 锁消除（Lock Elimination）">■</a><a class="toc-label" href="#ssg-heading-13">锁消除（Lock Elimination）</a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

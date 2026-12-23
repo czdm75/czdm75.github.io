@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>5. Generics</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html" aria-current="page">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">使用泛型</h2><h3 id="ssg-heading-2">泛型方法</h3><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Arrays</span> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> &lt;T> <span style="color: #d73948">void</span> <span style="color: #4b69c6">swap</span>(<span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span> array <span style="color: #d73948">int</span> i, <span style="color: #d73948">int</span> j) {
+        ...
+    }
+}
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> call</span>
+<span style="color: #4b69c6">Arrays</span>.<span style="color: #4b69c6">swap</span>(arr, <span style="color: #b60157">1</span> ,<span style="color: #b60157">2</span>);
+<span style="color: #4b69c6">Arrays</span>.&lt;<span style="color: #4b69c6">String</span>> <span style="color: #4b69c6">swap</span>(arr, <span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> for better error message</span></code></pre><h3 id="ssg-heading-3">类型限定</h3><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> for an arraylist</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">T</span> extends <span style="color: #4b69c6">AutoClosable</span><span style="color: #d73948">></span> void <span style="color: #4b69c6">closeAll</span>(<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">T</span>> elems)
+    throws <span style="color: #4b69c6">Exception</span> {
+    <span style="color: #d73948">for</span> (<span style="color: #4b69c6">T</span> elem <span style="color: #d73948">:</span> elems)
+        elem.<span style="color: #4b69c6">close</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> an method in interface AutoClosable</span>
+}
+<span style="color: #74747c">//</span><span style="color: #74747c">for an array, no need for generic</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> void <span style="color: #4b69c6">closeAll</span>(<span style="color: #4b69c6">AutoClosable</span><span style="color: #d73948">[]</span> elems) throws <span style="color: #4b69c6">Exception</span> {
+    ...
+}</code></pre><p>这是因为，<code>PrintStream[]</code> 是 <code>AutoClosable[]</code> 的子类，而 <code>ArrayList&lt;PrintStream></code> 并不是 <code>ArrayList&lt;AutoClosable></code> 的子类。也可以同时限定多个类型：</p><pre><code data-lang="java"><span style="color: #4b69c6">T</span> extends <span style="color: #4b69c6">Runnable</span> <span style="color: #d73948">&amp;</span> <span style="color: #4b69c6">AutoClosable</span></code></pre><h3 id="ssg-heading-4">类型变异和通配符</h3><p>上面我们看到，子类数组是父类数组的子类。数组随其元素而变化，这种行为称为<strong>协变性</strong>（covariance）。但 <code>ArrayList</code> 并不是协变的。这是为了防止之前提到过的异常。因此，需要使用通配符来限制类型，这种类型有时称为<strong>使用时变化</strong>（use-site variance）。</p><h4 id="ssg-heading-5">父子类型</h4><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> void <span style="color: #4b69c6">printNames</span>(<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">extends</span> <span style="color: #4b69c6">Employee</span>> staff) {
+    <span style="color: #74747c">//</span><span style="color: #74747c">use Employee methods only</span>
+    <span style="color: #4b69c6">Employee</span> e <span style="color: #d73948">=</span> staff.<span style="color: #4b69c6">get</span>(i);  <span style="color: #74747c">//</span><span style="color: #74747c"> legal</span>
+    staff.<span style="color: #4b69c6">add</span>(<span style="color: #d73948">new</span> <span style="color: #4b69c6">Employee</span>());  <span style="color: #74747c">//</span><span style="color: #74747c"> illegal. same with subtypes of employee</span>
+}</code></pre><p>这样，实际上这种写法是只读的。类似地：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> void <span style="color: #4b69c6">insert</span>(<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">super</span> employee> staff) {
+    <span style="color: #74747c">//</span><span style="color: #74747c">a weird method, only for test</span>
+    <span style="color: #74747c">//</span><span style="color: #74747c">accept supertypes of Employee</span>
+    staff.<span style="color: #4b69c6">add</span>(<span style="color: #d73948">new</span> <span style="color: #4b69c6">Employee</span>());  <span style="color: #74747c">//</span><span style="color: #74747c"> legal. for ? is supertype of employee</span>
+    <span style="color: #4b69c6">Employee</span> e <span style="color: #d73948">=</span> staff.<span style="color: #4b69c6">get</span>(<span style="color: #b60157">0</span>);  <span style="color: #74747c">//</span><span style="color: #74747c">illegal.</span>
+}</code></pre><p>在这里，相当于集合变成了只能写入的。这叫做<strong>逆变</strong>。由于这个原因，一个口诀叫做 “PECS”，即 “Producer excents Comsumer super”。也是由于这个原因，C# 在这里使用了 <code>in</code> 和 <code>out</code> 关键字。</p><h4 id="ssg-heading-6">带类型变量的通配符</h4><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #4b69c6">Collections</span> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">T</span> extends <span style="color: #4b69c6">Comparable</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">super</span> <span style="color: #4b69c6">T</span>><span style="color: #d73948">></span> void <span style="color: #4b69c6">sort</span>(<span style="color: #4b69c6">List</span>&lt;<span style="color: #4b69c6">T</span>> list);
+}</code></pre><p>仍然使用员工和经理的例子。设想 <code>T</code> 是 <code>Manager</code> 的情况。</p><p><code>Employee</code> 实现了 <code>Comparable&lt;Employee></code>，<code>Manager</code> 继承了 <code>Employee</code>。这时，<code>Manager</code> 实现的是 <code>Comparable&lt;Employee></code> 接口，而非 <code>Comparable&lt;Manager></code> 接口。很容易理解，因为 <code>Comparable&lt;Manager></code> 并不是 <code>Comaprable&lt;Employee></code> 的子类。</p><p>因此，这里使用的必须是 <code>Comparable&lt;? super T></code>，这样才能匹配到 <code>Comparable&lt;Employee></code>。然后，这个方法显然应该能够接受 <code>Manager</code> 的子类，因此最终的泛型为 <code>T extends Comparable&lt;? super T></code>。</p><p>C# 和 Scala 等语言在这里使用了声明时协变和逆变的方法，比 Java 的方法更加方便直观，但不那么强大。</p><h4 id="ssg-heading-7">通配符捕获</h4><p>尝试写一个 swap 方法：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> void <span style="color: #4b69c6">swap</span>(<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #d73948">?</span>> elements, <span style="color: #d73948">int</span> i, <span style="color: #d73948">int</span> j) {
+    <span style="color: #d73948">?</span> temp <span style="color: #d73948">=</span> ...  <span style="color: #74747c">//</span><span style="color: #74747c"> ????</span>
+}</code></pre><p>除了使用 Object 之外，还有另一种方法来绕过这个问题：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> void <span style="color: #4b69c6">swap</span>(<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #d73948">?</span>> elems, <span style="color: #d73948">int</span> i, <span style="color: #d73948">int</span> j) {
+    <span style="color: #4b69c6">swapHelper</span>(elems, i, j);
+}
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">T</span><span style="color: #d73948">></span> void <span style="color: #4b69c6">swapHelper</span>(<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">T</span>> elems, <span style="color: #d73948">int</span> i, <span style="color: #d73948">int</span> j) {
+    <span style="color: #4b69c6">T</span> temp <span style="color: #d73948">=</span> ...
+}</code></pre><p>虽然我们不知道 <code>T</code> 是什么，但我们知道它一定是一个类型。相当于我们“捕获”了这个通配符。这样做的目的是，暴露出一个容易理解的 <code>&lt;?></code> 的 API 接口，而不是令人困惑的泛型方法。</p><h2 id="ssg-heading-8">JVM 中的泛型</h2><h3 id="ssg-heading-9">类型擦除</h3><p>对于 <code>Entry&lt;K, V></code>，会转变成：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Entry</span> {
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">Object</span> key;
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">Object</span> value;
+    ...
+}</code></pre><p>类似地，对于 <code>Entry&lt;K entends Comparable&lt;? super K> &amp; Serializable, V extends Serializable></code> ：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Entry</span> {
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">Comparable</span> key;  <span style="color: #74747c">//</span><span style="color: #74747c"> 这里失去了一个接口信息，虽然对象本身仍然是同时实现二者的</span>
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">Serializable</span> value;
+    ...
+}</code></pre><p>对于大部分的方法，由编译器解决了 cast 的问题。因此，仍然可以使用：</p><pre><code data-lang="java"><span style="color: #4b69c6">String</span> str <span style="color: #d73948">=</span> <span style="color: #4b69c6">getValue</span>();</code></pre><h3 id="ssg-heading-10">桥方法</h3><p>桥方法是编译器在泛型类型和协变返回类型中做的一个 trick。例如，考虑：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">WordList</span> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">ArrayList</span>&lt;<span style="color: #4b69c6">String</span>> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">add</span>(<span style="color: #4b69c6">String</span> e) {
+        ...
+    }
+}
+
+<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">String</span>> strings <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">WordList</span>(...);
+strings.<span style="color: #4b69c6">add</span>(<span style="color: #198810">"</span><span style="color: #198810">abc</span><span style="color: #198810">"</span>);</code></pre><p>这时，理论情况下，就会调用 <code>ArrayList&lt;String></code> 的 <code>add(Object)</code> 方法，而这显然不是我们想要的。因此，Java 编译器偷偷生成了一个方法：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> void <span style="color: #4b69c6">add</span>(<span style="color: #4b69c6">Object</span> e) {
+    <span style="color: #4b69c6">add</span>((<span style="color: #4b69c6">String</span>)e);
+}</code></pre><p>对于返回泛型对象的情况，也是一样的处理。</p><pre><code data-lang="java"><span style="color: #4b69c6">String</span> <span style="color: #4b69c6">get</span>(<span style="color: #d73948">int</span>);
+<span style="color: #4b69c6">Object</span> <span style="color: #4b69c6">get</span>(<span style="color: #d73948">int</span>);</code></pre><p>在 Java 语言中不能定义这样的两个方法，但在字节码中可以。总之，javac 通过这种方法让泛型类型的使用看起来更加自然。</p><h3 id="ssg-heading-11">泛型约束</h3><p>绝大部分是由于类型擦除机制，Java 的泛型使用存在一些限制。首先，泛型参数必须是对象，而非基本类型。</p><h4 id="ssg-heading-12">cast 中的问题</h4><pre><code data-lang="java"><span style="color: #d73948">if</span> (a <span style="color: #d73948">instanceof</span> <span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">String</span>>);
+<span style="color: #74747c">//</span><span style="color: #74747c"> Runtime Error, for no generic type</span>
+
+<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">String</span>> list <span style="color: #d73948">=</span> (<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">String</span>>) result;
+<span style="color: #74747c">//</span><span style="color: #74747c"> warning, only confirm is arryalist, but maybe not string</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> @SuppressWarnings("unchecked")</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> if wrong type, will throw ClassCastException</span>
+
+<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">String</span>>.<span style="color: #d73948">class</span>;
+<span style="color: #74747c">//</span><span style="color: #74747c"> ArrayList, no generic</span></code></pre><h4 id="ssg-heading-13">实例化泛型变量</h4><p>同样是由于类型擦除，我们无法使用 <code>new T()</code> 或 <code>new T[]</code> 这些表达式。这时，可以使用反射机制，使用方法引用，或者手动传入一个数组。</p><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> use method reference</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">T</span><span style="color: #d73948">></span> <span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span> <span style="color: #4b69c6">repeat</span>(<span style="color: #d73948">int</span> n, <span style="color: #4b69c6">T</span> obj, <span style="color: #4b69c6">IntFunction</span>&lt;<span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span>) constr) {
+    <span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span> result <span style="color: #d73948">=</span> constr.<span style="color: #4b69c6">apply</span>(n);
+    ...
+}
+<span style="color: #74747c">//</span><span style="color: #74747c"> call</span>
+<span style="color: #4b69c6">String</span> strs <span style="color: #d73948">=</span> <span style="color: #4b69c6">repeat</span>(<span style="color: #b60157">10</span>, <span style="color: #198810">"</span><span style="color: #198810">abc</span><span style="color: #198810">"</span>, <span style="color: #4b69c6">String</span>::<span style="color: #4b69c6">new</span>);</code></pre><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> use reflection</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">T</span><span style="color: #d73948">></span> <span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span> <span style="color: #4b69c6">repeat</span>(<span style="color: #d73948">int</span> n, <span style="color: #4b69c6">T</span> obj, <span style="color: #4b69c6">Class</span>&lt;<span style="color: #4b69c6">T</span>> cl) {
+    <span style="color: #301414">@</span><span style="color: #301414">SuppressWarnings</span><span style="color: #301414">(</span><span style="color: #198810">"</span><span style="color: #198810">unchecked</span><span style="color: #198810">"</span><span style="color: #301414">)</span> <span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span> result <span style="color: #d73948">=</span>
+        (<span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span>) <span style="color: #4b69c6">java</span>.<span style="color: #4b69c6">lang</span>.<span style="color: #4b69c6">reflect</span>.<span style="color: #4b69c6">Array</span>.<span style="color: #4b69c6">newInstance</span>(cl, n);  <span style="color: #74747c">//</span><span style="color: #74747c"> similar for objects</span>
+    ...
+}
+<span style="color: #74747c">//</span><span style="color: #74747c"> call</span>
+<span style="color: #4b69c6">String</span><span style="color: #d73948">[]</span> strs <span style="color: #d73948">=</span> <span style="color: #4b69c6">repeat</span>(<span style="color: #b60157">10</span>, <span style="color: #198810">"</span><span style="color: #198810">abc</span><span style="color: #198810">"</span>, <span style="color: #4b69c6">String</span>.<span style="color: #d73948">class</span>);</code></pre><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> use array param</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">T</span><span style="color: #d73948">></span> <span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span> <span style="color: #4b69c6">repeat</span>(<span style="color: #d73948">int</span> n, <span style="color: #4b69c6">T</span> obj, <span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span> array) {
+    <span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span> result;
+    <span style="color: #d73948">if</span> (array.length <span style="color: #d73948">>=</span> n)  <span style="color: #74747c">//</span><span style="color: #74747c"> enough space</span>
+        result <span style="color: #d73948">=</span> array;
+    <span style="color: #d73948">else</span> {
+        <span style="color: #74747c">//</span><span style="color: #74747c"> use reflection like above</span>
+        <span style="color: #74747c">//</span><span style="color: #74747c"> java.lang.reflect.Array.newInstance(array.getClass().getComponentType(), n)</span>
+    }
+    ...
+}</code></pre><p>当然，最简单的办法还是依旧返回一个泛型对象，推荐使用这种方法：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">T</span><span style="color: #d73948">></span> <span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">T</span>> <span style="color: #4b69c6">repeat</span>(<span style="color: #d73948">int</span> n, <span style="color: #4b69c6">T</span> obj);</code></pre><p>如果需要在泛型类内使用戒；数组，那么直接使用 <code>Object[]</code> 就可以了。这也是 <code>ArrayList</code> 内部的实现方法。</p><h4 id="ssg-heading-14">参数化类型的数组</h4><p>由于泛型类型和数组的实现有所不同，二者相遇时就会需要一些技巧。例如，直接赋给一个包含泛型类型的数组是不可以的，回忆之前我们提到过的 <code>ArrayStoreException</code>。</p><pre><code data-lang="java"><span style="color: #4b69c6">Entry</span>&lt;<span style="color: #4b69c6">String</span>. <span style="color: #4b69c6">Integer</span>><span style="color: #d73948">[]</span> entries <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Entry</span>&lt;<span style="color: #4b69c6">String</span>, <span style="color: #4b69c6">Integer</span>>[<span style="color: #b60157">100</span>];  <span style="color: #74747c">//</span><span style="color: #74747c"> Wrong Grammar</span></code></pre><p>实际上，这个对象类型是正确的，只是初始化过程不合法。因此：</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">SuppressWarnings</span><span style="color: #301414">(</span><span style="color: #198810">"</span><span style="color: #198810">unchecked</span><span style="color: #198810">"</span><span style="color: #301414">)</span> <span style="color: #4b69c6">Entry</span>&lt;<span style="color: #4b69c6">String</span>, <span style="color: #4b69c6">Integer</span>><span style="color: #d73948">[]</span> entries <span style="color: #d73948">=</span>
+    (<span style="color: #4b69c6">Entry</span>&lt;<span style="color: #4b69c6">String</span>, <span style="color: #4b69c6">Integer</span>><span style="color: #d73948">[]</span>) <span style="color: #d73948">new</span> <span style="color: #4b69c6">Entry</span>&lt;<span style="color: #d73948">?</span>, <span style="color: #d73948">?</span>>[<span style="color: #b60157">100</span>];</code></pre><p>这里没有规定 <code>Entry</code> 的泛型参数，因为所有类型事实上都是一样的。然后，使用一个带泛型的引用来管理它。当然，直接使用支持泛型的 <code>ArrayList</code> 仍然简单得多。</p><p>还有一种可以实例化泛型数组的位置是可变参数。</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">SafeVarargs</span><span style="color: #301414"> </span><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">T</span><span style="color: #d73948">></span> <span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">T</span>> <span style="color: #4b69c6">asList</span>(<span style="color: #4b69c6">T</span>... elems);
+<span style="color: #74747c">//</span><span style="color: #74747c"> call</span>
+<span style="color: #4b69c6">ArrayList</span>&lt;<span style="color: #4b69c6">Entry</span>&lt;<span style="color: #4b69c6">String</span>, <span style="color: #4b69c6">Integer</span>>> entries <span style="color: #d73948">=</span> <span style="color: #4b69c6">Lists</span>.<span style="color: #4b69c6">asList</span>(entry1);  <span style="color: #74747c">//</span><span style="color: #74747c"> OK</span></code></pre><h4 id="ssg-heading-15">静态上下文</h4><p>再次考虑：泛型可以认为是由引用来处理的，各种不同泛型的同类对象都是相同的。因此，静态方法和变量不能接受泛型类型。或者说，静态方法是对于 <code>ArrayList</code> 只有一份，而不是对于各种 <code>T</code> 各有一份。</p><h4 id="ssg-heading-16">方法冲突</h4><p>例如，这样一个方法在类型擦除之后会和 <code>Object.equals</code> 冲突，难以发现这个方法事实上完全无效。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">interface</span> <span style="color: #4b69c6">Ordered</span>&lt;T> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Comparable</span>&lt;<span style="color: #4b69c6">T</span>> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">default</span> <span style="color: #d73948">boolean</span> <span style="color: #4b69c6">equals</span>(<span style="color: #4b69c6">T</span> value) {
+      ...
+    }
+}</code></pre><p>还有一种更加隐蔽的可能：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Employee</span> <span style="color: #d73948">implements</span> <span style="color: #8b41b1">Comparable</span>&lt;<span style="color: #4b69c6">Employee</span>> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">int</span> <span style="color: #4b69c6">compareTo</span>(<span style="color: #4b69c6">Employee</span> other) {...}
+}
+<span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Manager</span> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Employee</span> <span style="color: #d73948">implements</span> <span style="color: #8b41b1">Comparable</span>&lt;<span style="color: #4b69c6">Manager</span>> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">int</span> <span style="color: #4b69c6">compareTo</span>(<span style="color: #4b69c6">Manager</span> other) {...}
+}</code></pre><p>这时，虽然这两个方法没有关系，但我们之前提到的桥方法发生了互相冲突。</p><h3 id="ssg-heading-17">异常与泛型</h3><p><code>Throwable</code> 的子类不能是泛型的。也就是说，不存在泛型异常。类似地，也不能 <code>catch(T ex)</code>。不过，可以在方法声明中声明一个类型参数：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">V</span>, <span style="color: #4b69c6">T</span><span style="color: #d73948">></span> <span style="color: #4b69c6">V</span> <span style="color: #4b69c6">fun</span>(<span style="color: #4b69c6">Callable</span>&lt;<span style="color: #4b69c6">V</span>> c, <span style="color: #4b69c6">T</span> ex) throws <span style="color: #4b69c6">T</span> {
+    ...
+}</code></pre><p>有可能通过泛型来绕开 Checked Exception 机制，因为泛型过程并不知道类型是 Checked Exception 还是 Unchecked Exception。</p><h3 id="ssg-heading-18">反射与泛型</h3><p>前面我们已经知道，<code>Class</code> 类是泛型的。这样做的目的是为 <code>newInstance</code> <code>cast</code> 等方法提供方便：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span>&lt;T> {
+    <span style="color: #d73948">public</span> <span style="color: #4b69c6">T</span> <span style="color: #4b69c6">newInstance</span>() <span style="color: #d73948">throws</span> ... {...}
+    <span style="color: #d73948">public</span> <span style="color: #4b69c6">Class</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">super</span> <span style="color: #4b69c6">T</span>> <span style="color: #4b69c6">getSuperClass</span>() {...}
+    <span style="color: #d73948">public</span> &lt;U> <span style="color: #4b69c6">Class</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">extends</span> <span style="color: #4b69c6">U</span>> <span style="color: #4b69c6">asSubClass</span>(<span style="color: #4b69c6">Class</span>&lt;<span style="color: #4b69c6">U</span>> clazz) {...}
+    <span style="color: #d73948">public</span> <span style="color: #4b69c6">T</span> <span style="color: #4b69c6">cast</span>(<span style="color: #4b69c6">Object</span> obj) {...}
+    <span style="color: #d73948">public</span> <span style="color: #4b69c6">Constructor</span>&lt;<span style="color: #4b69c6">T</span>> <span style="color: #4b69c6">getConstructor</span>(<span style="color: #4b69c6">Class</span>&lt;<span style="color: #d73948">?</span>><span style="color: #d73948">...</span> parameterTypes) {...}
+    <span style="color: #d73948">public</span> <span style="color: #4b69c6">Constructor</span>&lt;<span style="color: #4b69c6">T</span>> <span style="color: #4b69c6">getDeclaredConstructor</span>(<span style="color: #4b69c6">Class</span>&lt;<span style="color: #d73948">?</span>><span style="color: #d73948">...</span> parameterTypes) {...}
+    <span style="color: #4b69c6">T</span><span style="color: #d73948">[]</span> <span style="color: #4b69c6">getEnumConstants</span>() {...}
+}</code></pre><p>大多数情况下，我们直接使用 <code>Class&lt;?></code>，因为我们并不知道对象的实际类。</p><p><code>java.lang.reflect</code> 包中与泛型相关的接口包括：描述类型变量的 <code>Typevariable</code>，描述通配符的 <code>WildcardType</code>，描述泛型类和泛型接口的 <code>ParameterizedType</code>，描述泛型数组（<code>T[]</code>）的 <code>GenericArrayType</code>。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 使用泛型">■</a><a class="toc-label" href="#ssg-heading-1">使用泛型</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 泛型方法">■</a><a class="toc-label" href="#ssg-heading-2">泛型方法</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 类型限定">■</a><a class="toc-label" href="#ssg-heading-3">类型限定</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 类型变异和通配符">■</a><a class="toc-label" href="#ssg-heading-4">类型变异和通配符</a><ul>
+<li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 父子类型">■</a><a class="toc-label" href="#ssg-heading-5">父子类型</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 带类型变量的通配符">■</a><a class="toc-label" href="#ssg-heading-6">带类型变量的通配符</a>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 通配符捕获">■</a><a class="toc-label" href="#ssg-heading-7">通配符捕获</a>
+</li>
+</ul>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 JVM 中的泛型">■</a><a class="toc-label" href="#ssg-heading-8">JVM 中的泛型</a><ul>
+<li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 类型擦除">■</a><a class="toc-label" href="#ssg-heading-9">类型擦除</a>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 桥方法">■</a><a class="toc-label" href="#ssg-heading-10">桥方法</a>
+</li><li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 泛型约束">■</a><a class="toc-label" href="#ssg-heading-11">泛型约束</a><ul>
+<li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 cast 中的问题">■</a><a class="toc-label" href="#ssg-heading-12">cast 中的问题</a>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 实例化泛型变量">■</a><a class="toc-label" href="#ssg-heading-13">实例化泛型变量</a>
+</li><li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 参数化类型的数组">■</a><a class="toc-label" href="#ssg-heading-14">参数化类型的数组</a>
+</li><li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 静态上下文">■</a><a class="toc-label" href="#ssg-heading-15">静态上下文</a>
+</li><li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 方法冲突">■</a><a class="toc-label" href="#ssg-heading-16">方法冲突</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-17" aria-label="跳转到 异常与泛型">■</a><a class="toc-label" href="#ssg-heading-17">异常与泛型</a>
+</li><li><a class="bullet" href="#ssg-heading-18" aria-label="跳转到 反射与泛型">■</a><a class="toc-label" href="#ssg-heading-18">反射与泛型</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

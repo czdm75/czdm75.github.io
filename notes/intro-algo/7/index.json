@@ -1,0 +1,285 @@
+{
+  "path": "notes/intro-algo/7/index.html",
+  "type": "page",
+  "title": "7. B-Tree, Fibonacci Heap, vEB Tree",
+  "metadata": [
+    {
+      "title": "7. B-Tree, Fibonacci Heap, vEB Tree",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "B 树",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "B 树的操作",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "B+ 树",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "斐波那契堆",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "可合并堆",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "斐波那契堆",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "斐波那契堆的操作",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "斐波那契堆的其他操作",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "vEB 树",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "叠加二叉树结构",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "vEB 树",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "vEB 树的查找",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "用于处理不相交集合的数据结构",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "不相交集合的操作",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "不相交集合的链表表示",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "不相交集合森林",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "degree"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mark"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mark"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "False"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "H.min"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "H.n"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "H.min"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "H.n"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "H.min"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "H.min"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mark"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "False"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mark"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "True"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mark"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "True"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mark"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "min"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "max"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "summary"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "summary"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "summary"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "cluster"
+    },
+    {
+      "language": "typc",
+      "block": false,
+      "text": "sqrt"
+    },
+    {
+      "language": "typc",
+      "block": false,
+      "text": "sqrt"
+    },
+    {
+      "language": "typc",
+      "block": false,
+      "text": "sqrt"
+    },
+    {
+      "language": "typc",
+      "block": false,
+      "text": "sqrt"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "summary"
+    },
+    {
+      "language": "typc",
+      "block": false,
+      "text": "sqrt"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "cluster"
+    },
+    {
+      "language": "typc",
+      "block": false,
+      "text": "sqrt"
+    },
+    {
+      "language": "pseudocode",
+      "block": true,
+      "text": "vEB_FIND(V, x)\nif x == min or x == max\n    return TRUE\nelse if u == 2\n    return FALSE\nelse return vEB_FIND(V.cluster[high(x)], x)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MAKE_SET"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "UNION"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FIND_SET"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "tail"
+    },
+    {
+      "language": "pseudocode",
+      "block": true,
+      "text": "FIND_SET(x)\nif x != x.p\n    x.p = FIND_SET(x.p)\nreturn x.p"
+    }
+  ]
+}

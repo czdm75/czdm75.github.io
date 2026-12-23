@@ -1,0 +1,305 @@
+{
+  "path": "notes/in-depth-jvm/threadlocal-reference/index.html",
+  "type": "page",
+  "title": "ThreadLocal and Reference",
+  "metadata": [
+    {
+      "title": "ThreadLocal and Reference",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "ThreadLocal 与 Java 中的引用",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "ThreadLocal 类",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "构造",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "set 方法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "get 方法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "嵌套类 Entry",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Java 的四种引用",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "软引用和弱引用",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "虚引用和引用队列",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocal<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocalMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocal"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "void func() {\n    tl.set(Thread.currentThread().getName());\n    System.out.println(tl.get());\n}\n\nThreadLocal<String> tl = new ThreadLocal<>();\nnew Thread(() -> {this::func}).start();\n// Thread-0\nnew Thread(() -> {this::func}).start();\n// Thread-1"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocal<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "final int threadLocalHashCode"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AtomicInteger"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocalMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "set(T value)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getMap(Thread t)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocalMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "createMap(Thread t, Object value)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map.set(this, value)"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ThreadLocalMap getMap(Thread t) {\n    return t.threadLocals;\n}\n\nvoid createMap(Thread t, T firstValue) {\n    t.threadLocals = new ThreadLocalMap(this, firstValue);\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocalMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "set()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public T get() {\n    Thread t = Thread.currentThread();\n    ThreadLocalMap map = getMap(t);\n    if (map != null) {\n        ThreadLocalMap.Entry e = map.getEntry(this);\n        if (e != null) {\n            @SuppressWarnings(\"unchecked\")\n            T result = (T)e.value;\n            return result;\n        }\n    }\n    return setInitialValue();\n}\n\nprivate T setInitialValue() {\n    T value = initialValue();\n    Thread t = Thread.currentThread();\n    ThreadLocalMap map = getMap(t);\n    if (map != null)\n        map.set(this, value);\n    else\n        createMap(t, value);\n    return value;\n}\n\nprotected T initialValue() {\n    return null;\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new Thread(() -> {this::func}).start();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WeakReference<ThreadLocal<?>>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Entry"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WeakReference"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "value"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WeakReference"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocal"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "value"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "static class Entry extends WeakReference<ThreadLocal<?>> {\n    /** The value associated with this ThreadLocal. */\n    Object value;\n\n    Entry(ThreadLocal<?> k, Object v) {\n        super(k);\n        value = v;\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.ref"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Reference"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Reference"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.ref.WeakReference"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.ref.SoftReference"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocal"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "T objs;\nT objw;\nSoftReference sref = new SoftReference(objs);\nWeakReference wref = new WeakReference(objw);\nobjs = null;\nobjw = null;\n// full gc\nsref.get(); // objs\nwref.get(); // null\n// null"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "private long timestamp"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "static private long clock"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "null"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public PhantomReference(T referent, ReferenceQueue<? super T> q) {\n    super(referent, q);\n}\npublic WeakReference(T referent, ReferenceQueue<? super T> q) {\n    super(referent, q);\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Reference"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ReferenceQueue<T> rq = new ReferenceQueue<T>();\nT obj = ...;\nWeakReference<T> weakReference = new WeakReference<T>(bytes, rq);\nmap.put(weakReference, value);\nobj = null;\n// full gc\nwhile((k = (WeakReference) rq.remove()) != null) {\n    // do sth.\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ReferenceQueue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "poll()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "remove()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "remove(long)"
+    }
+  ]
+}

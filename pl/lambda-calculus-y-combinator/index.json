@@ -1,0 +1,76 @@
+{
+  "path": "pl/lambda-calculus-y-combinator/index.html",
+  "type": "page",
+  "title": "Lambda Calculus and Y Combinator",
+  "metadata": [
+    {
+      "title": "Lambda Calculus and Y Combinator",
+      "lang": "zh",
+      "year": 2019
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Lambda 演算与 Y 组合子",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "λ 演算",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "λ 项",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "α-等价",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "自由变量与约束变量",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "β-归约",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "η-变换",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "邱奇数",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "邱奇逻辑",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Y 组合子",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "lambda f, x: x"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "t(s)"
+    }
+  ]
+}

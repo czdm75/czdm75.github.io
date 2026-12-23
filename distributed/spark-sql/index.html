@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Spark SQL Programming</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../distributed/spark-sql/index.html" aria-current="page">Spark SQL Programming</a></li><li><a href="../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">Spark SQL Programming</h2><h3 id="ssg-heading-2">Basic</h3><h4 id="ssg-heading-3">DataFrame</h4><pre><code data-lang="python"><span style="color: #74747c">#</span><span style="color: #74747c"> standalone</span>
+<span style="color: #d73948">from</span> pyspark.sql <span style="color: #d73948">import</span> SparkSession
+spark <span style="color: #d73948">=</span> SparkSession \
+    .builder \
+    .<span style="color: #4b69c6">appName</span>(<span style="color: #198810">"</span><span style="color: #198810">Python Spark SQL basic example</span><span style="color: #198810">"</span>) \
+    .<span style="color: #4b69c6">config</span>(<span style="color: #198810">"</span><span style="color: #198810">spark.some.config.option</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">some-value</span><span style="color: #198810">"</span>) \
+    .<span style="color: #4b69c6">getOrCreate</span>()
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> in pyspark repl</span>
+spark <span style="color: #d73948">=</span> <span style="color: #4b69c6">SQLContext</span>(sc)
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> json file content:</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> {"name":"Michael"}</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> {"name":"Andy", "age":30}</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> {"name":"Justin", "age":19}</span>
+df <span style="color: #d73948">=</span> spark.read.<span style="color: #4b69c6">json</span>(<span style="color: #198810">"</span><span style="color: #198810">examples/src/main/resources/people.json</span><span style="color: #198810">"</span>)
+<span style="color: #74747c">#</span><span style="color: #74747c"> missing value is null</span>
+df.<span style="color: #4b69c6">show</span>()
+df.<span style="color: #4b69c6">printSchema</span>()
+
+df.<span style="color: #4b69c6">select</span>(<span style="color: #198810">"</span><span style="color: #198810">name</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">show</span>() <span style="color: #74747c">#</span><span style="color: #74747c"> prints a column of data</span>
+df.<span style="color: #4b69c6">select</span>(df[<span style="color: #198810">'</span><span style="color: #198810">name</span><span style="color: #198810">'</span>], df[<span style="color: #198810">'</span><span style="color: #198810">age</span><span style="color: #198810">'</span>] <span style="color: #d73948">+</span> <span style="color: #b60157">1</span>).<span style="color: #4b69c6">show</span>() <span style="color: #74747c">#</span><span style="color: #74747c"> prints two columns, one of'em is operated</span>
+
+df.<span style="color: #4b69c6">filter</span>(df[<span style="color: #198810">'</span><span style="color: #198810">age</span><span style="color: #198810">'</span>] <span style="color: #d73948">></span> <span style="color: #b60157">21</span>).show
+df.<span style="color: #4b69c6">groupBy</span>(<span style="color: #198810">"</span><span style="color: #198810">age</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">count</span>().<span style="color: #4b69c6">show</span>()</code></pre><h4 id="ssg-heading-4">SQL Queries</h4><pre><code data-lang="python"><span style="color: #74747c">#</span><span style="color: #74747c"> temp view</span>
+df.<span style="color: #4b69c6">createOrReplaceTempView</span>(<span style="color: #198810">"</span><span style="color: #198810">people</span><span style="color: #198810">"</span>)
+spark.<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #198810">SELCT * FROM people</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">show</span>()
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> global temp view</span>
+df.<span style="color: #4b69c6">createGlobalTempView</span>(<span style="color: #198810">"</span><span style="color: #198810">people</span><span style="color: #198810">"</span>)
+spark.<span style="color: #4b69c6">newSession</span>().<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #d73948">SELECT</span><span style="color: #198810"> </span><span style="color: #d73948">*</span><span style="color: #198810"> </span><span style="color: #d73948">FROM</span><span style="color: #198810"> </span><span style="color: #b60157">global_temp</span><span style="color: #198810">.</span><span style="color: #b60157">people</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">show</span>()</code></pre><h3 id="ssg-heading-5">Schema</h3><h4 id="ssg-heading-6">Infering Schema</h4><pre><code data-lang="python"><span style="color: #d73948">from</span> pyspark.sql <span style="color: #d73948">import</span> Row
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> reading text file as RDD</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> text file content:</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> Michael, 29</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> Andy, 30</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> Justin, 19</span>
+
+lines <span style="color: #d73948">=</span> sc.<span style="color: #4b69c6">textFile</span>(<span style="color: #198810">"</span><span style="color: #198810">examples/src/main/resources/people.txt</span><span style="color: #198810">"</span>)
+parts <span style="color: #d73948">=</span> lines.<span style="color: #4b69c6">map</span>(<span style="color: #d73948">lambda</span> l: l.<span style="color: #4b69c6">split</span>(<span style="color: #198810">"</span><span style="color: #198810">,</span><span style="color: #198810">"</span>))
+people <span style="color: #d73948">=</span> parts.<span style="color: #4b69c6">map</span>(<span style="color: #d73948">lambda</span> p: <span style="color: #4b69c6">Row</span>(name<span style="color: #d73948">=</span>p[<span style="color: #b60157">0</span>], age<span style="color: #d73948">=</span><span style="color: #4b69c6">int</span>([[<span style="color: #b60157">1</span>]])))  <span style="color: #74747c">#</span><span style="color: #74747c"> RDD[Row]</span>
+
+schemaPeople <span style="color: #d73948">=</span> sql.<span style="color: #4b69c6">createDataFrame</span>(people) <span style="color: #74747c">#</span><span style="color: #74747c"> transform into sql dataframe</span>
+schemaPeople.<span style="color: #4b69c6">createOrReplaceTempView</span>(<span style="color: #198810">"</span><span style="color: #198810">people</span><span style="color: #198810">"</span>)
+teenNames <span style="color: #d73948">=</span> spark.<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #d73948">SELECT</span><span style="color: #198810"> name </span><span style="color: #d73948">FROM</span><span style="color: #198810"> people </span><span style="color: #d73948">WHERE</span><span style="color: #198810"> age </span><span style="color: #d73948">>=</span><span style="color: #198810"> </span><span style="color: #b60157">13</span><span style="color: #198810"> </span><span style="color: #d73948">AND</span><span style="color: #198810"> age </span><span style="color: #d73948">&lt;=</span><span style="color: #198810"> </span><span style="color: #b60157">19</span><span style="color: #198810">"</span>)
+
+teenNames.rdd.<span style="color: #4b69c6">map</span>(<span style="color: #d73948">lambda</span> p: <span style="color: #198810">"</span><span style="color: #198810">name: </span><span style="color: #198810">"</span> <span style="color: #d73948">+</span> p.name).<span style="color: #4b69c6">collect</span>()  <span style="color: #74747c">#</span><span style="color: #74747c"> RDD[String]</span></code></pre><h4 id="ssg-heading-7">Programatically Specifying the Schema</h4><ol><li value="1">Create an RDD of tuple or lists. (like <code>RDD[Tuple2]</code>)</li><li value="2">Create the schema as a <code>StructType</code> matching these tuples</li><li value="3">Apply the schema via <code>createDataFrame</code></li></ol><pre><code data-lang="python"><span style="color: #d73948">from</span> pyspark.sql.types <span style="color: #d73948">import</span> <span style="color: #d73948">*</span>
+
+people <span style="color: #d73948">=</span> sc.<span style="color: #4b69c6">textFile</span>(<span style="color: #198810">"</span><span style="color: #198810">examples/src/main/resources/people.txt</span><span style="color: #198810">"</span>) \
+    .<span style="color: #4b69c6">map</span>(<span style="color: #d73948">lambda</span> l: l.<span style="color: #4b69c6">split</span>(<span style="color: #198810">"</span><span style="color: #198810">,</span><span style="color: #198810">"</span>)) \
+    .<span style="color: #4b69c6">map</span>(<span style="color: #d73948">lambda</span> p: (p[<span style="color: #b60157">0</span>], p[<span style="color: #b60157">1</span>].<span style="color: #4b69c6">strip</span>()))  <span style="color: #74747c">#</span><span style="color: #74747c"> RDD[(String, String)]</span>
+
+schemaString <span style="color: #d73948">=</span> <span style="color: #198810">"</span><span style="color: #198810">name age</span><span style="color: #198810">"</span>  <span style="color: #74747c">#</span><span style="color: #74747c"> cloumn names string</span>
+fields <span style="color: #d73948">=</span> [
+    <span style="color: #4b69c6">StructField</span>(field_name, <span style="color: #4b69c6">StringType</span>(), <span style="color: #d73948">True</span>)
+    <span style="color: #d73948">for</span> field_name <span style="color: #d73948">in</span> schemaString.<span style="color: #4b69c6">split</span>()
+]  <span style="color: #74747c">#</span><span style="color: #74747c"> One StructField is One field in structType</span>
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> class StructField(name, dataType, nullable=True, metadata=None)</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> DataType is base class of datatypes, e.g. StringType, BinaryType, etc.</span>
+
+schema <span style="color: #d73948">=</span> <span style="color: #4b69c6">StructType</span>(fields)
+schemaPeople <span style="color: #d73948">=</span> sql.<span style="color: #4b69c6">createDataFrame</span>(people, schema)</code></pre><h4 id="ssg-heading-8">User-defined Functions (UDFs)</h4><pre><code data-lang="python">spark.<span style="color: #4b69c6">registerFunction</span>(
+    <span style="color: #198810">"</span><span style="color: #198810">CTOF</span><span style="color: #198810">"</span>,
+    <span style="color: #d73948">lambda</span> degreesCelsius: ((degreesCelsius <span style="color: #d73948">*</span> <span style="color: #b60157">9</span><span style="color: #b60157">.</span><span style="color: #b60157">0</span> <span style="color: #d73948">/</span> <span style="color: #b60157">5</span><span style="color: #b60157">.</span><span style="color: #b60157">0</span>) <span style="color: #d73948">+</span> <span style="color: #b60157">32</span><span style="color: #b60157">.</span><span style="color: #b60157">0</span>)
+)
+spark.<span style="color: #4b69c6">sql</span>(
+    <span style="color: #198810">"</span><span style="color: #d73948">SELECT</span><span style="color: #198810"> city, CTOF(avgLow) </span><span style="color: #d73948">AS</span><span style="color: #198810"> avgLowF, CTOF(avgHigh) </span><span style="color: #d73948">AS</span><span style="color: #198810"> avgHighF </span><span style="color: #d73948">FROM</span><span style="color: #198810"> citytemps</span><span style="color: #198810">"</span>
+).<span style="color: #4b69c6">show</span>()</code></pre><h4 id="ssg-heading-9">User-defined Aggregate Functions</h4><pre><code data-lang="scala"><span style="color: #d73948">import</span> org.apache.spark.sql.{Row, SparkSession}
+<span style="color: #d73948">import</span> org.apache.spark.sql.expressions.MutableAggregationBuffer
+<span style="color: #d73948">import</span> org.apache.spark.sql.expressions.UserDefinedAggregateFunction
+<span style="color: #d73948">import</span> org.apache.spark.sql.types.<span style="color: #d73948">_</span>
+
+<span style="color: #d73948">object</span><span style="color: #4b69c6"> MyAverage</span> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">UserDefinedAggregateFunction</span> {
+  <span style="color: #74747c">//</span><span style="color: #74747c"> The data type of the input value</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">inputSchema</span>: <span style="color: #4b69c6">StructType</span> <span style="color: #d73948">=</span> <span style="color: #4b69c6">StructType</span>(
+      <span style="color: #4b69c6">StructField</span>(<span style="color: #198810">"</span><span style="color: #198810">inputColumn</span><span style="color: #198810">"</span>, <span style="color: #4b69c6">LongType</span>) :: <span style="color: #4b69c6">Nil</span>)
+  <span style="color: #74747c">//</span><span style="color: #74747c"> The data type of the aggregation buffer</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">bufferSchema</span>: <span style="color: #4b69c6">StructType</span> <span style="color: #d73948">=</span> <span style="color: #4b69c6">StructType</span>(
+      <span style="color: #4b69c6">StructField</span>(<span style="color: #198810">"</span><span style="color: #198810">sum</span><span style="color: #198810">"</span>, <span style="color: #4b69c6">LongType</span>) :: <span style="color: #4b69c6">StructField</span>(<span style="color: #198810">"</span><span style="color: #198810">count</span><span style="color: #198810">"</span>, <span style="color: #4b69c6">LongType</span>) :: <span style="color: #4b69c6">Nil</span>)
+  <span style="color: #74747c">//</span><span style="color: #74747c"> The data type of the returned value</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">dataType</span>: <span style="color: #4b69c6">DataType</span> <span style="color: #d73948">=</span> <span style="color: #4b69c6">DoubleType</span>
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Whether this function always returns the same output on the identical input</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">deterministic</span>: <span style="color: #d73948">Boolean</span> <span style="color: #d73948">=</span> <span style="color: #d73948">true</span>
+
+
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Initializes the given aggregation buffer. The buffer itself is a `Row` that</span>
+  <span style="color: #74747c">//</span><span style="color: #74747c"> in addition to standard methods like retrieving a value at an index</span>
+  <span style="color: #74747c">//</span><span style="color: #74747c"> (e.g., get(), getBoolean()), provides the opportunity to update its values.</span>
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Note that arrays and maps inside the buffer are still immutable.</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">initialize</span>(buffer: <span style="color: #4b69c6">MutableAggregationBuffer</span>): <span style="color: #d73948">Unit</span> <span style="color: #d73948">=</span> {
+    buffer(<span style="color: #b60157">0</span>) <span style="color: #d73948">=</span> <span style="color: #b60157">0</span><span style="color: #d73948">L</span>  <span style="color: #74747c">//</span><span style="color: #74747c"> sum</span>
+    buffer(<span style="color: #b60157">1</span>) <span style="color: #d73948">=</span> <span style="color: #b60157">0</span><span style="color: #d73948">L</span>  <span style="color: #74747c">//</span><span style="color: #74747c"> count</span>
+  }
+
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Updates the given aggregation buffer `buffer` with new input data from `input`</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">update</span>(buffer: <span style="color: #4b69c6">MutableAggregationBuffer</span>, input: <span style="color: #4b69c6">Row</span>): <span style="color: #d73948">Unit</span> <span style="color: #d73948">=</span> {
+    <span style="color: #d73948">if</span> (!input.isNullAt(<span style="color: #b60157">0</span>)) {
+      buffer(<span style="color: #b60157">0</span>) <span style="color: #d73948">=</span> buffer.getLong(<span style="color: #b60157">0</span>) + input.getLong(<span style="color: #b60157">0</span>)
+      buffer(<span style="color: #b60157">1</span>) <span style="color: #d73948">=</span> buffer.getLong(<span style="color: #b60157">1</span>) + <span style="color: #b60157">1</span>
+    }
+  }
+
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Merges two aggregation buffers and stores the updated buffer values back to `buffer1`</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">merge</span>(buffer1: <span style="color: #4b69c6">MutableAggregationBuffer</span>, buffer2: <span style="color: #4b69c6">Row</span>): <span style="color: #d73948">Unit</span> <span style="color: #d73948">=</span> {
+    buffer1(<span style="color: #b60157">0</span>) <span style="color: #d73948">=</span> buffer1.getLong(<span style="color: #b60157">0</span>) + buffer2.getLong(<span style="color: #b60157">0</span>)
+    buffer1(<span style="color: #b60157">1</span>) <span style="color: #d73948">=</span> buffer1.getLong(<span style="color: #b60157">1</span>) + buffer2.getLong(<span style="color: #b60157">1</span>)
+  }
+
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Calculates the final result</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">evaluate</span>(buffer: <span style="color: #4b69c6">Row</span>): <span style="color: #d73948">Double</span> <span style="color: #d73948">=</span> buffer.getLong(<span style="color: #b60157">0</span>).toDouble / buffer.getLong(<span style="color: #b60157">1</span>)
+}
+
+<span style="color: #d73948">val</span> df <span style="color: #d73948">=</span> spark.read.json(<span style="color: #198810">"</span><span style="color: #198810">examples/src/main/resources/employees.json</span><span style="color: #198810">"</span>)
+df.createOrReplaceTempView(<span style="color: #198810">"</span><span style="color: #198810">employees</span><span style="color: #198810">"</span>)
+spark.udf.register(<span style="color: #198810">"</span><span style="color: #198810">myAverage</span><span style="color: #198810">"</span>, <span style="color: #4b69c6">MyAverage</span>)
+spark.sql(<span style="color: #198810">"</span><span style="color: #198810">SELECT myAverage(salary) as average_salary FROM employees</span><span style="color: #198810">"</span>)</code></pre><p>Or, a type-safe version, using pre-defined case classes as schema:</p><pre><code data-lang="scala"><span style="color: #d73948">import</span> org.apache.spark.sql.{Encoder, Encoders, SparkSession}
+<span style="color: #d73948">import</span> org.apache.spark.sql.expressions.Aggregator
+
+<span style="color: #d73948">case </span><span style="color: #d73948">class</span><span style="color: #4b69c6"> Employee</span>(name: <span style="color: #4b69c6">String</span>, salary: <span style="color: #d73948">Long</span>)
+<span style="color: #d73948">case </span><span style="color: #d73948">class</span><span style="color: #4b69c6"> Average</span>(<span style="color: #d73948">var</span> sum: <span style="color: #d73948">Long</span>, <span style="color: #d73948">var</span> count: <span style="color: #d73948">Long</span>)
+
+<span style="color: #d73948">object</span><span style="color: #4b69c6"> MyAverage</span> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Aggregator</span>[<span style="color: #4b69c6">Employee</span>, <span style="color: #4b69c6">Average</span>, <span style="color: #d73948">Double</span>] {
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Should satisfy the property that any b + zero = b</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">zero</span>: <span style="color: #4b69c6">Average</span> <span style="color: #d73948">=</span> <span style="color: #4b69c6">Average</span>(<span style="color: #b60157">0</span><span style="color: #d73948">L</span>, <span style="color: #b60157">0</span><span style="color: #d73948">L</span>)
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Combine two values to produce a new value. For performance, the function may</span>
+  <span style="color: #74747c">//</span><span style="color: #74747c"> modify `buffer` and return it instead of constructing a new object</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">reduce</span>(buffer: <span style="color: #4b69c6">Average</span>, employee: <span style="color: #4b69c6">Employee</span>): <span style="color: #4b69c6">Average</span> <span style="color: #d73948">=</span> {
+    buffer.sum += employee.salary
+    buffer.count += <span style="color: #b60157">1</span>
+    buffer
+  }
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Merge two intermediate values</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">merge</span>(b1: <span style="color: #4b69c6">Average</span>, b2: <span style="color: #4b69c6">Average</span>): <span style="color: #4b69c6">Average</span> <span style="color: #d73948">=</span> {
+    b1.sum += b2.sum
+    b1.count += b2.count
+    b1
+  }
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Transform the output of the reduction</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">finish</span>(reduction: <span style="color: #4b69c6">Average</span>): <span style="color: #d73948">Double</span> <span style="color: #d73948">=</span> reduction.sum.toDouble / reduction.count
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Specifies the Encoder for the intermediate value type</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">bufferEncoder</span>: <span style="color: #4b69c6">Encoder</span>[<span style="color: #4b69c6">Average</span>] <span style="color: #d73948">=</span> <span style="color: #4b69c6">Encoders</span>.product
+  <span style="color: #74747c">//</span><span style="color: #74747c"> Specifies the Encoder for the final output value type</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">outputEncoder</span>: <span style="color: #4b69c6">Encoder</span>[<span style="color: #d73948">Double</span>] <span style="color: #d73948">=</span> <span style="color: #4b69c6">Encoders</span>.scalaDouble
+}
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> a DataSet[Employee]</span>
+<span style="color: #d73948">val</span> ds <span style="color: #d73948">=</span> spark.read.json(<span style="color: #198810">"</span><span style="color: #198810">examples/src/main/resources/employees.json</span><span style="color: #198810">"</span>).as[<span style="color: #4b69c6">Employee</span>]
+<span style="color: #d73948">val</span> averageSalary <span style="color: #d73948">=</span> <span style="color: #4b69c6">MyAverage</span>.toColumn.name(<span style="color: #198810">"</span><span style="color: #198810">average_salary</span><span style="color: #198810">"</span>)
+ds.select(averageSalary)</code></pre><h3 id="ssg-heading-10">Data Sources</h3><pre><code data-lang="python">df <span style="color: #d73948">=</span> spark.read.<span style="color: #4b69c6">load</span>(<span style="color: #198810">"</span><span style="color: #198810">examples/src/main/resources/users.parquet</span><span style="color: #198810">"</span>)
+df.<span style="color: #4b69c6">select</span>(<span style="color: #198810">"</span><span style="color: #198810">name</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">favorite_color</span><span style="color: #198810">"</span>).write.<span style="color: #4b69c6">save</span>(<span style="color: #198810">"</span><span style="color: #198810">namesAndFavColors.parquet</span><span style="color: #198810">"</span>)
+
+df <span style="color: #d73948">=</span> spark.read.<span style="color: #4b69c6">load</span>(<span style="color: #198810">"</span><span style="color: #198810">examples/src/main/resources/people.json</span><span style="color: #198810">"</span>, format<span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">json</span><span style="color: #198810">"</span>)
+df.<span style="color: #4b69c6">select</span>(<span style="color: #198810">"</span><span style="color: #198810">name</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">age</span><span style="color: #198810">"</span>).write.<span style="color: #4b69c6">save</span>(<span style="color: #198810">"</span><span style="color: #198810">namesAndAges.parquet</span><span style="color: #198810">"</span>, format<span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">parquet</span><span style="color: #198810">"</span>)
+
+df <span style="color: #d73948">=</span> spark.read.<span style="color: #4b69c6">load</span>(
+    <span style="color: #198810">"</span><span style="color: #198810">examples/src/main/resources/people.csv</span><span style="color: #198810">"</span>,
+    format<span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">csv</span><span style="color: #198810">"</span>,
+    sep<span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">:</span><span style="color: #198810">"</span>,
+    inferSchema<span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">true</span><span style="color: #198810">"</span>,
+    header<span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">true</span><span style="color: #198810">"</span>
+)
+df <span style="color: #d73948">=</span> spark.<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #d73948">SELECT</span><span style="color: #198810"> </span><span style="color: #d73948">*</span><span style="color: #198810"> </span><span style="color: #d73948">FROM</span><span style="color: #198810"> parquet.</span><span style="color: #198810">`</span><span style="color: #198810">examples/src/main/resources/users.parquet</span><span style="color: #198810">`</span><span style="color: #198810">"</span>)</code></pre><h4 id="ssg-heading-11">SaveMode</h4><ul><li><code>ErrorIfExists</code></li><li><code>Append</code></li><li><code>Overwrite</code></li><li><code>Ignore</code></li></ul><h4 id="ssg-heading-12">Save to Persistent Table</h4><pre><code data-lang="python">df.write.<span style="color: #4b69c6">option</span>(<span style="color: #198810">"</span><span style="color: #198810">path</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">/some/path</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">saveAsTable</span>(<span style="color: #198810">"</span><span style="color: #198810">t</span><span style="color: #198810">"</span>)
+df.write.<span style="color: #4b69c6">bucketBy</span>(<span style="color: #b60157">42</span>, <span style="color: #198810">"</span><span style="color: #198810">name</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">sortBy</span>(<span style="color: #198810">"</span><span style="color: #198810">age</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">saveAsTable</span>(<span style="color: #198810">"</span><span style="color: #198810">people_bucketed</span><span style="color: #198810">"</span>)
+df.write.<span style="color: #4b69c6">partitionBy</span>(<span style="color: #198810">"</span><span style="color: #198810">favorite_color</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">format</span>(<span style="color: #198810">"</span><span style="color: #198810">parquet</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">save</span>(<span style="color: #198810">"</span><span style="color: #198810">namesPartByColor.parquet</span><span style="color: #198810">"</span>)</code></pre><h4 id="ssg-heading-13">Hive</h4><p>For Spark SQL to operate Hive, you need hive jars in classpath of every node and <code>hive-site.xml</code> <code>core-site.xml</code> <code>hdfs-site.xml</code> file in <code>conf/</code> . When not configured by the <code>hive-site.xml</code>, the context automatically creates <code>metastore_db</code> in the current directory and creates a directory configured by <code>spark.sql.warehouse.dir</code>, which defaults to the directory <code>spark-warehouse</code> in the directory the Spark application starts.</p><pre><code data-lang="python">warehouse_location <span style="color: #d73948">=</span> <span style="color: #4b69c6">abspath</span>(<span style="color: #198810">'</span><span style="color: #198810">spark-warehouse</span><span style="color: #198810">'</span>)
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> text file content:</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> 238\u0001val_238</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> 86\u0001val_86</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> 311\u0001val_311</span>
+
+spark.<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #d73948">CREATE</span><span style="color: #198810"> </span><span style="color: #d73948">TABLE</span><span style="color: #198810"> </span><span style="color: #198810">IF NOT EXISTS </span><span style="color: #4b69c6">src</span><span style="color: #198810"> (key </span><span style="color: #d73948">INT</span><span style="color: #198810">, value STRING) </span><span style="color: #d73948">USING</span><span style="color: #198810"> hive</span><span style="color: #198810">"</span>)
+spark.<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #198810">LOAD DATA LOCAL INPATH 'examples/src/main/resources/kv1.txt' INTO TABLE src</span><span style="color: #198810">"</span>)
+
+spark.<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #d73948">SELECT</span><span style="color: #198810"> </span><span style="color: #d73948">*</span><span style="color: #198810"> </span><span style="color: #d73948">FROM</span><span style="color: #198810"> src</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">show</span>()
+spark.<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #d73948">SELECT</span><span style="color: #198810"> </span><span style="color: #4b69c6">COUNT</span><span style="color: #198810">(</span><span style="color: #d73948">*</span><span style="color: #198810">) </span><span style="color: #d73948">FROM</span><span style="color: #198810"> src</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">show</span>()
+
+sqlDF <span style="color: #d73948">=</span> spark.<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #d73948">SELECT</span><span style="color: #198810"> key, value </span><span style="color: #d73948">FROM</span><span style="color: #198810"> src </span><span style="color: #d73948">WHERE</span><span style="color: #198810"> key </span><span style="color: #d73948">&lt;</span><span style="color: #198810"> </span><span style="color: #b60157">10</span><span style="color: #198810"> </span><span style="color: #d73948">ORDER BY</span><span style="color: #198810"> key</span><span style="color: #198810">"</span>)  <span style="color: #74747c">#</span><span style="color: #74747c"> RDD[Row]</span>
+stringsDS <span style="color: #d73948">=</span> sqlDF.rdd.<span style="color: #4b69c6">map</span>(<span style="color: #d73948">lambda</span> row: <span style="color: #198810">"</span><span style="color: #198810">Key: </span><span style="color: #b60157">%d</span><span style="color: #198810">, Value: </span><span style="color: #b60157">%s</span><span style="color: #198810">"</span> <span style="color: #d73948">%</span> (row.key, row.value)).<span style="color: #4b69c6">collect</span>()  <span style="color: #74747c">#</span><span style="color: #74747c"> RDD[String]</span>
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> Create a Spark dataframe</span>
+Record <span style="color: #d73948">=</span> <span style="color: #4b69c6">Row</span>(<span style="color: #198810">"</span><span style="color: #198810">key</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">value</span><span style="color: #198810">"</span>)
+recordsDF <span style="color: #d73948">=</span> spark.<span style="color: #4b69c6">createDataFrame</span>([<span style="color: #4b69c6">Record</span>(i, <span style="color: #198810">"</span><span style="color: #198810">val_</span><span style="color: #198810">"</span> <span style="color: #d73948">+</span> <span style="color: #4b69c6">str</span>(i)) <span style="color: #d73948">for</span> i <span style="color: #d73948">in</span> <span style="color: #4b69c6">range</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">101</span>)])
+recordsDF.<span style="color: #4b69c6">createOrReplaceTempView</span>(<span style="color: #198810">"</span><span style="color: #198810">records</span><span style="color: #198810">"</span>)
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> Can also join DataFrame data with data stored in Hive.</span>
+spark.<span style="color: #4b69c6">sql</span>(<span style="color: #198810">"</span><span style="color: #d73948">SELECT</span><span style="color: #198810"> </span><span style="color: #d73948">*</span><span style="color: #198810"> </span><span style="color: #d73948">FROM</span><span style="color: #198810"> records r </span><span style="color: #d73948">JOIN</span><span style="color: #198810"> src s ON </span><span style="color: #b60157">r</span><span style="color: #198810">.</span><span style="color: #b60157">key</span><span style="color: #198810"> </span><span style="color: #d73948">=</span><span style="color: #198810"> </span><span style="color: #b60157">s</span><span style="color: #198810">.</span><span style="color: #b60157">key</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">show</span>()</code></pre><h4 id="ssg-heading-14">Hive Settings</h4><pre><code data-lang="sql"><span style="color: #d73948">CREATE</span> <span style="color: #d73948">TABLE</span> <span style="color: #4b69c6">src</span>(id <span style="color: #d73948">int</span>) <span style="color: #d73948">USING</span> hive OPTIONS(fileFormat <span style="color: #198810">'</span><span style="color: #198810">parquet</span><span style="color: #198810">'</span>)</code></pre><ul><li><code>fileFormat</code>: A fileFormat is kind of a package of storage format specifications, including “serde”, “input format” and “output format”. Currently we support 6 fileFormats: ‘sequencefile’, ‘rcfile’, ‘orc’, ‘parquet’, ‘textfile’ and ‘avro’.</li><li><code>inputFormat</code> <code>outputFormat</code>: These 2 options specify the name of a corresponding InputFormat and OutputFormat class as a string literal, e.g. org.apache.hadoop.hive.ql.io.orc.OrcInputFormat. These 2 options must be appeared in pair, and you can not specify them if you already specified the fileFormat option.</li><li><code>serde</code>: This option specifies the name of a serde class. When the fileFormat option is specified, do not specify this option if the given fileFormat already include the information of serde. Currently “sequencefile”, “textfile” and “rcfile” don’t include the serde information and you can use this option with these 3 fileFormats.</li><li><code>fieldDelim</code> <code>escapeDelim</code> <code>collectionDelim</code> <code>mapkeyDelim</code> <code>lineDelim</code>: These options can only be used with “textfile” fileFormat. They define how to read delimited files into rows.</li></ul><p><code>broadcast</code> hints Spark to broadcast the table to the cluster when join with others. <strong>Broadcast Hash Join</strong> is preferred but not guaranteed. When both side is broadcasted, Spark chooses the one with lower statistics.</p><pre><code data-lang="python"><span style="color: #d73948">from</span> pyspark.sql.functions <span style="color: #d73948">import</span> broadcast
+<span style="color: #4b69c6">broadcast</span>(spark.<span style="color: #4b69c6">table</span>(<span style="color: #198810">"</span><span style="color: #198810">src</span><span style="color: #198810">"</span>)).<span style="color: #4b69c6">join</span>(spark.<span style="color: #4b69c6">table</span>(<span style="color: #198810">"</span><span style="color: #198810">records</span><span style="color: #198810">"</span>), <span style="color: #198810">"</span><span style="color: #198810">key</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">show</span>()</code></pre><h3 id="ssg-heading-15">Pandas</h3><h4 id="ssg-heading-16">Transforming</h4><pre><code data-lang="python"><span style="color: #d73948">import</span> numpy <span style="color: #d73948">as</span> np
+<span style="color: #d73948">import</span> pandas <span style="color: #d73948">as</span> pd
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> Enable Arrow-based columnar data transfers</span>
+spark.conf.<span style="color: #4b69c6">set</span>(<span style="color: #198810">"</span><span style="color: #198810">spark.sql.execution.arrow.enabled</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">true</span><span style="color: #198810">"</span>)
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> Create a Spark DataFrame from a Pandas DataFrame using Arrow</span>
+
+pdf <span style="color: #d73948">=</span> pd.<span style="color: #4b69c6">DataFrame</span>(np.random.<span style="color: #4b69c6">rand</span>(<span style="color: #b60157">100</span>, <span style="color: #b60157">3</span>))
+df <span style="color: #d73948">=</span> spark.<span style="color: #4b69c6">createDataFrame</span>(pdf)
+result_pdf <span style="color: #d73948">=</span> df.<span style="color: #4b69c6">select</span>(<span style="color: #198810">"</span><span style="color: #198810">*</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">toPandas</span>()</code></pre><h4 id="ssg-heading-17">Pandas Scalar (纯量) UDFs</h4><pre><code data-lang="python"><span style="color: #d73948">import</span> pandas <span style="color: #d73948">as</span> pd
+<span style="color: #d73948">from</span> pyspark.sql.functions <span style="color: #d73948">import</span> col, pandas_udf
+<span style="color: #d73948">from</span> pyspark.sql.types <span style="color: #d73948">import</span> LongType
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> Declare the function and create the UDF</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">multiply_func</span>(a, b):
+    <span style="color: #d73948">return</span> a <span style="color: #d73948">*</span> b
+
+multiply <span style="color: #d73948">=</span> <span style="color: #4b69c6">pandas_udf</span>(multiply_func, returnType<span style="color: #d73948">=</span><span style="color: #4b69c6">LongType</span>())
+
+x <span style="color: #d73948">=</span> pd.<span style="color: #4b69c6">Series</span>([<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #b60157">3</span>])
+<span style="color: #4b69c6">print</span>(<span style="color: #4b69c6">multiply_func</span>(x, x))
+<span style="color: #74747c">#</span><span style="color: #74747c"> 0    1</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> 1    4</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> 2    9</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> dtype: int64</span>
+
+<span style="color: #74747c">#</span><span style="color: #74747c"> Execute function as a Spark vectorized UDF</span>
+df <span style="color: #d73948">=</span> spark.<span style="color: #4b69c6">createDataFrame</span>(pd.<span style="color: #4b69c6">DataFrame</span>(x, columns<span style="color: #d73948">=</span>[<span style="color: #198810">"</span><span style="color: #198810">x</span><span style="color: #198810">"</span>]))
+df.<span style="color: #4b69c6">select</span>(<span style="color: #4b69c6">multiply</span>(<span style="color: #4b69c6">col</span>(<span style="color: #198810">"</span><span style="color: #198810">x</span><span style="color: #198810">"</span>), <span style="color: #4b69c6">col</span>(<span style="color: #198810">"</span><span style="color: #198810">x</span><span style="color: #198810">"</span>))).<span style="color: #4b69c6">show</span>()
+<span style="color: #74747c">#</span><span style="color: #74747c"> +-------------------+</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> |multiply_func(x, x)|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> +-------------------+</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> |                  1|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> |                  4|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> |                  9|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> +-------------------+</span></code></pre><h4 id="ssg-heading-18">Pandas Grouped Map UDFs</h4><p>Grouped Map UDFs are used along with <code>groupBy()</code></p><pre><code data-lang="python"><span style="color: #d73948">from</span> pyspark.sql.functions <span style="color: #d73948">import</span> pandas_udf, PandasUDFType
+
+df <span style="color: #d73948">=</span> spark.<span style="color: #4b69c6">createDataFrame</span>(
+    [(<span style="color: #b60157">1</span>, <span style="color: #b60157">1</span><span style="color: #b60157">.</span><span style="color: #b60157">0</span>), (<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span><span style="color: #b60157">.</span><span style="color: #b60157">0</span>), (<span style="color: #b60157">2</span>, <span style="color: #b60157">3</span><span style="color: #b60157">.</span><span style="color: #b60157">0</span>), (<span style="color: #b60157">2</span>, <span style="color: #b60157">5</span><span style="color: #b60157">.</span><span style="color: #b60157">0</span>), (<span style="color: #b60157">2</span>, <span style="color: #b60157">10</span><span style="color: #b60157">.</span><span style="color: #b60157">0</span>)],
+    (<span style="color: #198810">"</span><span style="color: #198810">id</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">v</span><span style="color: #198810">"</span>))
+
+<span style="color: #301414">@</span><span style="color: #301414">pandas_udf</span><span style="color: #301414">(</span><span style="color: #198810">"</span><span style="color: #198810">id long, v double</span><span style="color: #198810">"</span><span style="color: #301414">,</span><span style="color: #301414"> </span><span style="color: #301414">PandasUDFType</span><span style="color: #301414">.</span><span style="color: #301414">GROUPED_MAP</span><span style="color: #301414">)</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">substract_mean</span>(pdf):
+    <span style="color: #74747c">#</span><span style="color: #74747c"> pdf is a pandas.DataFrame</span>
+    v <span style="color: #d73948">=</span> pdf.v
+    <span style="color: #d73948">return</span> pdf.<span style="color: #4b69c6">assign</span>(v<span style="color: #d73948">=</span>v <span style="color: #d73948">-</span> v.<span style="color: #4b69c6">mean</span>())
+
+df.<span style="color: #4b69c6">groupby</span>(<span style="color: #198810">"</span><span style="color: #198810">id</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">apply</span>(substract_mean).<span style="color: #4b69c6">show</span>()
+<span style="color: #74747c">#</span><span style="color: #74747c"> +---+----+</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> | id|   v|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> +---+----+</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> |  1|-0.5|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> |  1| 0.5|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> |  2|-3.0|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> |  2|-1.0|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> |  2| 4.0|</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> +---+----+</span></code></pre><h3 id="ssg-heading-19">Shuffle Hash Join / Broadcast Hash Join / Sort Merge Join</h3><p>Hash Join 的思想是，首先将两个表分为小表 BuildTable 和大表 ProbeTable。将 BuildTable 以 Join Key 为 Key 构建为 HashMap，就可以将 ProbeTable 中的每条记录的 Key 在 HashMap 中进行 O(1) 的搜索，命中后再具体比较 Join Key 的实际值。整个算法的复杂度为 O(a+b)。</p><p>Broadcast Hash Join 非常好理解：对于大小表相 join 的情况，将小表的 HashMap 广播至所有 Executor，然后在所有的节点上执行 Hash Join。</p><p>当内存不足以存储小表时，使用 Shuffle Hash Join。通过 Spark 的 Shuffle 机制，将 Join Key 相同的数据发送到同一 Executor。</p><p>Sort Merge Join 目前用于两张大表互相 Join 的情况。先利用 Spark 的 Partition 将两张表重新分区，并在表内部进行排序。现在，每个节点上 A 表和 B 表数据的 Join Key 的范围相同，且都按照 Join Key 排序。然后，使用类似于归并排序的扫描方式来寻找相同的 Join Key。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 Spark SQL Programming">■</a><a class="toc-label" href="#ssg-heading-1">Spark SQL Programming</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 Basic">■</a><a class="toc-label" href="#ssg-heading-2">Basic</a><ul>
+<li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 DataFrame">■</a><a class="toc-label" href="#ssg-heading-3">DataFrame</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 SQL Queries">■</a><a class="toc-label" href="#ssg-heading-4">SQL Queries</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 Schema">■</a><a class="toc-label" href="#ssg-heading-5">Schema</a><ul>
+<li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 Infering Schema">■</a><a class="toc-label" href="#ssg-heading-6">Infering Schema</a>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 Programatically Specifying the Schema">■</a><a class="toc-label" href="#ssg-heading-7">Programatically Specifying the Schema</a>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 User-defined Functions (UDFs)">■</a><a class="toc-label" href="#ssg-heading-8">User-defined Functions (UDFs)</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 User-defined Aggregate Functions">■</a><a class="toc-label" href="#ssg-heading-9">User-defined Aggregate Functions</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 Data Sources">■</a><a class="toc-label" href="#ssg-heading-10">Data Sources</a><ul>
+<li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 SaveMode">■</a><a class="toc-label" href="#ssg-heading-11">SaveMode</a>
+</li><li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 Save to Persistent Table">■</a><a class="toc-label" href="#ssg-heading-12">Save to Persistent Table</a>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 Hive">■</a><a class="toc-label" href="#ssg-heading-13">Hive</a>
+</li><li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 Hive Settings">■</a><a class="toc-label" href="#ssg-heading-14">Hive Settings</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 Pandas">■</a><a class="toc-label" href="#ssg-heading-15">Pandas</a><ul>
+<li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 Transforming">■</a><a class="toc-label" href="#ssg-heading-16">Transforming</a>
+</li><li><a class="bullet" href="#ssg-heading-17" aria-label="跳转到 Pandas Scalar (纯量) UDFs">■</a><a class="toc-label" href="#ssg-heading-17">Pandas Scalar (纯量) UDFs</a>
+</li><li><a class="bullet" href="#ssg-heading-18" aria-label="跳转到 Pandas Grouped Map UDFs">■</a><a class="toc-label" href="#ssg-heading-18">Pandas Grouped Map UDFs</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-19" aria-label="跳转到 Shuffle Hash Join / Broadcast Hash Join / Sort Merge Join">■</a><a class="toc-label" href="#ssg-heading-19">Shuffle Hash Join / Broadcast Hash Join / Sort Merge Join</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

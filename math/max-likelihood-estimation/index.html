@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>最大似然估计</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../math/max-likelihood-estimation/index.html" aria-current="page">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">最大似然估计 Maximum Likelihood Estimation, MLE</h2><p>训练集是</p><math display="block"><mi>𝐷</mi><mo>=</mo><mrow><mo>{</mo><msubsup><mrow><mo>(</mo><mrow><msub><mi>𝑥</mi><mi>𝑖</mi></msub><mo>,</mo><msub><mi>𝑦</mi><mi>𝑖</mi></msub></mrow><mo>)</mo></mrow><mrow><mi>𝑖</mi><mo lspace="0em" rspace="0em">=</mo><mn>1</mn></mrow><mi>𝑛</mi></msubsup><mo>}</mo></mrow></math><p>其中对第 i 个样本 <math><mrow><mo>(</mo><mrow><msub><mi>𝑥</mi><mi>𝑖</mi></msub><mo>,</mo><msub><mi>𝑦</mi><mi>𝑖</mi></msub></mrow><mo>)</mo></mrow></math>，x 是其 feature，y是其label。</p><p>一个条件概率模型，其参数为 <math><mi>𝜃</mi></math>。</p><math display="block"><msub><mi>𝑝</mi><mrow><mi>𝜃</mi><mrow><mo>(</mo><mrow><mi>𝑦</mi><mo lspace="0em" rspace="0em">|</mo><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow></msub></math><h3 id="ssg-heading-2">单个样本的 likelihood</h3><p>对于单个样本，<math><msub><mi>𝑥</mi><mi>𝑖</mi></msub></math> 和 <math><msub><mi>𝑦</mi><mi>𝑖</mi></msub></math> 都是已经确定的常数。将其代入模型：</p><math display="block"><msub><mi>𝐿</mi><mrow><mi>𝑖</mi><mrow><mo>(</mo><mi>𝜃</mi><mo>)</mo></mrow></mrow></msub><mo>=</mo><msub><mi>𝑝</mi><mi>𝜃</mi></msub><mrow><mo>(</mo><mrow><msub><mi>𝑦</mi><mi>𝑖</mi></msub><mo lspace="0em" rspace="0em">|</mo><msub><mi>𝑥</mi><mi>𝑖</mi></msub></mrow><mo>)</mo></mrow></math><p>是这个样本的似然函数（likelihood contribution）。它表示，<strong>对于特定的参数和输入，模型给 y 多大的概率分配</strong>。这个值越大，说明模型对这个样本越准；这个值越小，说明对这个样本越不准。</p><h3 id="ssg-heading-3">整个数据集的 likelihood</h3><p>对于整个数据集，因为每个 <math><msub><mi>𝑦</mi><mi>𝑖</mi></msub></math> 独立，所以连乘</p><math display="block"><mi>𝐿</mi><mrow><mo>(</mo><mi>𝜃</mi><mo>)</mo></mrow><mo>=</mo><munderover><mo form="prefix" lspace="0em">∏</mo><mrow><mi>𝑖</mi><mo lspace="0em" rspace="0em">=</mo><mn>1</mn></mrow><mi>𝑛</mi></munderover><msub><mi>𝐿</mi><mrow><mi>𝑖</mi><mrow><mo>(</mo><mi>𝜃</mi><mo>)</mo></mrow></mrow></msub></math><p>所以对其取 <math><mo lspace="0em" rspace="0.16666666666666666em">arg</mo><mo form="prefix" lspace="0em" rspace="0em">max</mo></math>：</p><math display="block"><msub><mover accent="true"><mi>𝜃</mi><mo>̂</mo></mover><mtext>MLE</mtext></msub><mo>=</mo><mo form="prefix" lspace="0em" rspace="0.16666666666666666em">arg</mo><mo form="prefix" lspace="0em" rspace="0.16666666666666666em">max</mo><munderover><mo form="prefix" lspace="0em">∏</mo><mrow><mi>𝑖</mi><mo lspace="0em" rspace="0em">=</mo><mn>1</mn></mrow><mi>𝑛</mi></munderover><msub><mi>𝑝</mi><mi>𝜃</mi></msub><mrow><mo>(</mo><mrow><msub><mi>𝑦</mi><mi>𝑖</mi></msub><mo lspace="0em" rspace="0em">|</mo><msub><mi>𝑥</mi><mi>𝑖</mi></msub></mrow><mo>)</mo></mrow></math><p>也就是取一个 <math><mi>𝜃</mi></math> 使得整个数据集的可解释性最大。</p><h3 id="ssg-heading-4">Loss Function</h3><p>为了方便计算，对其取负倒数</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mi>ℒ︀</mi><mrow><mo>(</mo><mi>𝜃</mi><mo>)</mo></mrow></mtd><mtd><mo form="infix">=</mo><mo form="prefix">−</mo><munder><mo form="prefix">∑</mo><mi>𝑖</mi></munder><mo form="prefix" lspace="0em" rspace="0.16666666666666666em">log</mo><msub><mi>𝑝</mi><mi>𝜃</mi></msub><mrow><mo>(</mo><mrow><msub><mi>𝑦</mi><mi>𝑖</mi></msub><mo lspace="0em" rspace="0em">|</mo><msub><mi>𝑥</mi><mi>𝑖</mi></msub></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd><msub><mover accent="true"><mi>𝜃</mi><mo>̂</mo></mover><mtext>MLE</mtext></msub></mtd><mtd><mo form="infix">=</mo><mo form="prefix" lspace="0em" rspace="0.16666666666666666em">arg</mo><mo form="prefix" lspace="0em" rspace="0.16666666666666666em">min</mo><mi>ℒ︀</mi><mrow><mo>(</mo><mi>𝜃</mi><mo>)</mo></mrow></mtd></mtr></mtable></math></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 最大似然估计 Maximum Likelihood Estimation, MLE">■</a><a class="toc-label" href="#ssg-heading-1">最大似然估计 Maximum Likelihood Estimation, MLE</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 单个样本的 likelihood">■</a><a class="toc-label" href="#ssg-heading-2">单个样本的 likelihood</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 整个数据集的 likelihood">■</a><a class="toc-label" href="#ssg-heading-3">整个数据集的 likelihood</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 Loss Function">■</a><a class="toc-label" href="#ssg-heading-4">Loss Function</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>4. Exception, Logging</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html" aria-current="page">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">异常</h2><h3 id="ssg-heading-2">异常对象</h3><p><code>RuntimeException</code> 和 <code>CheckedException</code> 继承于 <code>Exception</code>，<code>Exception</code> 和 <code>Error</code> 继承于 <code>Throwable</code>。<code>Error</code> 和 <code>RuntimeException</code> 均属于 Unchecked Exception。</p><p>Checked Exception 和 Unchecked Exception 在意义上是存在区别的。例如，有关 IO 和类加载的异常大多是 Checked Exception，因为编写代码时无法判断该异常会不会发生。唯一的办法是捕获并处理它。相比之下，类似 <code>NumberFormatException</code> 这一类异常的发生是可以在代码中进行避免的。因此，属于 Unchecked Exception，需要在代码中进行预防而非捕获。</p><p>如果调用可能抛出 Checked Exception，就需要在方法头声明，以便找到最终最适合处理的位置。对于 lambda 表达式也同理。如果 lambda 表达式可能抛出 Checked Exception，就无法被传给一个不抛出异常的函数式接口。好在，大多数情况下，抛出的异常都适合在 lambda 表达式里捕获处理。</p><p>在编写自定义的异常类时，建议至少提供两个构造方法：一个无参的方法和一个接受消息字符串的方法。</p><h3 id="ssg-heading-3">异常捕获</h3><h4 id="ssg-heading-4">多种异常</h4><p>对于需要处理多种异常的情况，可以分别或一起捕获：</p><pre><code data-lang="java"><span style="color: #d73948">try</span> {
+    ...
+} <span style="color: #d73948">catch</span> (<span style="color: #4b69c6">ExceptionClass</span> | <span style="color: #4b69c6">ExceptionClazz</span> ex) {
+    ex.<span style="color: #4b69c6">fun</span>()...
+} <span style="color: #d73948">catch</span> (<span style="color: #4b69c6">ExClass</span> ex) {
+    ...
+}</code></pre><h4 id="ssg-heading-5">try-with-resources</h4><p>对于临时需要的资源，使用 try-with-resources 语句，资源需要实现 <code>AutoClosable</code> 接口：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">interface</span> <span style="color: #4b69c6">AutoClosable</span> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">close</span>() <span style="color: #d73948">throws</span> <span style="color: #4b69c6">Exception</span>;
+}
+<span style="color: #d73948">public</span> <span style="color: #d73948">interface</span> <span style="color: #4b69c6">Closable</span> <span style="color: #d73948">implements</span> <span style="color: #8b41b1">AutoClosable</span> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">close</span>() <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span>;
+}
+<span style="color: #74747c">//</span><span style="color: #74747c">use try-with-resources</span>
+<span style="color: #d73948">try</span> (<span style="color: #4b69c6">PrintWriter</span> out <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Printwriter</span>(<span style="color: #198810">"</span><span style="color: #198810">output.txt</span><span style="color: #198810">"</span>)) {
+    ...
+} <span style="color: #d73948">catch</span> (<span style="color: #4b69c6">Exception</span> e) {  <span style="color: #74747c">//</span><span style="color: #74747c">Catch statment is optional</span>
+    ...
+}</code></pre><p>这样，无论是否发生了异常，资源都会被自动调用 <code>close()</code> 方法，以保证资源的释放。如果申请了多个资源，则会按照相反的顺序释放，因此资源之间可以互相依赖。</p><p>当然，<code>close()</code> 方法也可能抛出异常。这个异常同样会在 <code>catch</code> 语句中被捕获。不过，如果 <code>try</code> 块内已经发生了异常，<code>close()</code> 又发生了一个异常，那么后者会被附加到原本的异常里。</p><pre><code data-lang="java"><span style="color: #d73948">catch</span> (<span style="color: #4b69c6">IOException</span> ex) {
+    <span style="color: #4b69c6">Throwable</span><span style="color: #d73948">[]</span> closeExceptions <span style="color: #d73948">=</span> ex.<span style="color: #4b69c6">getSuppressed</span>();
+}
+<span style="color: #74747c">//</span><span style="color: #74747c"> manually set suppressed exception</span>
+ex.<span style="color: #4b69c6">addSuppressed</span>(e);</code></pre><h4 id="ssg-heading-6">finally</h4><pre><code data-lang="java"><span style="color: #d73948">try</span> {
+    ...
+} <span style="color: #d73948">catch</span> (<span style="color: #4b69c6">Exception</span> ex) {
+    ...
+} <span style="color: #d73948">finally</span> {
+    ...
+}</code></pre><p>无论是否有异常，<code>finally</code> 子句都会在 <code>try</code> 之后被运行。</p><p>由于 <code>finally</code> 语句一定会被运行（存在一些特殊情况，如线程被终止），所以<strong>必须避免</strong>在 <code>finally</code> 中抛出异常或者返回值。否则，这个异常和返回值就会覆盖掉 <code>try</code> 中的异常和返回值（这里没有上面的 Suppressed 机制）。很多时候，<code>finally</code> 都可以被 try-with resources 取代。仍然需要 <code>finally</code> 的时候，通常是当 <code>try</code> 块中出现了 <code>return</code> <code>break</code> <code>continue</code> 等情况。这时，即使跳出或者返回，<code>finally</code> 都能很好地完成清理工作。</p><p><a href="https://www.ibm.com/developerworks/cn/java/j-lo-finally/">这篇文章</a>比较详细地讲解了 <code>finally</code> 块的情况。</p><h3 id="ssg-heading-7">异常处理</h3><h4 id="ssg-heading-8">重抛</h4><p>无法处理的异常应该被重抛出去：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> void <span style="color: #4b69c6">fun</span>() throws <span style="color: #4b69c6">IOException</span>
+<span style="color: #d73948">try</span> {
+    ...
+} <span style="color: #d73948">catch</span> (<span style="color: #4b69c6">Exception</span> ex) {
+    ...
+        <span style="color: #d73948">throw</span> ex;
+}</code></pre><h4 id="ssg-heading-9">链（chaining）</h4><p>或者如果你想要改变抛出异常的类型，把它封装起来：</p><pre><code data-lang="java"><span style="color: #d73948">catch</span> (<span style="color: #4b69c6">SQLException</span> ex) {
+    <span style="color: #d73948">throw</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ServletException</span>(<span style="color: #198810">"</span><span style="color: #198810">info</span><span style="color: #198810">"</span>, ex);  <span style="color: #74747c">//</span><span style="color: #74747c"> Exception that privides constructor</span>
+} <span style="color: #d73948">catch</span> (<span style="color: #4b69c6">OtherException</span> ex) {
+    <span style="color: #4b69c6">Throwble</span> e <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">CruftyOldException</span>(<span style="color: #198810">"</span><span style="color: #198810">info</span><span style="color: #198810">"</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> Exception that don't provide</span>
+    e.<span style="color: #4b69c6">initCause</span>(ex);
+    <span style="color: #d73948">throw</span> e;
+}
+
+<span style="color: #74747c">//</span><span style="color: #74747c">outer caller</span>
+<span style="color: #d73948">catch</span> (<span style="color: #4b69c6">ServletException</span> ex) {
+    <span style="color: #4b69c6">Throwable</span> cause <span style="color: #d73948">=</span> ex.<span style="color: #4b69c6">getCause</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> can't figure out what kind of cause it is</span>
+}</code></pre><h4 id="ssg-heading-10">堆栈信息</h4><p>默认，未被捕获的异常会在 <code>System.err</code> 流输出堆栈信息。如果要重定向这个信息，可以针对当前线程进行设置：</p><pre><code data-lang="java"><span style="color: #4b69c6">Thread</span>.<span style="color: #4b69c6">setDefaultUncaughtExceptionHandler</span>((thread, ex) <span style="color: #d73948">-></span> {
+    ...
+})</code></pre><p>即使不知道该如何处理一个异常，至少要把堆栈信息打印出来：</p><pre><code data-lang="java">ex.<span style="color: #4b69c6">printStackTrace</span>();
+<span style="color: #74747c">//</span><span style="color: #74747c">---------------</span>
+<span style="color: #4b69c6">ByteArrayOutputStream</span> out <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ByteArrayOutputStream</span>();
+ex.<span style="color: #4b69c6">printstackTrace</span>(out);
+<span style="color: #4b69c6">String</span> description <span style="color: #d73948">=</span> out.<span style="color: #4b69c6">toString</span>();</code></pre><h4 id="ssg-heading-11">requireNotNull()</h4><p><code>Objects</code> 类有一个 <code>requireNotNull</code> 方法，如果参数为 <code>null</code>，就抛出异常。这样会使 stack trace 中问题的定位更加简单一些。</p><h2 id="ssg-heading-12">断言</h2><p>断言是防御型编程的典型做法。和手动判断的区别是，在生产代码中不需要一个个地去除判断（带来可能的问题）。</p><pre><code data-lang="java"><span style="color: #d73948">assert</span> x <span style="color: #d73948">>=</span> <span style="color: #b60157">0</span>;
+<span style="color: #d73948">assert</span> x <span style="color: #d73948">>=</span> <span style="color: #b60157">0</span>: x;</code></pre><p>第二种的 <code>x</code> 会转换为字符串作为错误消息。断言由 Class Loader 处理，所以不需要分别编译 debug 版本和 release 版本。在运行程序时，使用参数来启用断言：</p><pre><code data-lang="sh"><span style="color: #4b69c6">java</span> -ea MainClass
+<span style="color: #4b69c6">java</span> -enableassertions MainClass
+<span style="color: #74747c">#</span><span style="color: #74747c"> enable assertion for specific class or package</span>
+<span style="color: #4b69c6">java</span> -ea:MyClass -ea:com.test.package MainClass
+<span style="color: #74747c">#</span><span style="color: #74747c"> -disableassertions</span>
+<span style="color: #4b69c6">java</span> -ea:com -da:com.StableClass MainClass
+<span style="color: #74747c">#</span><span style="color: #74747c"> for "System Classes" that are not managed by class loader</span>
+<span style="color: #4b69c6">java</span> -esa
+<span style="color: #4b69c6">java</span> -enablesystemassertions</code></pre><p>或者在运行时处理断言的状态：</p><pre><code data-lang="java">void <span style="color: #4b69c6">ClassLoader</span>.<span style="color: #4b69c6">setDefaultAssertionStatus</span>(<span style="color: #d73948">boolean</span> enabled);
+void <span style="color: #4b69c6">ClassLoader</span>.<span style="color: #4b69c6">setClassAssertionStatus</span>(<span style="color: #4b69c6">String</span> className, <span style="color: #d73948">boolean</span> enabled);
+void <span style="color: #4b69c6">ClassLoader</span>.<span style="color: #4b69c6">setPackageAssertionStatus</span>(<span style="color: #4b69c6">String</span> packageName, <span style="color: #d73948">boolean</span> enabled);</code></pre><h2 id="ssg-heading-13">日志</h2><h3 id="ssg-heading-14">使用日志</h3><p>Java 现在引入了日志 API，使用 <code>java.util.logging.Logger</code> 类。</p><pre><code data-lang="java"><span style="color: #4b69c6">Logger</span>.<span style="color: #4b69c6">getGlobal</span>().<span style="color: #4b69c6">info</span>(<span style="color: #198810">"</span><span style="color: #198810">info</span><span style="color: #198810">"</span> <span style="color: #d73948">+</span> filename <span style="color: #d73948">+</span> ...);
+<span style="color: #4b69c6">Logger</span>.<span style="color: #4b69c6">getGlobal</span>().<span style="color: #4b69c6">log</span>(<span style="color: #4b69c6">Level</span>.<span style="color: #b60157">INFO</span>, <span style="color: #198810">"</span><span style="color: #198810">info</span><span style="color: #198810">"</span>);
+<span style="color: #74747c">//</span><span style="color: #74747c"> prints Time, class, method, level and info</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> 有些情况难以得到准确的堆栈信息，例如方法被内联的时候</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> 这时，可以手动指定信息</span>
+<span style="color: #4b69c6">Logger</span>.getGlobal.<span style="color: #4b69c6">logp</span>(<span style="color: #4b69c6">Level</span> l, <span style="color: #4b69c6">String</span> className, <span style="color: #4b69c6">String</span> methodName, <span style="color: #4b69c6">String</span> message);
+<span style="color: #4b69c6">Logger</span>.getGlobal.<span style="color: #4b69c6">setLevel</span>(<span style="color: #4b69c6">Level</span>.<span style="color: #b60157">OFF</span>);
+<span style="color: #74747c">//</span><span style="color: #74747c"> create your own logger</span>
+<span style="color: #4b69c6">Logger</span> logger <span style="color: #d73948">=</span> <span style="color: #4b69c6">Logger</span>.<span style="color: #4b69c6">getLogger</span>(<span style="color: #198810">"</span><span style="color: #198810">com.test.000</span><span style="color: #198810">"</span>);</code></pre><p>即使日志 Level 设置为更低，上面的字符串连接过程也要进行。如果要避免这个代价，可以使用 lambda 表达式：</p><pre><code data-lang="java"><span style="color: #4b69c6">Logger</span>.<span style="color: #4b69c6">getGlobal</span>().<span style="color: #4b69c6">info</span>(() <span style="color: #d73948">-></span> <span style="color: #198810">"</span><span style="color: #198810">info</span><span style="color: #198810">"</span> <span style="color: #d73948">+</span> filename <span style="color: #d73948">+</span> ...);</code></pre><p>另外，为了更好地管理与包有关的日志，日志的父子之间会存在一些关系。例如，如果 <code>com</code> Logger 的 Level 设置为 OFF，<code>com.test</code> Logger 的 Level 未设置（默认是 null），那么 <code>com.test</code> Logger 也无法写日志。</p><p>此外，还有一些预置的方便的方法：</p><pre><code data-lang="java">void <span style="color: #4b69c6">entering</span>(<span style="color: #4b69c6">String</span> className, <span style="color: #4b69c6">String</span> methodName);
+void <span style="color: #4b69c6">entering</span>(<span style="color: #4b69c6">String</span> className, <span style="color: #4b69c6">String</span> methodName, <span style="color: #4b69c6">Object</span> param);
+void <span style="color: #4b69c6">entering</span>(<span style="color: #4b69c6">String</span> className, <span style="color: #4b69c6">String</span> methodName, <span style="color: #4b69c6">Object</span><span style="color: #d73948">[]</span> params);
+void <span style="color: #4b69c6">exiting</span>(<span style="color: #4b69c6">String</span> className, <span style="color: #4b69c6">String</span> methodName);
+void <span style="color: #4b69c6">entering</span>(<span style="color: #4b69c6">String</span> className, <span style="color: #4b69c6">String</span> methodName, <span style="color: #4b69c6">Object</span> result);</code></pre><p>这些方法将会写出 FINER 级别的进入和离开方法的日志。很奇怪的是，这里没有被写成可变参数。</p><p>对于有关异常的日志，可以使用：</p><pre><code data-lang="java">void <span style="color: #4b69c6">log</span>(<span style="color: #4b69c6">Level</span> l, <span style="color: #4b69c6">String</span> message, <span style="color: #4b69c6">Throwable</span> t);
+void <span style="color: #4b69c6">throwing</span>(<span style="color: #4b69c6">String</span> className, <span style="color: #4b69c6">String</span> methodName, <span style="color: #4b69c6">Throwable</span> t);</code></pre><h3 id="ssg-heading-15">配置日志</h3><h4 id="ssg-heading-16">配置等级</h4><pre><code data-lang="sh"><span style="color: #74747c">#</span><span style="color: #74747c"> 指定有关日志的配置文件的位置：</span>
+<span style="color: #4b69c6">java</span> -Djava.util.logging.config.file=configFile MainClass</code></pre><p>在配置文件里，对日志属性进行设置：</p><pre><code data-lang="properties"><span style="color: #4b69c6">com.test.level</span>=<span style="color: #198810">FINE</span>
+<span style="color: #74747c">#</span><span style="color: #74747c"> for Handlers below</span>
+<span style="color: #4b69c6">java.util.logging.ConsoleHandler.level</span>=<span style="color: #198810">FINE</span></code></pre><h4 id="ssg-heading-17">配置 Handler</h4><p>日志的实际处理由 <code>Handler</code> 完成。如，<code>ConsoleHandler</code> 将日志从 <code>System.err</code> 打印出来。默认，根 Logger，即名为空字符串的 Logger 连接到一个 <code>ConsoleHandler</code>。</p><pre><code data-lang="java"><span style="color: #4b69c6">Logger</span> logger <span style="color: #d73948">=</span> <span style="color: #4b69c6">Logger</span>.<span style="color: #4b69c6">getLogger</span>(<span style="color: #198810">"</span><span style="color: #198810">com.test</span><span style="color: #198810">"</span>);
+logger.<span style="color: #4b69c6">setUseParentHandlers</span>(<span style="color: #d73948">false</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> stop sending to parent</span>
+logger.<span style="color: #4b69c6">addHandler</span>(<span style="color: #d73948">new</span> <span style="color: #4b69c6">ConsolHandler</span>);</code></pre><p>Java API 默认提供了另外两种 <code>Handler</code>。<code>SocketHandler</code> 将日志发送给网络，<code>FileHandler</code> 写到文件。默认，会写入一个 <code>javax.log</code> 文件，其中 <code>x</code>是一个用来确保唯一的整数，默认为 XML 格式。</p><p><code>FileHandler</code> 的配置项包括：<code>level</code> <code>append</code> <code>limit</code>（字节数）<code>pattern</code> <code>count</code>（循环的文件数）<code>filter</code> <code>encoding</code> <code>formatter</code>。</p><p>在文件名 <code>pattern</code> 中，可以使用的模式包括：<code>%h</code> 家目录，<code>%t</code> 系统临时目录，<code>%u</code> 唯一编号，<code>%%</code> % 号。</p><h4 id="ssg-heading-18">Filter 和 Formatter</h4><p><code>Filter</code> 是一个函数式接口：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">interface</span> <span style="color: #4b69c6">Filter</span> {
+    <span style="color: #d73948">boolean</span> <span style="color: #4b69c6">isLoggable</span>(<span style="color: #4b69c6">LogRecord</span> record);
+}</code></pre><p>一次只能通过 <code>setFilter()</code> 使用一个 <code>Filter</code>。</p><p><code>Formatter</code> 类需要覆盖方法：</p><pre><code data-lang="java"><span style="color: #4b69c6">String</span> <span style="color: #4b69c6">format</span>(<span style="color: #4b69c6">LogRecord</span> record);
+<span style="color: #74747c">//</span><span style="color: #74747c"> for xml formatters:</span>
+<span style="color: #4b69c6">String</span> <span style="color: #4b69c6">getHead</span>(<span style="color: #4b69c6">Handler</span> h);
+<span style="color: #4b69c6">String</span> <span style="color: #4b69c6">getTail</span>(<span style="color: #4b69c6">Handler</span> h);</code></pre><p>其中可能需要用到</p><pre><code data-lang="java"><span style="color: #4b69c6">String</span> <span style="color: #4b69c6">formatMessage</span>(<span style="color: #4b69c6">LogRecord</span> record);</code></pre></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 异常">■</a><a class="toc-label" href="#ssg-heading-1">异常</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 异常对象">■</a><a class="toc-label" href="#ssg-heading-2">异常对象</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 异常捕获">■</a><a class="toc-label" href="#ssg-heading-3">异常捕获</a><ul>
+<li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 多种异常">■</a><a class="toc-label" href="#ssg-heading-4">多种异常</a>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 try-with-resources">■</a><a class="toc-label" href="#ssg-heading-5">try-with-resources</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 finally">■</a><a class="toc-label" href="#ssg-heading-6">finally</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 异常处理">■</a><a class="toc-label" href="#ssg-heading-7">异常处理</a><ul>
+<li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 重抛">■</a><a class="toc-label" href="#ssg-heading-8">重抛</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 链（chaining）">■</a><a class="toc-label" href="#ssg-heading-9">链（chaining）</a>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 堆栈信息">■</a><a class="toc-label" href="#ssg-heading-10">堆栈信息</a>
+</li><li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 requireNotNull()">■</a><a class="toc-label" href="#ssg-heading-11">requireNotNull()</a>
+</li>
+</ul>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 断言">■</a><a class="toc-label" href="#ssg-heading-12">断言</a>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 日志">■</a><a class="toc-label" href="#ssg-heading-13">日志</a><ul>
+<li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 使用日志">■</a><a class="toc-label" href="#ssg-heading-14">使用日志</a>
+</li><li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 配置日志">■</a><a class="toc-label" href="#ssg-heading-15">配置日志</a><ul>
+<li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 配置等级">■</a><a class="toc-label" href="#ssg-heading-16">配置等级</a>
+</li><li><a class="bullet" href="#ssg-heading-17" aria-label="跳转到 配置 Handler">■</a><a class="toc-label" href="#ssg-heading-17">配置 Handler</a>
+</li><li><a class="bullet" href="#ssg-heading-18" aria-label="跳转到 Filter 和 Formatter">■</a><a class="toc-label" href="#ssg-heading-18">Filter 和 Formatter</a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

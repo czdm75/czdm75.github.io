@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Scala: Monad, from Scala Perspective</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../pl/monad-scala-perspective/index.html" aria-current="page">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">从 Scala 视角看 Monad</h2><h3 id="ssg-heading-2">群 Group</h3><p>群是由一个集合与一个二元运算组成，满足四个性质：封闭性、结合律、单位元和逆元。以整数集 <math><mi>ℤ</mi></math> 与加法运算组合起来的群为例：</p><ul><li>封闭性：所有集合内的元素经过二元运算得到的结果仍然在这个集合内。即，任意两个整数相加的结果仍为整数。</li><li>结合律：加法结合律 <math><mrow><mo>(</mo><mrow><mi>𝑎</mi><mo>+</mo><mi>𝑏</mi></mrow><mo>)</mo></mrow><mo>+</mo><mi>𝑐</mi><mo>=</mo><mi>𝑎</mi><mo>+</mo><mrow><mo>(</mo><mrow><mi>𝑏</mi><mo>+</mo><mi>𝑐</mi></mrow><mo>)</mo></mrow></math>。</li><li>单位元 / 幺元：存在一个元素与任意元素运算结果仍为那个元素。即，0 加任何整数结果都为那个整数。</li><li>逆元：对任意一个元素，总存在一个元素使得二者相运算结果为单位元。在这里即相反数。</li></ul><p>如果省略逆元要求，则为一个幺半群（独异点，Monoid）。如果再省略单位元，则为一个半群（Semigroup）。从上面的结论可知，自然数与加法为一个幺半群，正整数与加法为一个半群。</p><p>群的性质落实到程序设计中形成了一定操作的可能性。因为集合在运算上的封闭，<code>op</code> 的参数和返回值是同样的类型。基于集合的归约操作也依赖运算的性质。因为运算满足结合律，所以归约操作可以并行化。因为幺半群的操作有幺元，我们可以从一个起始点进行归约，也就是 Scala 中的 <code>reduce</code> 和 <code>fold</code> 方法。</p><p>仍然以上面的加法为例。在求一个整数集合的和时，我们可以将集合拆分进行分布式计算，这是因为结合律。如果不使用 <code>reduce</code> 而使用 <code>fold</code> ,则需要一个初始值。这个初始值理所当然地就是 0，即运算的幺元。</p><p>从程序设计的角度来讲，幺半群可以用这样的形式表示。其封闭性通过类型参数保证，而幺元的正确性则需要我们自己来保证。</p><pre><code data-lang="scala"><span style="color: #d73948">trait</span><span style="color: #4b69c6"> Monoid</span>[<span style="color: #4b69c6">A</span>] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">op</span>(a1: <span style="color: #4b69c6">A</span>, a2: <span style="color: #4b69c6">A</span>): <span style="color: #4b69c6">A</span>
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">zero</span>: <span style="color: #4b69c6">A</span>
+}
+
+<span style="color: #d73948">val</span> intAddMonoid <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Monoid</span>[<span style="color: #d73948">Int</span>] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">op</span>(a1: <span style="color: #d73948">Int</span>, a2: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=</span> a1 + a2
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">zero</span> <span style="color: #d73948">=</span> <span style="color: #b60157">0</span>
+}
+
+<span style="color: #d73948">val</span> intMultiplyMonoid <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Monoid</span>[<span style="color: #d73948">Int</span>] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">op</span>(a1: <span style="color: #d73948">Int</span>, a2: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=</span> a1 * a2
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">zero</span> <span style="color: #d73948">=</span> <span style="color: #b60157">1</span>
+}
+
+<span style="color: #d73948">val</span> stringMonoid <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Monoid</span>[<span style="color: #4b69c6">String</span>] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">op</span>(a1: <span style="color: #4b69c6">String</span>, a2: <span style="color: #4b69c6">String</span>) <span style="color: #d73948">=</span> a1 + a2
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">zero</span> <span style="color: #d73948">=</span> <span style="color: #198810">"</span><span style="color: #198810">"</span>
+}
+
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">listMonoid</span>[<span style="color: #4b69c6">A</span>] <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Monoid</span>[<span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">A</span>]] {
+ <span style="color: #d73948">def</span> <span style="color: #4b69c6">op</span>(a1: <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">A</span>], a2: <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">A</span>]) <span style="color: #d73948">=</span> a1 ++ a2
+ <span style="color: #d73948">def</span> <span style="color: #4b69c6">zero</span> <span style="color: #d73948">=</span> <span style="color: #4b69c6">Nil</span>
+}
+
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">optionMonoid</span>[<span style="color: #4b69c6">A</span>] <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Monoid</span>[<span style="color: #4b69c6">Option</span>[<span style="color: #4b69c6">A</span>]] {
+ <span style="color: #d73948">def</span> <span style="color: #4b69c6">op</span>(a1: <span style="color: #4b69c6">Option</span>[<span style="color: #4b69c6">A</span>], a2: <span style="color: #4b69c6">Option</span>[<span style="color: #4b69c6">A</span>]) <span style="color: #d73948">=</span> a1 orElse a2
+ <span style="color: #d73948">def</span> <span style="color: #4b69c6">zero</span> <span style="color: #d73948">=</span> <span style="color: #4b69c6">None</span>
+}</code></pre><h3 id="ssg-heading-3">范畴 Category</h3><p>范畴有三个条件：一个范畴由一系列物件 Object 构成的类 <math><mtext>ob</mtext><mrow><mo>(</mo><mi>𝐶</mi><mo>)</mo></mrow></math> 和物件之间的态射组成的类 <math><mtext>hom</mtext><mrow><mo>(</mo><mi>𝐶</mi><mo>)</mo></mrow></math> 构成。每一个态射是一个物件指向另一个物件的保持结构的一种关系。态射可以复合，就是说，如果对物件 <math><mi>𝑎</mi><mo>,</mo><mi>𝑏</mi><mo>,</mo><mi>𝑐</mi></math>，有 <math><mi>𝑓</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑎</mi><mo stretchy="false">→</mo><mi>𝑏</mi><mo>,</mo><mi>𝑔</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑏</mi><mo stretchy="false">→</mo><mi>𝑐</mi></math>，那么存在 <math><mi>𝑔</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝑓</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑎</mi><mo stretchy="false">→</mo><mi>𝑐</mi></math>。一个范畴还满足两条公理：</p><ul><li>这些态射满足结合律。<math><mi>𝑓</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mrow><mo>(</mo><mrow><mi>𝑔</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>ℎ</mi></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mi>𝑓</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝑔</mi></mrow><mo>)</mo></mrow><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>ℎ</mi></math>。</li><li>范畴存在单位元。即，对每一个物件 <math><mi>𝑥</mi></math>，都有 <math><mi>𝑓</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑥</mi><mo stretchy="false">→</mo><mi>𝑥</mi></math>。</li></ul><p>可以看到，范畴的定义和群有些相似，但比群要更抽象，条件更少。一系列物件不一定是一整个类，也可以是一个一般的集合（称小范畴）；可以是一个很具体的对象，也可以是抽象的类型或集合。一系列态射也很泛化，可以是各种类型的态射，每个态射间也不一定非常相似。</p><p>例如，所有的群及群同态构成一个范畴 <math><mtext>Grp</mtext></math>。所有的集合及集合之间的全函数构成一个范畴 <math><mtext>Set</mtext></math>。所有预序关系（满足自反、传递）通过单调函数构成一个范畴 <math><mtext>Ord</mtext></math>。</p><p>一个幺半群是一个小范畴。其中只有一个物件，即幺半群中的集合，态射当然也只有一个单位态射，由幺半群的集合的元素给出，态射的复合由运算符给出。</p><p>一个有向图也是一个小范畴，其物件是图中的顶点，态射是有向图中的边。虽然并不是任意两个物件都能连接，但有向图的路径的确能够复合，满足结合律，也拥有单位态射。</p><p>范畴的概念之所以难以理解，可能是因为其太过于“高阶”。时刻需要记住的是，范畴是一个抽象程度非常高，限制非常少的概念。</p><p>落回到类型系统上。如果我们把一个函数看作一个类型到另一个类型的态射，那么一系列类型及它们之间的函数就是一个范畴。例如，整数类型，字符串类型和 <code>toString</code> 函数，加上两种类型的 <code>identity</code> 函数，构成一个范畴。</p><h3 id="ssg-heading-4">函子 Functor</h3><p>这样做的目的是引入下一个概念：函子。函子是范畴到范畴之间的映射，也可以解释为<strong>小范畴范畴</strong>中的态射。花点时间思考一下这个概念：这个范畴中的物件为小范畴，态射为小范畴到小范畴的态射，也就是范畴到范畴之间的映射。函子被这样定义：</p><p>设 <math><mi>𝐶</mi><mo>,</mo><mi>𝐷</mi></math>为范畴。</p><ul><li>对于 <math><mi>𝐶</mi></math> 中的每一个对象，函子 <math><mi>𝐹</mi></math>，或者说这两个范畴之间的映射 <math><mi>𝐹</mi></math> 将 <math><mo>∀</mo><mi>𝑋</mi><mo>∈</mo><mi>𝐶</mi></math> 映射至 <math><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑋</mi><mo>)</mo></mrow><mo>∈</mo><mi>𝐷</mi></math>。</li><li>对每个态射 <math><mo>∀</mo><mi>𝑓</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑋</mi><mo stretchy="false">→</mo><mi>𝑌</mi><mo>∈</mo><mi>𝐶</mi></math> 映射至 <math><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑓</mi><mo>)</mo></mrow><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑋</mi><mo>)</mo></mrow><mo stretchy="false">→</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑌</mi><mo>)</mo></mrow><mo>∈</mo><mi>𝐷</mi></math>。</li><li><math><mo>∀</mo><mi>𝑋</mi><mo>∈</mo><mi>𝐶</mi></math>，很自然地，有 <math><mi>𝐹</mi><mrow><mo>(</mo><msub><mtext>𝐢𝐝</mtext><mi>𝑋</mi></msub><mo>)</mo></mrow><mo>=</mo><msub><mtext>𝐢𝐝</mtext><mrow><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑋</mi><mo>)</mo></mrow></mrow></msub></math>。</li><li><math><mo>∀</mo><mi>𝑓</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑋</mi><mo stretchy="false">→</mo><mi>𝑌</mi><mo>∈</mo><mi>𝐶</mi><mo>,</mo><mi>𝑔</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑌</mi><mo stretchy="false">→</mo><mi>𝑍</mi><mo>∈</mo><mi>𝐶</mi></math>，有 <math><mi>𝐹</mi><mrow><mo>(</mo><mrow><mi>𝑔</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝑓</mi></mrow><mo>)</mo></mrow><mo>=</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑔</mi><mo>)</mo></mrow><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑓</mi><mo>)</mo></mrow></math>。</li></ul><p>最后，由一个范畴映射到它本身的函子称作自函子。以所有的小范畴为物件，以函子为态射，也可以组成一个范畴，称<strong>小范畴范畴</strong>。自函子即是其中的单位态射。</p><p>再次落回到类型系统上来。如果我们将一系列函数连接起来的类型称为一个范畴，那么函子就可以是这样的两个范畴之间的映射。依然是上面的例子，一个范畴由：</p><pre><code data-lang="scala"><span style="color: #d73948">Int</span>
+<span style="color: #4b69c6">String</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">toString</span>(i: <span style="color: #d73948">Int</span>): <span style="color: #4b69c6">String</span> <span style="color: #d73948">=</span> i.toString
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">identity</span>(i: <span style="color: #d73948">Int</span>): <span style="color: #d73948">Int</span> <span style="color: #d73948">=</span> i
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">identity</span>(s: <span style="color: #4b69c6">String</span>): <span style="color: #4b69c6">String</span> <span style="color: #d73948">=</span> s</code></pre><p>组成，另一个范畴可能由：</p><pre><code data-lang="scala"><span style="color: #4b69c6">List</span>[<span style="color: #d73948">Int</span>]
+<span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">String</span>]
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">mapToString</span>(ints: <span style="color: #4b69c6">List</span>[<span style="color: #d73948">Int</span>]): <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">String</span>] <span style="color: #d73948">=</span> ints map toString
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">identity</span>(ints: <span style="color: #4b69c6">List</span>[<span style="color: #d73948">Int</span>]): <span style="color: #4b69c6">List</span>[<span style="color: #d73948">Int</span>] <span style="color: #d73948">=</span> ints
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">identity</span>(strs: <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">String</span>]): <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">String</span>] <span style="color: #d73948">=</span> strs</code></pre><p>那么，这两个范畴可以用一个函子进行映射。前者可以抽象为 <code>Identity</code> 的范畴，后者抽象为 <code>List</code> 的范畴，而这个函子把 <code>Int</code> 和 <code>String</code> 装进列表，并将对应的态射映射为对应的集合版本。</p><p>可以看到，我们真正要做的重要的事情是，把 <code>toString</code> 映射成 <code>mapToString</code>。不过，如果用代码来实现的话，我们就没有必要用 <code>Int</code> 和 <code>String</code> 来限制自己了。一个 <code>List</code> 的函子可以描述为：</p><pre><code data-lang="scala"><span style="color: #d73948">object</span><span style="color: #4b69c6"> ListFunctor</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">map</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>](fa: <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">A</span>], f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">B</span>): <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">B</span>] <span style="color: #d73948">=</span> fa map f
+}
+<span style="color: #74747c">//</span><span style="color: #74747c"> 使用函子</span>
+<span style="color: #4b69c6">ListFunctor</span>.map[<span style="color: #d73948">Int</span>, <span style="color: #4b69c6">String</span>](<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #b60157">3</span>), <span style="color: #d73948">_</span>.toString)
+<span style="color: #4b69c6">ListFunctor</span>.map(<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #b60157">3</span>), (i: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=></span> i.toString)</code></pre><p>在上面的调用中，参数 <code>f</code> 就是我们要映射的范畴中的态射。如果我们再将函子抽象一下的话，就需要使用高阶类型：</p><pre><code data-lang="scala"><span style="color: #d73948">trait</span><span style="color: #4b69c6"> Functor</span>[<span style="color: #4b69c6">F</span>[<span style="color: #d73948">_</span>]] {
+    <span style="color: #d73948">def</span> <span style="color: #4b69c6">map</span>[<span style="color: #4b69c6">A</span>,<span style="color: #4b69c6">B</span>](fa: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>], f: <span style="color: #4b69c6">A</span><span style="color: #d73948">=></span><span style="color: #4b69c6">B</span>): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>]
+}</code></pre><p>这样，无论 <code>F</code> 是 <code>Option</code> <code>Array</code> 还是其他类型，我们都可以为它们定义适合的 <code>map</code> 函数。当然，这里并没有为范畴中的物件做映射。在我们这个例子里，这件事由<code>List.apply</code> 完成。这个通用的函子 Trait 能够将类型 <code>A B</code> 所在的范畴映射到 <code>F[A] F[B]</code> 所在的范畴。</p><p>剩下的问题是，为每一种类型映射（通常是泛型）都定义一个函子似乎太过麻烦。实际上，我们这里的 <code>map</code> 函数和 <code>List</code> 类里自带的 <code>map</code> 并没有什么区别。也就是说，<code>List</code> 这样的自带 <code>map</code> 函数，能够将一个范畴里类型间的态射转换成另一个范畴里类型间的态射（这里是从 <code>Int => String</code> 映射为 <code>List[Int] => List[String]</code>）就是一个函子。Scala 里的很多容器都是函子，这些容器通常也直接用 <code>apply</code> 方法提供了类型的映射。对于态射的组合，我们则可以通过链式的 <code>map</code> 或者对参数使用 <code>andThen</code> 来解决。</p><pre><code data-lang="scala"><span style="color: #74747c">//</span><span style="color: #74747c"> 并非真实的标准库</span>
+<span style="color: #d73948">object</span><span style="color: #4b69c6"> List</span>{
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">apply</span>(elem: <span style="color: #4b69c6">A</span>) <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">List</span>(elem)   <span style="color: #74747c">//</span><span style="color: #74747c">映射物件</span>
+}
+<span style="color: #d73948">class</span><span style="color: #4b69c6"> List</span>[<span style="color: #4b69c6">A</span>] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">map</span>[<span style="color: #4b69c6">B</span>](f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">B</span>): <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">B</span>] <span style="color: #d73948">=</span> ...  <span style="color: #74747c">//</span><span style="color: #74747c">映射态射</span>
+}
+
+<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>).map(<span style="color: #d73948">_</span>.toString)
+<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>).map((i: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=></span> i.toString)</code></pre><h4 id="ssg-heading-5">函子与逆变、协变</h4><p>函子相关的还有两个概念：协变函子和反变函子（逆变函子）。上面描述的即为协变函子，反变函子则是将态射的方向反转，即：</p><ul><li><math><mo>∀</mo><mi>𝑓</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑋</mi><mo stretchy="false">→</mo><mi>𝑌</mi><mo>,</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑓</mi><mo>)</mo></mrow><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑌</mi><mo>)</mo></mrow><mo stretchy="false">→</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑋</mi><mo>)</mo></mrow></math></li><li><math><mo>∀</mo><mi>𝑓</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑋</mi><mo stretchy="false">→</mo><mi>𝑌</mi><mo>∈</mo><mi>𝐶</mi><mo>,</mo><mi>𝑔</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑌</mi><mo stretchy="false">→</mo><mi>𝑍</mi><mo>∈</mo><mi>𝐶</mi><mo>,</mo><mi>𝐹</mi><mrow><mo>(</mo><mrow><mi>𝑔</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝑓</mi></mrow><mo>)</mo></mrow><mo>=</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑓</mi><mo>)</mo></mrow><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑔</mi><mo>)</mo></mrow></math></li></ul><p>即，反变函子将态射的方向反转过来。</p><p>我们已经知道容器是一个典型的函子。如果我们将一个范畴中类型的继承关系作为态射，那么函子对继承关系的映射的结果应当是这些类型的对应容器类的继承关系，于是我们就能够联想到我们熟悉的泛型类型的逆变和协变。显然，容器是协变函子意味着容器是协变的，容器是逆变函子意味着容器是逆变的。上面的 <code>List</code> 就是一个协变的容器：</p><pre><code data-lang="scala"><span style="color: #d73948">class</span><span style="color: #4b69c6"> List</span>[<span style="color: #d73948">+</span><span style="color: #4b69c6">A</span>] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">map</span>[<span style="color: #4b69c6">B</span>](f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">B</span>): <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">B</span>] <span style="color: #d73948">=</span> ...
+}</code></pre><p>在 TypeLevel 提供的 cats 库中，提供了逆变函子的定义，其对应的 <code>contramap</code> 函数定义如下：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">contramap</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>](fa: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>])(f: <span style="color: #4b69c6">B</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">A</span>): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>]</code></pre><p>这个函数将 <code>A => B</code> 映射为 <code>F[B] => F[A]</code>，典型的例子如 <code>Ordering.on</code> ：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">on</span>[<span style="color: #4b69c6">U</span>](f: <span style="color: #4b69c6">U</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">T</span>): <span style="color: #4b69c6">Ordering</span>[<span style="color: #4b69c6">U</span>] <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Ordering</span>[<span style="color: #4b69c6">U</span>] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">compare</span>(x: <span style="color: #4b69c6">U</span>, y: <span style="color: #4b69c6">U</span>) <span style="color: #d73948">=</span> outer.compare(f(x), f(y))
+}</code></pre><p>这个函数将 <code>U => T</code> 映射为 <code>Ordering[T] => Ordering[U]</code>。</p><h3 id="ssg-heading-6">自函子范畴上的幺半群</h3><p>从 <math><mi>𝐶</mi></math> 到 <math><mi>𝐷</mi></math> 的函子范畴，记作 <math><mrow><mo>[</mo><mrow><mi>𝐶</mi><mo>,</mo><mi>𝐷</mi></mrow><mo>]</mo></mrow></math>，是以所有的协变函子 <math><mi>𝐹</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝐶</mi><mo stretchy="false">→</mo><mi>𝐷</mi></math> 为对象，以函子之间的自然变换为态射的范畴。如果 <math><mi>𝐶</mi><mo>,</mo><mi>𝐷</mi></math> 是同一个范畴，那么函子 <math><mi>𝐹</mi></math> 就是自函子，这个范畴也就是自函子范畴。</p><p>如果 <math><mi>𝐶</mi><mo>,</mo><mi>𝐷</mi></math> 是范畴，<math><mi>𝐹</mi><mo>,</mo><mi>𝐺</mi></math> 是二者之间的函子。那么 <math><mo>∀</mo><mi>𝑋</mi><mo>∈</mo><mi>𝐶</mi></math>，给出一个在 <math><mi>𝐷</mi></math> 的对象间的态射：<math><msub><mi>𝜂</mi><mi>𝑋</mi></msub><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑋</mi><mo>)</mo></mrow><mo stretchy="false">→</mo><mi>𝐺</mi><mrow><mo>(</mo><mi>𝑋</mi><mo>)</mo></mrow></math>，称为 <math><mi>𝜂</mi></math> 在 <math><mi>𝑋</mi></math> 处的分量，使得 <math><mo>∀</mo><mi>𝑓</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝑋</mi><mo stretchy="false">→</mo><mi>𝑌</mi><mo>∈</mo><mi>𝐶</mi></math>，有 <math><msub><mi>𝜂</mi><mi>𝑌</mi></msub><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑓</mi><mo>)</mo></mrow><mo>=</mo><mi>𝐺</mi><mrow><mo>(</mo><mi>𝑓</mi><mo>)</mo></mrow><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><msub><mi>𝜂</mi><mi>𝑋</mi></msub></math>。</p><p>解释这个概念时常用 Haskell 中的概念 <strong>Hask 范畴</strong>。这个范畴的物件是 Haskell 中所有的类型，态射是所有的<strong>全函数</strong>，态射的复合类似于 <code>andThen</code>。对应到 Scala，也就类似于我们上面的 <code>Int String List[Int] List[String] List[List[Int]]</code> 等等所有类型组成的范畴。于是，我们上面的 <code>ListFunctor</code> <code>OptionFunctor</code> 等等函子就全部都是 Hask 范畴上的自函子。在这个范畴上看自然变换，例如，取 <math><mi>𝑋</mi></math> 为 <code>Int</code> <math><mi>𝑌</mi></math> 为<code>String</code> <math><mi>𝐹</mi></math> 为 <code>List</code> <math><mi>𝐺</mi></math> 为 <code>Option</code>，那么相应地，<math><mi>𝑓</mi></math> 为 <code>Int.toString</code>，<math><mi>𝐹</mi><mrow><mo>(</mo><mi>𝑓</mi><mo>)</mo></mrow></math> 和 <math><mi>𝐺</mi><mrow><mo>(</mo><mi>𝑓</mi><mo>)</mo></mrow></math> 就是 <code>List[Int].map(_.toString)</code> 和 <code>Option[Int].map(_.toString)</code>。于是，自然变换 <math><mi>𝜂</mi></math> 就是一个从 <code>List</code> 容器到 <code>Option</code> 容器的映射 <code>List[T] => Option[T]</code>。</p><p>于是，以自函子为物件、以自然变换为态射可以构成一个范畴，也就是<strong>自函子范畴</strong>。这时，我们在范畴这个概念的基础上又抽象了一层。</p><p>那么，我们希望这个范畴具有什么样的性质，或者说我们希望这些态射是什么样的呢？在这里，对于函子 <math><mi>𝑀</mi></math>，我们希望单位态射 <math><mi>𝜂</mi><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><msub><mn>1</mn><mi>𝐻</mi></msub><mo stretchy="false">→</mo><mi>𝑀</mi></math>，（这里的 <math><msub><mn>1</mn><mi>𝐻</mi></msub></math> 表示 范畴中的物件 <math><mi>𝐻</mi></math> 的单位态射）态射的复合 <math><mi>𝜇</mi><mi>：</mi><mi>𝑀</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝑀</mi><mo stretchy="false">→</mo><mi>𝑀</mi></math>。符合这样性质的自函子就是单子 Monad。（由于单子是一个自函子，所以只需要一个态射及其复合即可定义它。）显然，这个复合操作完美地复合封闭性、结合律和单位元。因此，单子是一个自函子范畴上的幺半群。</p><h3 id="ssg-heading-7">用 Monad 解决回调地狱</h3><p>考虑一个简单的除法函数：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">safeDiv</span>(a: <span style="color: #d73948">Double</span>, b: <span style="color: #d73948">Double</span>) <span style="color: #d73948">=</span> b <span style="color: #d73948">match</span> {
+  <span style="color: #d73948">case</span> <span style="color: #b60157">0</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">None</span>
+  <span style="color: #d73948">case</span> <span style="color: #d73948">_</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">Some</span>(a / b)
+}</code></pre><p>如果我们想对一系列数字做链式的除法，会发生什么？可能有这样的两种实现：</p><pre><code data-lang="scala">safeDiv(<span style="color: #b60157">6</span>, <span style="color: #b60157">3</span>) <span style="color: #d73948">match</span> {
+  <span style="color: #d73948">case</span> <span style="color: #4b69c6">None</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">None</span>
+  <span style="color: #d73948">case</span> o <span style="color: #d73948">=></span> safeDiv(<span style="color: #b60157">2</span>, o.get)
+}
+
+safeDiv(<span style="color: #b60157">6</span>, <span style="color: #b60157">3</span>).map(safeDiv(<span style="color: #b60157">2</span>, <span style="color: #d73948">_</span>))  <span style="color: #74747c">//</span><span style="color: #74747c"> type: Option[Option[Double]]</span></code></pre><p>注意这里的 <code>Option</code> 是一个函子，在第二种实现中，我们使用函子的 <code>map</code> 解决了 <code>safeDiv</code> 无法适用于 <code>Option</code> 类型的问题。显而易见，无论哪一种体验都不会太好。所以，我们可以定义这样一个方法，将我们从多层嵌套的 <code>Option</code> 中解救出来：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">joinOption</span>[<span style="color: #4b69c6">T</span>](o: <span style="color: #4b69c6">Option</span>[<span style="color: #4b69c6">Option</span>[<span style="color: #4b69c6">T</span>]]) <span style="color: #d73948">=</span> o <span style="color: #d73948">match</span> {
+  <span style="color: #d73948">case</span> <span style="color: #4b69c6">None</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">None</span>
+  <span style="color: #d73948">case</span> <span style="color: #d73948">_</span> <span style="color: #d73948">=></span> o.get
+}
+joinOption(safeDiv(<span style="color: #b60157">6</span>, <span style="color: #b60157">3</span>).map(safeDiv(<span style="color: #b60157">1</span>, <span style="color: #d73948">_</span>)))  <span style="color: #74747c">//</span><span style="color: #74747c"> type: Option[Double]</span>
+
+<span style="color: #d73948">implicit</span> <span style="color: #d73948">class</span><span style="color: #4b69c6"> JoinableOption</span>[<span style="color: #4b69c6">T</span>](o: <span style="color: #4b69c6">Option</span>[<span style="color: #4b69c6">Option</span>[<span style="color: #4b69c6">T</span>]]) {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">join</span> <span style="color: #d73948">=</span> o <span style="color: #d73948">match</span> {
+    <span style="color: #d73948">case</span> <span style="color: #4b69c6">None</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">None</span>
+    <span style="color: #d73948">case</span> <span style="color: #d73948">_</span> <span style="color: #d73948">=></span> o.get
+  }
+}
+safeDiv(<span style="color: #b60157">6</span>, <span style="color: #b60157">3</span>).map(safeDiv(<span style="color: #b60157">2</span>, <span style="color: #d73948">_</span>)).join.map(safeDiv(<span style="color: #b60157">1</span>, <span style="color: #d73948">_</span>)).join  <span style="color: #74747c">//</span><span style="color: #74747c"> type: Option[Double]</span></code></pre><p>这里的 <code>join</code> 就实现了我们上面提到的态射的复合：<math><mi>𝑀</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝑀</mi><mo stretchy="false">→</mo><mi>𝑀</mi></math>。也就是说，一个 <code>Option</code> 紧接着一个 <code>Option</code> 的结果仍然是一个 <code>Option</code>。因此，<code>Option</code> 是一个单子。</p><p>我们对这个 <code>join</code> 还是比较满意的。那么，按照上面的例子，如果这里的容器是 <code>List</code>，<code>join</code> 应该怎样实现呢？这个函数应当把两层嵌套的 <code>List</code> 变成单层的 <code>List</code>，也就是我们熟悉的 <code>flatten</code>。<code>flatten</code> 和 <code>map</code> 结合起来，我们发现实际上这种情况需要的是 <code>flatMap</code>。</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">explode3</span>(i: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=</span> <span style="color: #4b69c6">List</span>(i, i, i)
+<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #b60157">3</span>).map(explode3).flatten  <span style="color: #74747c">//</span><span style="color: #74747c"> type: List[Int]</span>
+<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #b60157">3</span>).flatMap(explode3)  <span style="color: #74747c">//</span><span style="color: #74747c"> type: List[Int]</span>
+safeDiv(<span style="color: #b60157">6</span>, <span style="color: #b60157">2</span>).flatMap(safeDiv(<span style="color: #b60157">2</span>, <span style="color: #d73948">_</span>))  <span style="color: #74747c">//</span><span style="color: #74747c"> type: Option[Double]</span></code></pre><p>同时，我们也印证了之前的想法：<code>flatMap</code> 的抽象是一种 Monad。在 Haskell 中，则是实现 <code>Join</code>，即 <code>>>=</code>（bind）算符，即成为一个 Monad。要定义一个严格的 Monad，我们通常需要它拥有两种操作：</p><pre><code data-lang="scala"><span style="color: #d73948">trait</span><span style="color: #4b69c6"> Monad</span>[<span style="color: #4b69c6">M</span>[<span style="color: #d73948">_</span>]] {
+ <span style="color: #d73948">def</span> <span style="color: #4b69c6">unit</span>[<span style="color: #4b69c6">A</span>](a: <span style="color: #4b69c6">A</span>): <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>]   <span style="color: #74747c">//</span><span style="color: #74747c">identity</span>
+ <span style="color: #d73948">def</span> <span style="color: #4b69c6">join</span>[<span style="color: #4b69c6">A</span>](mma: <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>]]): <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>]
+}
+<span style="color: #74747c">//</span><span style="color: #74747c"> or, another expression</span>
+<span style="color: #d73948">trait</span><span style="color: #4b69c6"> Monad</span>[<span style="color: #4b69c6">M</span>[<span style="color: #d73948">_</span>]] {
+ <span style="color: #d73948">def</span> <span style="color: #4b69c6">unit</span>[<span style="color: #4b69c6">A</span>](a: <span style="color: #4b69c6">A</span>): <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>]
+ <span style="color: #d73948">def</span> <span style="color: #4b69c6">flatMap</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>](fa: <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>])(f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">B</span>]): <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">B</span>]
+}
+<span style="color: #74747c">//</span><span style="color: #74747c"> or, another way</span>
+<span style="color: #d73948">trait</span><span style="color: #4b69c6"> Monad</span>[<span style="color: #4b69c6">M</span>[<span style="color: #d73948">_</span>]] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">unit</span>[<span style="color: #4b69c6">A</span>](a: <span style="color: #4b69c6">A</span>): <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>]
+  <span style="color: #d73948">def</span>  <span style="color: #4b69c6">compose</span> [<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>, <span style="color: #4b69c6">C</span>](f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">B</span>], g: <span style="color: #4b69c6">B</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">C</span>]): <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">C</span>]
+}</code></pre><p>无论哪一种，都能够体现 <math><mi>𝑀</mi><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">∘</mo><mi>𝑀</mi><mo stretchy="false">→</mo><mi>𝑀</mi></math>。</p><p>或者说，对于我们一直使用的容器类型的例子，取 <code>M</code> 为 <code>List</code>，这个容器应该具有：</p><pre><code data-lang="scala"><span style="color: #d73948">object</span><span style="color: #4b69c6"> List</span>[<span style="color: #4b69c6">T</span>] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">apply</span>(elem: <span style="color: #4b69c6">T</span>): <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">T</span>] <span style="color: #d73948">=</span> <span style="color: #d73948">???</span>
+}
+<span style="color: #d73948">class</span><span style="color: #4b69c6"> List</span>[<span style="color: #4b69c6">T</span>] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">flatMap</span>[<span style="color: #4b69c6">B</span>](f: <span style="color: #4b69c6">T</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">B</span>]): <span style="color: #4b69c6">List</span>[<span style="color: #4b69c6">B</span>] <span style="color: #d73948">=</span> <span style="color: #d73948">???</span>
+}</code></pre><p>当然，真实的 Scala 库使用了更加泛用的写法。</p><p>更重要的是，在 Haskell 和 Scala 中都为 Monad 提供了语法糖（<code>do</code> 和 <code>for</code>），以优雅地解决这里的拆包问题。</p><pre><code data-lang="scala"><span style="color: #d73948">val</span> o <span style="color: #d73948">=</span> <span style="color: #4b69c6">Some</span>(<span style="color: #4b69c6">Some</span>(<span style="color: #4b69c6">Some</span>(<span style="color: #b60157">1</span>)))
+
+<span style="color: #d73948">for</span> { x &lt;- o; y &lt;- x; z &lt;- y } <span style="color: #d73948">yield</span> z
+<span style="color: #74747c">//</span><span style="color: #74747c"> results Some(1), in order to keep structure like o</span>
+<span style="color: #d73948">for</span> { x &lt;- o; y &lt;- x; z &lt;- y } println(z)
+<span style="color: #74747c">//</span><span style="color: #74747c"> results 1, for z is an Int(1)</span></code></pre><p>注意，这里 <code>z</code> 的值是 <code>Int</code> 1，但如果使用 <code>yield</code>，将会产生一个 <code>Some(1)</code>。这是因为 <code>yield</code> 的通常做法是从一个集合生成另一个集合，所以进行了一次打包。如果用 <code>List</code> 能够描述得更清楚：</p><pre><code data-lang="scala"><span style="color: #d73948">val</span> l <span style="color: #d73948">=</span> <span style="color: #4b69c6">List</span>(<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>), <span style="color: #4b69c6">List</span>(<span style="color: #b60157">3</span>, <span style="color: #b60157">4</span>))
+<span style="color: #d73948">for</span> {x &lt;- l; y &lt;- x} <span style="color: #d73948">yield</span> y
+<span style="color: #74747c">//</span><span style="color: #74747c"> results List(1, 2, 3, 4)</span></code></pre><p>Haskell 中的语法糖也类似：</p><pre><code data-lang="haskell">safeDiv a b <span style="color: #d73948">>>=</span> (<span style="color: #d73948">\</span>x <span style="color: #d73948">-></span> safeDiv c x <span style="color: #d73948">>>=</span> (<span style="color: #d73948">\</span>y <span style="color: #d73948">-></span> safeDiv d y <span style="color: #d73948">>>=</span> (<span style="color: #d73948">\</span>z <span style="color: #d73948">-></span> safeDiv e z)))
+
+al <span style="color: #d73948">=</span> <span style="color: #d73948">do</span>
+  x <span style="color: #d73948">&lt;-</span> safeDiv a b
+  y <span style="color: #d73948">&lt;-</span> safeDiv c x
+  z <span style="color: #d73948">&lt;-</span> safeDiv d y
+  safeDiv e z</code></pre><h3 id="ssg-heading-8">Functor, Applicative, Monad</h3><p>现在我们从另一个方向来理解 Monad 等概念。在前面的例子中，我们都是使用的“容器”来理解，但实际情况中完全可以不只是容器。Haskell 世界常用上下文 Context 来表示这个概念。在 Scala 世界中，也不仅仅容器可以接收类型参数。首先回顾一下 Functor 和 Monad，在下面的描述中，我们都省略比较显而易见的 <code>unit</code> 的定义：</p><p>函子解决了这样一个问题，将一个完全 Context 外（即接收 Context 外值并返回 Context 外的值）的函数应用在一个 in Context 的值上（例如容器中的值），得到一个 in Context 的值，表现为 <code>map</code> 方法。如果将 Context 看做一个盒子，那么就相当于在 <code>map</code>（Haskell 中的 <code>fmap</code>）的内部，将盒子中的值拿出来，应用函数，再装回同样的盒子里去。</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">map</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>](a: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>])(f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">B</span>): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>]
+<span style="color: #74747c">//</span><span style="color: #74747c"> A => B ➡️ F[A] => F[B]</span></code></pre><p>单子解决了这样一个问题，将一个本来接收 Context 外的值，而返回 in Context 值的函数，应用到一个 in Context 的值上，并返回一个“单层的” in Context 的值。如果使用盒子比喻的话，那么相当于减少了盒子的层数。</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">join</span>[<span style="color: #4b69c6">A</span>](a: <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>]]): <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>]  <span style="color: #74747c">//</span><span style="color: #74747c"> flatten</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">flatMap</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>](fa: <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>])(f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">B</span>]): <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">B</span>]  <span style="color: #74747c">//</span><span style="color: #74747c"> map + join</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> A => M[B] ➡️ M[A] => M[B]</span>
+<span style="color: #d73948">def</span>  <span style="color: #4b69c6">compose</span> [<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>, <span style="color: #4b69c6">C</span>](f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">B</span>], g: <span style="color: #4b69c6">B</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">C</span>]): <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">C</span>]  <span style="color: #74747c">//</span><span style="color: #74747c"> unit + map + join</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> A => M[B] => M[M[C]] ➡️ A => M[C]</span></code></pre><p>我们之前已经知道单子是一个函子。因为只需要满足单子所需的条件，就已经是一个函子，所以，<code>map</code> 完全可以通过 <code>flatMap</code> 来实现：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">map</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>](fa: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>])(f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">B</span>): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>] <span style="color: #d73948">=</span> flatMap(fa)((a: <span style="color: #4b69c6">A</span>) <span style="color: #d73948">=></span> unit(f(<span style="color: #d73948">_</span>)))</code></pre><p>现在我们引入另外一个概念，可应用函子 Applicative。数学的角度上并不常提起它，编程的角度上则重要一些。</p><p>可应用函子解决了这样一个问题：将一个 in Context 的函数，应用到一个 in Context 的值上。也就是：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">apply</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>](fab: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">B</span>])(fa: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>]): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>]
+<span style="color: #74747c">//</span><span style="color: #74747c"> F[A => B] ➡️ F[A] => F[B]</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">map2</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>, <span style="color: #4b69c6">C</span>](fa: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>], fb: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>])(f: (<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>) <span style="color: #d73948">=></span> <span style="color: #4b69c6">C</span>): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">C</span>]</code></pre><p><code>apply</code> 函数非常符合我们的定义，<code>map2</code> 则不是非常直观。更广泛地说，任意数量参数的 <code>map</code> 都属于 Applicative 的管辖范围。通过柯里化，我们能够从 <code>apply</code> 构造 <code>map2</code>。在柯里化的语境下，<code>(A, B) => C</code> 同时也是一个 <code>A => (B => C)</code>。所以有：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">map2</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>, <span style="color: #4b69c6">C</span>](fa: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>], fb: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>])(f: (<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>) <span style="color: #d73948">=></span> <span style="color: #4b69c6">C</span>): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">C</span>] <span style="color: #d73948">=</span> {
+  <span style="color: #d73948">val</span> fb2c: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">C</span>] <span style="color: #d73948">=</span> apply(unit(f))(fa)  <span style="color: #74747c">//</span><span style="color: #74747c"> apply[A, B]</span>
+  <span style="color: #d73948">val</span> fc <span style="color: #d73948">=</span> apply(fb2c)(fb)  <span style="color: #74747c">//</span><span style="color: #74747c"> apply[B, C]</span>
+  fc
+}</code></pre><p>可以看出的是，在面向对象的世界中可应用函子并不常见，一个 <code>apply</code> 形式的场景是从高阶函数中获得一个用 <code>Option</code> 包裹起来的函数，并应用到另一个 <code>option</code> 值上。相比之下，<code>map2</code> 的用法要常见得多，但经常是将多个容器 zip 起来以元组作为参数列表，再利用 lambda 表达式将 <code>map2</code> 变成 <code>map</code>。</p><p>这时回头看，我们发现单子同时也是一个可应用函子，因为 <code>map2</code> 完全可以用 <code>flatMap</code> 实现：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">map2</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>, <span style="color: #4b69c6">C</span>](fa: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>], fb: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>])(f: (<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>) <span style="color: #d73948">=></span> <span style="color: #4b69c6">C</span>): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">C</span>] <span style="color: #d73948">=</span>
+  flatMap(fa)(a <span style="color: #d73948">=></span> map(fb)(b <span style="color: #d73948">=></span> f(a, b)))</code></pre><p>回到 Scala 的定义中，我们得到了：</p><pre><code data-lang="scala"><span style="color: #d73948">trait</span><span style="color: #4b69c6"> Functor</span>[<span style="color: #4b69c6">F</span>[<span style="color: #d73948">_</span>]] {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">unit</span>[<span style="color: #4b69c6">A</span>](a: <span style="color: #4b69c6">A</span>): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>]
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">map</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>](f: <span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">B</span>): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>]
+}
+<span style="color: #d73948">trait</span><span style="color: #4b69c6"> ApplicativeFunctor</span>[<span style="color: #4b69c6">F</span>[<span style="color: #d73948">_</span>]] <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Functor</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">apply</span>[<span style="color: #4b69c6">A</span>, <span style="color: #4b69c6">B</span>](f: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span> <span style="color: #d73948">=></span> <span style="color: #4b69c6">B</span>])(fa: <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">A</span>]): <span style="color: #4b69c6">F</span>[<span style="color: #4b69c6">B</span>]
+}
+<span style="color: #d73948">trait</span><span style="color: #4b69c6"> Monad</span>[<span style="color: #4b69c6">M</span>[<span style="color: #d73948">_</span>]] <span style="color: #d73948">extends</span> <span style="color: #8b41b1">ApplicativeFunctor</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">join</span>[<span style="color: #4b69c6">A</span>](mma: <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>]]): <span style="color: #4b69c6">M</span>[<span style="color: #4b69c6">A</span>]
+}</code></pre><h3 id="ssg-heading-9">用 Monad 隔离副作用</h3><p>IO 是 Haskell 中的一个 Monad（Haskell 选择将 Monad 显式地定义出来）。具体来说，Haskell 中的Monad 是一个 type class，可以暂时简单地理解为类似 <code>interface</code> 或 <code>trait</code> 的对方法的抽象，只是更加灵活。为了保证函数的纯正性，如果参数中包括 IO，Haskell 就要求返回值必须存在 IO。因此这样的“伪装”变得不可能：</p><pre><code data-lang="haskell"><span style="color: #b60157">Char</span> <span style="color: #d73948">-></span> <span style="color: #b60157">Char</span> <span style="color: #d73948">=</span> (<span style="color: #b60157">Char</span> <span style="color: #d73948">-></span> <span style="color: #b60157">IO</span> <span style="color: #b60157">Char</span>) <span style="color: #d73948">.</span> (<span style="color: #b60157">IO</span> <span style="color: #b60157">Char</span> <span style="color: #d73948">-></span> <span style="color: #b60157">Char</span>)</code></pre><p>这里的 <code>.</code> 表示函数的复合，即我们之前说的态射的复合，大致相当于 Scala 中的 <code>andThen</code>。</p><p>通过对 IO 的这种要求，Haskell 保证将纯函数和非纯函数区分开来。不过，由于 <code>IO Char</code> 和 <code>Char</code> 并不一样，我们需要一种方式让真对 <code>Char</code> 的函数能够作用在 <code>IO Char</code> 上。这样，这种情况就十分类似于我们之前的 in Context 问题了。</p><p>在 Haskell 的 Monad 中，<code>unit</code> 操作叫做 <code>return</code>，<code>join</code> 或 <code>flatten</code> 操作叫做 <code>>>=</code>（bind）。让我们先从 IO Monad 的实际使用开始：</p><pre><code data-lang="haskell"><span style="color: #4b69c6">getChar</span> <span style="color: #d73948">::</span> <span style="color: #d73948">IO</span> <span style="color: #d73948">Char</span>
+<span style="color: #4b69c6">putChar</span> <span style="color: #d73948">::</span> <span style="color: #d73948">Char</span> <span style="color: #d73948">-></span> <span style="color: #d73948">IO</span> <span style="color: #4b69c6">()</span>
+echo <span style="color: #d73948">=</span> (getChar <span style="color: #d73948">>>=</span> putChar) <span style="color: #d73948">::</span> <span style="color: #b60157">IO</span> <span style="color: #d73948">()</span></code></pre><p>将这个过程翻译成对等的 Scala，大致相当于：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">getChar</span>: <span style="color: #4b69c6">IO</span>[<span style="color: #d73948">Char</span>] <span style="color: #d73948">=</span> <span style="color: #4b69c6">Some</span>(<span style="color: #b60157">'a'</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> IO[Char]</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">putChar</span>(c: <span style="color: #d73948">Char</span>): <span style="color: #4b69c6">IO</span> <span style="color: #d73948">=</span> { println(c); <span style="color: #4b69c6">None</span> }  <span style="color: #74747c">//</span><span style="color: #74747c"> Char => IO</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">echo</span> <span style="color: #d73948">=</span> getChar flatMap putChar  <span style="color: #74747c">//</span><span style="color: #74747c"> IO</span></code></pre><p>因为 Haskell 中无法对 IO “拆包”，所以包含了 IO 的代码块就会始终包含着 IO。同时，通过 Monad，我们能够把不在 IO Context 内的函数应用到 IO 的变量身上。</p><p>所以，Haskell 对副作用的处理总结起来是这样的：将 IO 作为一个“标签”打在过程上，并且凡是和副作用有关的上层函数都会被打上这个标签，当遇到普通的纯函数时，通过函子的特性将函数应用在实际的变量上，并在结果中保留 IO 标签。特殊情况是，当遇到另外一个同样有副作用的函数时，就会出现两个 IO “标签”。这时，通过 Monad 的特性将 IO 标签限制到一个。同时，由于 Monad 没有定义 <code>IO -> ()</code>，所以打上 IO 标签的函数永远不可能变回纯函数。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 从 Scala 视角看 Monad">■</a><a class="toc-label" href="#ssg-heading-1">从 Scala 视角看 Monad</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 群 Group">■</a><a class="toc-label" href="#ssg-heading-2">群 Group</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 范畴 Category">■</a><a class="toc-label" href="#ssg-heading-3">范畴 Category</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 函子 Functor">■</a><a class="toc-label" href="#ssg-heading-4">函子 Functor</a><ul>
+<li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 函子与逆变、协变">■</a><a class="toc-label" href="#ssg-heading-5">函子与逆变、协变</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 自函子范畴上的幺半群">■</a><a class="toc-label" href="#ssg-heading-6">自函子范畴上的幺半群</a>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 用 Monad 解决回调地狱">■</a><a class="toc-label" href="#ssg-heading-7">用 Monad 解决回调地狱</a>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 Functor, Applicative, Monad">■</a><a class="toc-label" href="#ssg-heading-8">Functor, Applicative, Monad</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 用 Monad 隔离副作用">■</a><a class="toc-label" href="#ssg-heading-9">用 Monad 隔离副作用</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

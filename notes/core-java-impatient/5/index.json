@@ -1,0 +1,486 @@
+{
+  "path": "notes/core-java-impatient/5/index.html",
+  "type": "page",
+  "title": "5. Generics",
+  "metadata": [
+    {
+      "title": "5. Generics",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "使用泛型",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "泛型方法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "类型限定",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "类型变异和通配符",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "父子类型",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "带类型变量的通配符",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "通配符捕获",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "JVM 中的泛型",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "类型擦除",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "桥方法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "泛型约束",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "cast 中的问题",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "实例化泛型变量",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "参数化类型的数组",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "静态上下文",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "方法冲突",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "异常与泛型",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "反射与泛型",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Arrays {\n    public static <T> void swap(T[] array int i, int j) {\n        ...\n    }\n}\n\n// call\nArrays.swap(arr, 1 ,2);\nArrays.<String> swap(arr, 1, 2);  // for better error message"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// for an arraylist\npublic static <T extends AutoClosable> void closeAll(ArrayList<T> elems)\n    throws Exception {\n    for (T elem : elems)\n        elem.close();  // an method in interface AutoClosable\n}\n//for an array, no need for generic\npublic static void closeAll(AutoClosable[] elems) throws Exception {\n    ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PrintStream[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AutoClosable[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList<PrintStream>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList<AutoClosable>"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "T extends Runnable & AutoClosable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static void printNames(ArrayList<? extends Employee> staff) {\n    //use Employee methods only\n    Employee e = staff.get(i);  // legal\n    staff.add(new Employee());  // illegal. same with subtypes of employee\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static void insert(ArrayList<? super employee> staff) {\n    //a weird method, only for test\n    //accept supertypes of Employee\n    staff.add(new Employee());  // legal. for ? is supertype of employee\n    Employee e = staff.get(0);  //illegal.\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "in"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "out"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public Collections {\n    public static <T extends Comparable<? super T>> void sort(List<T> list);\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Manager"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Employee"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable<Employee>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Manager"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Employee"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Manager"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable<Employee>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable<Manager>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable<Manager>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comaprable<Employee>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable<? super T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable<Employee>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Manager"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T extends Comparable<? super T>"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static void swap(ArrayList<?> elements, int i, int j) {\n    ? temp = ...  // ????\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static void swap(ArrayList<?> elems, int i, int j) {\n    swapHelper(elems, i, j);\n}\npublic static <T> void swapHelper(ArrayList<T> elems, int i, int j) {\n    T temp = ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<?>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Entry<K, V>"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Entry {\n    private Object key;\n    private Object value;\n    ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Entry<K entends Comparable<? super K> & Serializable, V extends Serializable>"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Entry {\n    private Comparable key;  // 这里失去了一个接口信息，虽然对象本身仍然是同时实现二者的\n    private Serializable value;\n    ...\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "String str = getValue();"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class WordList extends ArrayList<String> {\n    public void add(String e) {\n        ...\n    }\n}\n\nArrayList<String> strings = new WordList(...);\nstrings.add(\"abc\");"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList<String>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "add(Object)"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public void add(Object e) {\n    add((String)e);\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "String get(int);\nObject get(int);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "if (a instanceof ArrayList<String>);\n// Runtime Error, for no generic type\n\nArrayList<String> list = (ArrayList<String>) result;\n// warning, only confirm is arryalist, but maybe not string\n// @SuppressWarnings(\"unchecked\")\n// if wrong type, will throw ClassCastException\n\nArrayList<String>.class;\n// ArrayList, no generic"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new T()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new T[]"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// use method reference\npublic static <T> T[] repeat(int n, T obj, IntFunction<T[]) constr) {\n    T[] result = constr.apply(n);\n    ...\n}\n// call\nString strs = repeat(10, \"abc\", String::new);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// use reflection\npublic static <T> T[] repeat(int n, T obj, Class<T> cl) {\n    @SuppressWarnings(\"unchecked\") T[] result =\n        (T[]) java.lang.reflect.Array.newInstance(cl, n);  // similar for objects\n    ...\n}\n// call\nString[] strs = repeat(10, \"abc\", String.class);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// use array param\npublic static <T> T[] repeat(int n, T obj, T[] array) {\n    T[] result;\n    if (array.length >= n)  // enough space\n        result = array;\n    else {\n        // use reflection like above\n        // java.lang.reflect.Array.newInstance(array.getClass().getComponentType(), n)\n    }\n    ...\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static <T> ArrayList<T> repeat(int n, T obj);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Object[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayStoreException"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Entry<String. Integer>[] entries = new Entry<String, Integer>[100];  // Wrong Grammar"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@SuppressWarnings(\"unchecked\") Entry<String, Integer>[] entries =\n    (Entry<String, Integer>[]) new Entry<?, ?>[100];"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Entry"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@SafeVarargs public static <T> ArrayList<T> asList(T... elems);\n// call\nArrayList<Entry<String, Integer>> entries = Lists.asList(entry1);  // OK"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Object.equals"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface Ordered<T> extends Comparable<T> {\n    public default boolean equals(T value) {\n      ...\n    }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Employee implements Comparable<Employee> {\n    public int compareTo(Employee other) {...}\n}\npublic class Manager extends Employee implements Comparable<Manager> {\n    public int compareTo(Manager other) {...}\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Throwable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "catch(T ex)"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static <V, T> V fun(Callable<V> c, T ex) throws T {\n    ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "newInstance"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "cast"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class<T> {\n    public T newInstance() throws ... {...}\n    public Class<? super T> getSuperClass() {...}\n    public <U> Class<? extends U> asSubClass(Class<U> clazz) {...}\n    public T cast(Object obj) {...}\n    public Constructor<T> getConstructor(Class<?>... parameterTypes) {...}\n    public Constructor<T> getDeclaredConstructor(Class<?>... parameterTypes) {...}\n    T[] getEnumConstants() {...}\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Class<?>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.reflect"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Typevariable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WildcardType"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ParameterizedType"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "GenericArrayType"
+    }
+  ]
+}

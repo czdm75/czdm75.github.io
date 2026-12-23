@@ -1,0 +1,250 @@
+{
+  "path": "notes/in-depth-jvm/gc/index.html",
+  "type": "page",
+  "title": "Garbage Collection",
+  "metadata": [
+    {
+      "title": "Garbage Collection",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "垃圾回收",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "GC 算法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "判断对象是否存活",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "可达性分析算法",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "Finalize() 方法",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "方法区的回收策略",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "GC 算法",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "标记 - 清除算法 Mark-Sweep",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "复制算法",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "标记 - 整理算法 Mark-Compact",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "HotSpot 中的算法实现：GC 停顿",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "枚举 GC Root",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "安全点 SafePoint",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "安全区域",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "垃圾收集器",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Serial / Serial Old / ParNew",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Parallel Scavenge / Parallel Old",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "CMS",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "CMS 的流程",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "CMS 的缺点",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "G1",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "G1 的特点与核心思想",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "G1 的运行",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "内存分配策略",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "finalize()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finalize()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finalize()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finalize()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finalize()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finalize()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class FinalizeEscapeExample {\n    public static Object obj = null;\n\n    @Override\n    protected void finalize() throws Throwable {\n        super.finalize();\n        Systemout.println(\"Finalize() Called\");\n        obj = this;                                   // escape from gc\n    }\n\n    public static void printStatus() {\n        System.out.println(obj == null ? \"dead\" : \"alive\");\n    }\n\n    public static void main(String[] args) {\n        obj = new FinalizeEscapeExample();\n        obj = null;\n        System.gc();                                  // not promised a gc, so use VM arg\n        Thread.Sleep(500);\n        printStatus();\n\n        obj = null;\n        System.gc();\n        Thread.sleep(500);\n        printStatus();\n    }\n}"
+    },
+    {
+      "language": "sh",
+      "block": true,
+      "text": "Finalize() Called\nalive\ndead"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finalize()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.Class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-Xnoclassgc"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-verbose:class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:+TraceClassLoading"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OopMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OopMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OopMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:GCTimeRatio"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:MaxGCPauseMillis"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:+UseAdaptiveSizePolicy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:CMSInitiatingOccupancyFraction"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:+UseCMSCompactAtFullCollection"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:CMSFullGCsBeforeCompaction"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "HandlePromotionFailue"
+    }
+  ]
+}

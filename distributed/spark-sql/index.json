@@ -1,0 +1,316 @@
+{
+  "path": "distributed/spark-sql/index.html",
+  "type": "page",
+  "title": "Spark SQL Programming",
+  "metadata": [
+    {
+      "title": "Spark SQL Programming",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Spark SQL Programming",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Basic",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "DataFrame",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "SQL Queries",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Schema",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Infering Schema",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Programatically Specifying the Schema",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "User-defined Functions (UDFs)",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "User-defined Aggregate Functions",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Data Sources",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "SaveMode",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Save to Persistent Table",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Hive",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Hive Settings",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Pandas",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Transforming",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Pandas Scalar (纯量) UDFs",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Pandas Grouped Map UDFs",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Shuffle Hash Join / Broadcast Hash Join / Sort Merge Join",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "python",
+      "block": true,
+      "text": "# standalone\nfrom pyspark.sql import SparkSession\nspark = SparkSession \\\n    .builder \\\n    .appName(\"Python Spark SQL basic example\") \\\n    .config(\"spark.some.config.option\", \"some-value\") \\\n    .getOrCreate()\n\n# in pyspark repl\nspark = SQLContext(sc)\n\n# json file content:\n# {\"name\":\"Michael\"}\n# {\"name\":\"Andy\", \"age\":30}\n# {\"name\":\"Justin\", \"age\":19}\ndf = spark.read.json(\"examples/src/main/resources/people.json\")\n# missing value is null\ndf.show()\ndf.printSchema()\n\ndf.select(\"name\").show() # prints a column of data\ndf.select(df['name'], df['age'] + 1).show() # prints two columns, one of'em is operated\n\ndf.filter(df['age'] > 21).show\ndf.groupBy(\"age\").count().show()"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "# temp view\ndf.createOrReplaceTempView(\"people\")\nspark.sql(\"SELCT * FROM people\").show()\n\n# global temp view\ndf.createGlobalTempView(\"people\")\nspark.newSession().sql(\"SELECT * FROM global_temp.people\").show()"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "from pyspark.sql import Row\n\n# reading text file as RDD\n# text file content:\n# Michael, 29\n# Andy, 30\n# Justin, 19\n\nlines = sc.textFile(\"examples/src/main/resources/people.txt\")\nparts = lines.map(lambda l: l.split(\",\"))\npeople = parts.map(lambda p: Row(name=p[0], age=int([[1]])))  # RDD[Row]\n\nschemaPeople = sql.createDataFrame(people) # transform into sql dataframe\nschemaPeople.createOrReplaceTempView(\"people\")\nteenNames = spark.sql(\"SELECT name FROM people WHERE age >= 13 AND age <= 19\")\n\nteenNames.rdd.map(lambda p: \"name: \" + p.name).collect()  # RDD[String]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RDD[Tuple2]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StructType"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "createDataFrame"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "from pyspark.sql.types import *\n\npeople = sc.textFile(\"examples/src/main/resources/people.txt\") \\\n    .map(lambda l: l.split(\",\")) \\\n    .map(lambda p: (p[0], p[1].strip()))  # RDD[(String, String)]\n\nschemaString = \"name age\"  # cloumn names string\nfields = [\n    StructField(field_name, StringType(), True)\n    for field_name in schemaString.split()\n]  # One StructField is One field in structType\n\n# class StructField(name, dataType, nullable=True, metadata=None)\n# DataType is base class of datatypes, e.g. StringType, BinaryType, etc.\n\nschema = StructType(fields)\nschemaPeople = sql.createDataFrame(people, schema)"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "spark.registerFunction(\n    \"CTOF\",\n    lambda degreesCelsius: ((degreesCelsius * 9.0 / 5.0) + 32.0)\n)\nspark.sql(\n    \"SELECT city, CTOF(avgLow) AS avgLowF, CTOF(avgHigh) AS avgHighF FROM citytemps\"\n).show()"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import org.apache.spark.sql.{Row, SparkSession}\nimport org.apache.spark.sql.expressions.MutableAggregationBuffer\nimport org.apache.spark.sql.expressions.UserDefinedAggregateFunction\nimport org.apache.spark.sql.types._\n\nobject MyAverage extends UserDefinedAggregateFunction {\n  // The data type of the input value\n  def inputSchema: StructType = StructType(\n      StructField(\"inputColumn\", LongType) :: Nil)\n  // The data type of the aggregation buffer\n  def bufferSchema: StructType = StructType(\n      StructField(\"sum\", LongType) :: StructField(\"count\", LongType) :: Nil)\n  // The data type of the returned value\n  def dataType: DataType = DoubleType\n  // Whether this function always returns the same output on the identical input\n  def deterministic: Boolean = true\n\n\n  // Initializes the given aggregation buffer. The buffer itself is a `Row` that\n  // in addition to standard methods like retrieving a value at an index\n  // (e.g., get(), getBoolean()), provides the opportunity to update its values.\n  // Note that arrays and maps inside the buffer are still immutable.\n  def initialize(buffer: MutableAggregationBuffer): Unit = {\n    buffer(0) = 0L  // sum\n    buffer(1) = 0L  // count\n  }\n\n  // Updates the given aggregation buffer `buffer` with new input data from `input`\n  def update(buffer: MutableAggregationBuffer, input: Row): Unit = {\n    if (!input.isNullAt(0)) {\n      buffer(0) = buffer.getLong(0) + input.getLong(0)\n      buffer(1) = buffer.getLong(1) + 1\n    }\n  }\n\n  // Merges two aggregation buffers and stores the updated buffer values back to `buffer1`\n  def merge(buffer1: MutableAggregationBuffer, buffer2: Row): Unit = {\n    buffer1(0) = buffer1.getLong(0) + buffer2.getLong(0)\n    buffer1(1) = buffer1.getLong(1) + buffer2.getLong(1)\n  }\n\n  // Calculates the final result\n  def evaluate(buffer: Row): Double = buffer.getLong(0).toDouble / buffer.getLong(1)\n}\n\nval df = spark.read.json(\"examples/src/main/resources/employees.json\")\ndf.createOrReplaceTempView(\"employees\")\nspark.udf.register(\"myAverage\", MyAverage)\nspark.sql(\"SELECT myAverage(salary) as average_salary FROM employees\")"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import org.apache.spark.sql.{Encoder, Encoders, SparkSession}\nimport org.apache.spark.sql.expressions.Aggregator\n\ncase class Employee(name: String, salary: Long)\ncase class Average(var sum: Long, var count: Long)\n\nobject MyAverage extends Aggregator[Employee, Average, Double] {\n  // Should satisfy the property that any b + zero = b\n  def zero: Average = Average(0L, 0L)\n  // Combine two values to produce a new value. For performance, the function may\n  // modify `buffer` and return it instead of constructing a new object\n  def reduce(buffer: Average, employee: Employee): Average = {\n    buffer.sum += employee.salary\n    buffer.count += 1\n    buffer\n  }\n  // Merge two intermediate values\n  def merge(b1: Average, b2: Average): Average = {\n    b1.sum += b2.sum\n    b1.count += b2.count\n    b1\n  }\n  // Transform the output of the reduction\n  def finish(reduction: Average): Double = reduction.sum.toDouble / reduction.count\n  // Specifies the Encoder for the intermediate value type\n  def bufferEncoder: Encoder[Average] = Encoders.product\n  // Specifies the Encoder for the final output value type\n  def outputEncoder: Encoder[Double] = Encoders.scalaDouble\n}\n\n// a DataSet[Employee]\nval ds = spark.read.json(\"examples/src/main/resources/employees.json\").as[Employee]\nval averageSalary = MyAverage.toColumn.name(\"average_salary\")\nds.select(averageSalary)"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "df = spark.read.load(\"examples/src/main/resources/users.parquet\")\ndf.select(\"name\", \"favorite_color\").write.save(\"namesAndFavColors.parquet\")\n\ndf = spark.read.load(\"examples/src/main/resources/people.json\", format=\"json\")\ndf.select(\"name\", \"age\").write.save(\"namesAndAges.parquet\", format=\"parquet\")\n\ndf = spark.read.load(\n    \"examples/src/main/resources/people.csv\",\n    format=\"csv\",\n    sep=\":\",\n    inferSchema=\"true\",\n    header=\"true\"\n)\ndf = spark.sql(\"SELECT * FROM parquet.`examples/src/main/resources/users.parquet`\")"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ErrorIfExists"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Append"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Overwrite"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ignore"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "df.write.option(\"path\", \"/some/path\").saveAsTable(\"t\")\ndf.write.bucketBy(42, \"name\").sortBy(\"age\").saveAsTable(\"people_bucketed\")\ndf.write.partitionBy(\"favorite_color\").format(\"parquet\").save(\"namesPartByColor.parquet\")"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hive-site.xml"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "core-site.xml"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hdfs-site.xml"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "conf/"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hive-site.xml"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "metastore_db"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "spark.sql.warehouse.dir"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "spark-warehouse"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "warehouse_location = abspath('spark-warehouse')\n\n# text file content:\n# 238\\u0001val_238\n# 86\\u0001val_86\n# 311\\u0001val_311\n\nspark.sql(\"CREATE TABLE IF NOT EXISTS src (key INT, value STRING) USING hive\")\nspark.sql(\"LOAD DATA LOCAL INPATH 'examples/src/main/resources/kv1.txt' INTO TABLE src\")\n\nspark.sql(\"SELECT * FROM src\").show()\nspark.sql(\"SELECT COUNT(*) FROM src\").show()\n\nsqlDF = spark.sql(\"SELECT key, value FROM src WHERE key < 10 ORDER BY key\")  # RDD[Row]\nstringsDS = sqlDF.rdd.map(lambda row: \"Key: %d, Value: %s\" % (row.key, row.value)).collect()  # RDD[String]\n\n# Create a Spark dataframe\nRecord = Row(\"key\", \"value\")\nrecordsDF = spark.createDataFrame([Record(i, \"val_\" + str(i)) for i in range(1, 101)])\nrecordsDF.createOrReplaceTempView(\"records\")\n\n# Can also join DataFrame data with data stored in Hive.\nspark.sql(\"SELECT * FROM records r JOIN src s ON r.key = s.key\").show()"
+    },
+    {
+      "language": "sql",
+      "block": true,
+      "text": "CREATE TABLE src(id int) USING hive OPTIONS(fileFormat 'parquet')"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fileFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "inputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "outputFormat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "serde"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fieldDelim"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "escapeDelim"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "collectionDelim"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mapkeyDelim"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "lineDelim"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "broadcast"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "from pyspark.sql.functions import broadcast\nbroadcast(spark.table(\"src\")).join(spark.table(\"records\"), \"key\").show()"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "import numpy as np\nimport pandas as pd\n\n# Enable Arrow-based columnar data transfers\nspark.conf.set(\"spark.sql.execution.arrow.enabled\", \"true\")\n\n# Create a Spark DataFrame from a Pandas DataFrame using Arrow\n\npdf = pd.DataFrame(np.random.rand(100, 3))\ndf = spark.createDataFrame(pdf)\nresult_pdf = df.select(\"*\").toPandas()"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "import pandas as pd\nfrom pyspark.sql.functions import col, pandas_udf\nfrom pyspark.sql.types import LongType\n\n# Declare the function and create the UDF\ndef multiply_func(a, b):\n    return a * b\n\nmultiply = pandas_udf(multiply_func, returnType=LongType())\n\nx = pd.Series([1, 2, 3])\nprint(multiply_func(x, x))\n# 0    1\n# 1    4\n# 2    9\n# dtype: int64\n\n# Execute function as a Spark vectorized UDF\ndf = spark.createDataFrame(pd.DataFrame(x, columns=[\"x\"]))\ndf.select(multiply(col(\"x\"), col(\"x\"))).show()\n# +-------------------+\n# |multiply_func(x, x)|\n# +-------------------+\n# |                  1|\n# |                  4|\n# |                  9|\n# +-------------------+"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "groupBy()"
+    },
+    {
+      "language": "python",
+      "block": true,
+      "text": "from pyspark.sql.functions import pandas_udf, PandasUDFType\n\ndf = spark.createDataFrame(\n    [(1, 1.0), (1, 2.0), (2, 3.0), (2, 5.0), (2, 10.0)],\n    (\"id\", \"v\"))\n\n@pandas_udf(\"id long, v double\", PandasUDFType.GROUPED_MAP)\ndef substract_mean(pdf):\n    # pdf is a pandas.DataFrame\n    v = pdf.v\n    return pdf.assign(v=v - v.mean())\n\ndf.groupby(\"id\").apply(substract_mean).show()\n# +---+----+\n# | id|   v|\n# +---+----+\n# |  1|-0.5|\n# |  1| 0.5|\n# |  2|-3.0|\n# |  2|-1.0|\n# |  2| 4.0|\n# +---+----+"
+    }
+  ]
+}

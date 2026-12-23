@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Java NIO Internal</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html" aria-current="page">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">Java NIO: 原理</h2><h3 id="ssg-heading-2">Buffer 内部实现与包装</h3><h4 id="ssg-heading-3">更多形式的 get 与 put</h4><p>也存在一些其他形式的 <code>get()</code> 和 <code>put()</code> 方法。</p><pre><code data-lang="java"><span style="color: #d73948">byte</span> <span style="color: #4b69c6">get</span>();
+<span style="color: #4b69c6">ByteBuffer</span> <span style="color: #4b69c6">get</span>(<span style="color: #d73948">byte</span> dst[]);
+<span style="color: #4b69c6">ByteBuffer</span> <span style="color: #4b69c6">get</span>(<span style="color: #d73948">byte</span> dst[], <span style="color: #d73948">int</span> offset, <span style="color: #d73948">int</span> length);
+<span style="color: #d73948">byte</span> <span style="color: #4b69c6">get</span>(<span style="color: #d73948">int</span> index);
+
+<span style="color: #4b69c6">ByteBuffer</span> <span style="color: #4b69c6">put</span>(<span style="color: #d73948">byte</span> b );
+<span style="color: #4b69c6">ByteBuffer</span> <span style="color: #4b69c6">put</span>(<span style="color: #d73948">byte</span> src[]);
+<span style="color: #4b69c6">ByteBuffer</span> <span style="color: #4b69c6">put</span>(<span style="color: #d73948">byte</span> src[], <span style="color: #d73948">int</span> offset, <span style="color: #d73948">int</span> length);
+<span style="color: #4b69c6">ByteBuffer</span> <span style="color: #4b69c6">put</span>(<span style="color: #4b69c6">ByteBuffer</span> src);
+<span style="color: #4b69c6">ByteBuffer</span> <span style="color: #4b69c6">put</span>(<span style="color: #d73948">int</span> index, <span style="color: #d73948">byte</span> b);</code></pre><p>可以认为，这里接收 <code>index</code> 参数的方法是“绝对的”，它们直接对 buffer 中某个位置进行操作，而不受 buffer 目前状态的影响，绕过了下面我们将提到的 buffer 的统计方法。</p><h4 id="ssg-heading-4">Buffer 的统计方式</h4><p>Buffer 的行为相当于一个简单的数组，它有三个重要的属性：</p><ul><li><p>capacity 数组的大小。</p></li><li><p>limit 在写入时，就是 capacity。在读取时，就是最多能够读取的字节数。</p></li><li><p>position 当前的指针位置。</p></li></ul><p>当 position 到达 limit 时，继续 <code>get</code> 会抛出异常。这时，可以使用 <code>rewind()</code> 将 position 重新指回开头，使用 <code>clear()</code> 将 limit 和 position 一起重置，或者使用 <code>compact()</code> 保留未读的数据。</p><pre><code data-lang="java">buf            <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=4 lim=4 cap=8]</span>
+buf.<span style="color: #4b69c6">rewind</span>()   <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=0 lim=4 cap=8]</span>
+buf.<span style="color: #4b69c6">clear</span>()    <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=0 lim=8 cap=8]</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> some operation</span>
+buf            <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=1 lim=2 cap=8]</span>
+buf.<span style="color: #4b69c6">compact</span>()  <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=1 lim=8 cap=8]</span></code></pre><p>可以看到，<code>clear()</code> 同时也将 buffer 设置回了写入模式。</p><p>如果我们并不想直接回到 buffer 的最开始位置，也可以通过 <code>mark()</code> 和 <code>reset()</code> 来手动标记。</p><pre><code data-lang="java">buf.<span style="color: #4b69c6">mark</span>()   <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=1 lim=4 cap=8]</span>
+buf.<span style="color: #4b69c6">get</span>()
+buf          <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=2 lim=4 cap=8]</span>
+buf.<span style="color: #4b69c6">reset</span>()  <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=1 lim=4 cap=8]</span></code></pre><p>需要注意的是，buffer 的<strong>读取模式和写入模式并没有严格的区分</strong>，而是通过 position 与 limit 的相对位置来控制。例如，在读取模式下调用 <code>get()</code> 将会同样返回当前位置的值（这个值是上一次读写遗留下来的），并将 position 加一。应当避免这类情况。</p><p>总的来看，写入模式下，limit 与 capacity 相等，pos 指向要写入的位置，pos 以下的是“有效数据”。读取模式下，limit 为有效数据的范围，pos 为当前读取的位置。limit 以下的是“有效数据”。在 buffer 的 <code>equals()</code> 方法中，只比较有效数据。当然，如果有效数据的长度不相等，<code>equals()</code> 一定为假。</p><h4 id="ssg-heading-5">类型化、包装</h4><pre><code data-lang="java"><span style="color: #d73948">byte</span><span style="color: #d73948">[]</span> array <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #d73948">byte</span>[<span style="color: #b60157">8</span>]                  <span style="color: #74747c">//</span><span style="color: #74747c"> { 0, 0, 0, 0, 0, 0, 0, 0 }</span>
+<span style="color: #4b69c6">ByteBuffer</span> buffer <span style="color: #d73948">=</span> <span style="color: #4b69c6">ByteBuffer</span>.<span style="color: #4b69c6">wrap</span>(array)  <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=0 lim=8 cap=8]</span>
+buffer.<span style="color: #4b69c6">putInt</span>(<span style="color: #b60157">2147004567</span>)                   <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=4 lim=8 cap=8]</span>
+array                                       <span style="color: #74747c">//</span><span style="color: #74747c"> { 127, -8, -80, -105, 0, 0, 0, 0 }</span>
+buffer.<span style="color: #4b69c6">flip</span>()                               <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=0 lim=4 cap=8]</span>
+buffer.<span style="color: #4b69c6">getInt</span>()                             <span style="color: #74747c">//</span><span style="color: #74747c"> 2147004567</span></code></pre><p>在这里我们做了两件事。首先，我们将一个数组包装成了 buffer。并且可以看到，对 buffer 的操作可以立刻体现在数组里。其次，我们使用了 <code>ByteBuffer</code> 的类型化 getter 和 setter。这类方法可以将 <code>long</code>、<code>double</code> 等类型的变量存入 <code>ByteBuffer</code> 并原样读取出来，对复杂数据的操作，例如 Unicode 文本和图片都有利。</p><p>除了对数组进行包装，也可以将一个 buffer 的一部分包装成另一个 buffer。与上面的情况类似，这两个 buffer 共享同一个底层数组。通过这种方法，可以更好地分离功能，让我们处理数据的代码的耦合度得到降低。</p><pre><code data-lang="java">buffer.<span style="color: #4b69c6">putLong</span>(<span style="color: #b60157">465132465415</span><span style="color: #d73948">L</span>)        <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=8 lim=8 cap=8]</span>
+buffer.<span style="color: #4b69c6">position</span>(<span style="color: #b60157">3</span>)                   <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=3 lim=8 cap=8]</span>
+buffer.<span style="color: #4b69c6">limit</span>(<span style="color: #b60157">7</span>)                      <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=3 lim=7 cap=8]</span>
+<span style="color: #4b69c6">ByteBuffer</span> another <span style="color: #d73948">=</span> buffer.<span style="color: #4b69c6">slice</span>()  <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBuffer[pos=0 lim=4 cap=4]</span></code></pre><h4 id="ssg-heading-6">只读、直接缓冲区、内存映射</h4><p>Java NIO 还提供了只读缓冲区包装和速度更快的直接缓冲区。对于直接缓冲区，JVM 会尽量从系统 IO 调用中直接读取或写入系统调用，避免中间更多的缓冲区开销。</p><pre><code data-lang="java">buffer.<span style="color: #4b69c6">asReadOnlyBuffer</span>()     <span style="color: #74747c">//</span><span style="color: #74747c"> HeapByteBufferR[pos=3 lim=7 cap=8]</span>
+<span style="color: #4b69c6">ByteBuffer</span>.<span style="color: #4b69c6">allocateDirect</span>(<span style="color: #b60157">8</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> DirectByteBuffer[pos=0 lim=8 cap=8]</span></code></pre><p>最后，Java 还提供了将文件直接映射到内存里的方式。</p><pre><code data-lang="java"><span style="color: #4b69c6">MappedByteBuffer</span> mbb <span style="color: #d73948">=</span> fc.<span style="color: #4b69c6">map</span>(<span style="color: #4b69c6">FileChannel</span>.<span style="color: #4b69c6">MapMode</span>.<span style="color: #b60157">READ_WRITE</span>, start, size);
+
+mbb.<span style="color: #4b69c6">put</span>(<span style="color: #b60157">0</span>, (<span style="color: #d73948">byte</span>)<span style="color: #b60157">97</span>);
+mbb.<span style="color: #4b69c6">put</span>(<span style="color: #b60157">1023</span>, (<span style="color: #d73948">byte</span>)<span style="color: #b60157">122</span>);</code></pre><h3 id="ssg-heading-7">NIO 中的各种 Channel</h3><h4 id="ssg-heading-8">FileChannel</h4><p>前面我们已经见到 <code>FileChannel</code> 的使用，它是一种只有阻塞模式的 Channel。<code>FileChannel</code> 操作的是随机读写的文件。因此，还有一些相应的属性和方法。<code>truncate</code> 代表从当前位置截取一定长度的文件，<code>force</code> 代表强制将系统缓存写入到磁盘。接收的参数代表是否写入元数据。</p><pre><code data-lang="java"><span style="color: #d73948">long</span> pos <span style="color: #d73948">=</span> channel.<span style="color: #4b69c6">position</span>();
+channel.<span style="color: #4b69c6">position</span>(pos <span style="color: #d73948">+</span> <span style="color: #b60157">123</span>);
+<span style="color: #d73948">long</span> fileSize <span style="color: #d73948">=</span> channel.<span style="color: #4b69c6">size</span>();
+channel.<span style="color: #4b69c6">truncate</span>(<span style="color: #b60157">1024</span>);
+channel.<span style="color: #4b69c6">force</span>(<span style="color: #d73948">true</span>);</code></pre><p>出于网络数据与本地文件之间的转换非常常见，NIO 提供了一些便利的转换方法：</p><pre><code data-lang="java"><span style="color: #4b69c6">RandomAccessFile</span> toFile <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">RandomAccessFile</span>(<span style="color: #198810">"</span><span style="color: #198810">toFile.txt</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">rw</span><span style="color: #198810">"</span>);
+<span style="color: #4b69c6">FileChannel</span>      toChannel <span style="color: #d73948">=</span> toFile.<span style="color: #4b69c6">getChannel</span>();
+
+<span style="color: #d73948">long</span> position <span style="color: #d73948">=</span> <span style="color: #b60157">0</span>;
+<span style="color: #d73948">long</span> count    <span style="color: #d73948">=</span> fromChannel.<span style="color: #4b69c6">size</span>();
+
+toChannel.<span style="color: #4b69c6">transferFrom</span>(fromChannel, position, count);</code></pre><p><code>count</code> 只能代表传输量的最大值，如果通道的数据量小于 <code>count</code>，就只传递通道内实际有的数据。类似地，也可以使用 <code>FileChannel.transferTo(position, count, channel)</code> 来将文件内容传输到其他位置。</p><h4 id="ssg-heading-9">AsynchronousFileChannel 异步文件通道</h4><p>异步文件通道的读写返回的是一系列的 <code>Future</code> 包装的对象，并且不会阻塞，可以立即返回。其创建和其他的通道类似：</p><pre><code data-lang="java"><span style="color: #4b69c6">AsynchromousFileChannel</span> fileChannel <span style="color: #d73948">=</span> <span style="color: #4b69c6">AsynchronousFileChannel</span>.<span style="color: #4b69c6">open</span>(
+    <span style="color: #4b69c6">Paths</span>.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">data/test.xml</span><span style="color: #198810">"</span>), <span style="color: #4b69c6">StandardOpenOption</span>.<span style="color: #b60157">READ</span>);
+
+<span style="color: #4b69c6">Future</span>&lt;<span style="color: #4b69c6">Integer</span>> operation <span style="color: #d73948">=</span> fileChannel.<span style="color: #4b69c6">read</span>(buffer, <span style="color: #b60157">0</span>);
+<span style="color: #d73948">while</span>(<span style="color: #d73948">!</span>operation.<span style="color: #4b69c6">isDone</span>());</code></pre><p>这里 <code>read()</code> 的第二个参数是读取文件的起始位置。然后，我们可以通过 <code>isDone()</code> 来判断读取的完成。</p><pre><code data-lang="java">fileChannel.<span style="color: #4b69c6">read</span>(buffer, position, attachment,
+    <span style="color: #d73948">new</span> <span style="color: #4b69c6">CompletionHandler</span>&lt;<span style="color: #4b69c6">Integer</span>, <span style="color: #4b69c6">ByteBuffer</span>>() {
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">completed</span>(<span style="color: #4b69c6">Integer</span> result, <span style="color: #4b69c6">Attatchment</span> attachment) {
+        ...;
+    }
+
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">failed</span>(<span style="color: #4b69c6">Throwable</span> exc, <span style="color: #4b69c6">Attachment</span> attachment) {
+        ...;
+    }
+});</code></pre><p>这里的第三个参数是 IO 操作的 Attachment，和前面 <code>SelectionKey</code> 的 Attachment 类似，可以为 null。然后，我们继承一个 <code>CompletionHandler</code> , 其第二个泛型类型变量是 Attachment 的类型。如果 <code>read</code> 成功，随即就会调用 <code>completed</code> 方法。通常，对于一般的网络应用，我们可以把同一个 buffer 作为 Attachment 传入，并在 <code>completed</code> 方法中使用 buffer 回应。相应地，如果读取失败，会将对应的 <code>Throwable</code> 传到 <code>failed</code> 方法。</p><p>写数据的方法和读取相似：</p><pre><code data-lang="java"><span style="color: #4b69c6">AsynchromousFileChannel</span> fileChannel <span style="color: #d73948">=</span> <span style="color: #4b69c6">AsynchronousFileChannel</span>.<span style="color: #4b69c6">open</span>(
+    <span style="color: #4b69c6">Paths</span>.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">data/test.xml</span><span style="color: #198810">"</span>), <span style="color: #4b69c6">StandardOpenOption</span>.<span style="color: #b60157">WRITE</span>);
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> possible throws java.nio.file.NoSuchFileException</span>
+<span style="color: #4b69c6">Future</span>&lt;<span style="color: #4b69c6">Integer</span>> operation <span style="color: #d73948">=</span> fileChannel.<span style="color: #4b69c6">write</span>(buffer, position);
+<span style="color: #d73948">while</span>(<span style="color: #d73948">!</span>operation.<span style="color: #4b69c6">isDone</span>());
+
+fileChannel.<span style="color: #4b69c6">write</span>(buffer, position, buffer,
+    <span style="color: #d73948">new</span> <span style="color: #4b69c6">CompletionHandler</span>&lt;<span style="color: #4b69c6">Integer</span>, <span style="color: #4b69c6">ByteBuffer</span>>() {
+
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">completed</span>(<span style="color: #4b69c6">Integer</span> result, <span style="color: #4b69c6">ByteBuffer</span> attachment) {
+        ...;
+    }
+
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">failed</span>(<span style="color: #4b69c6">Throwable</span> exc, <span style="color: #4b69c6">ByteBuffer</span> attachment) {
+        <span style="color: #4b69c6">System</span>.out.<span style="color: #4b69c6">println</span>(<span style="color: #198810">"</span><span style="color: #198810">Write failed</span><span style="color: #198810">"</span>);
+        exc.<span style="color: #4b69c6">printStackTrace</span>();
+    }
+});</code></pre><h4 id="ssg-heading-10">SocketChannel</h4><p>前面见到了服务端开启 <code>SocketChannel</code> 的方法，并将其和传统方式比较了一下。客户端的情况还要更简单一些：</p><pre><code data-lang="java"><span style="color: #4b69c6">SocketChannel</span> socketChannel <span style="color: #d73948">=</span> <span style="color: #4b69c6">SocketChannel</span>.<span style="color: #4b69c6">open</span>();
+socketChannel.<span style="color: #4b69c6">connect</span>(<span style="color: #d73948">new</span> <span style="color: #4b69c6">InetSocketAddress</span>(<span style="color: #198810">"</span><span style="color: #198810">http://jenkov.com</span><span style="color: #198810">"</span>, <span style="color: #b60157">80</span>));</code></pre><p>阻塞模式下的操作我们已经比较熟悉，和传统 IO 基本相同。在非阻塞模式下，就要使用更多的方法来检查 Channel 的情况：</p><pre><code data-lang="java">socketChannel.<span style="color: #4b69c6">configureBlocking</span>(<span style="color: #d73948">false</span>);
+socketChannel.<span style="color: #4b69c6">connect</span>(<span style="color: #d73948">new</span> <span style="color: #4b69c6">InetSocketAddress</span>(<span style="color: #198810">"</span><span style="color: #198810">http://jenkov.com</span><span style="color: #198810">"</span>, <span style="color: #b60157">80</span>));
+
+<span style="color: #d73948">while</span>(<span style="color: #d73948">!</span>socketChannel.<span style="color: #4b69c6">finishConnect</span>()){
+    <span style="color: #74747c">//</span><span style="color: #74747c"> wait</span>
+}</code></pre><p>类似地，在非阻塞模式下的 <code>read</code> 方法总是能被调用，同时也意味着它有可能并不读出任何数据。因此，必须要检查方法的返回值，即读入的字节数。非阻塞模式和 Selector 的运行方式也更加吻合。</p><h4 id="ssg-heading-11">ServerSocketChannel</h4><p>阻塞模式的运行方式我们同样已经比较熟悉。在非阻塞模式下，调用 <code>accept()</code> 方法可能会返回 null，代表没有连接建立。</p><h4 id="ssg-heading-12">DataGramChannel</h4><p>UDP 本身就是无连接的，因此数据包通道的操作和传统 IO 没有太大的区别：</p><pre><code data-lang="java"><span style="color: #4b69c6">DatagramChannel</span> channel <span style="color: #d73948">=</span> <span style="color: #4b69c6">DatagramChannel</span>.<span style="color: #4b69c6">open</span>();
+channel.<span style="color: #4b69c6">socket</span>().<span style="color: #4b69c6">bind</span>(<span style="color: #d73948">new</span> <span style="color: #4b69c6">InetSocketAddress</span>(<span style="color: #b60157">9999</span>));
+channel.<span style="color: #4b69c6">receive</span>(buf);
+
+<span style="color: #d73948">int</span> byteSent <span style="color: #d73948">=</span> channel.<span style="color: #4b69c6">send</span>(buf, <span style="color: #d73948">new</span> <span style="color: #4b69c6">InetSocketAddress</span>(<span style="color: #198810">"</span><span style="color: #198810">example.com</span><span style="color: #198810">"</span>, <span style="color: #b60157">80</span>));
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> connecting to a specific address</span>
+channel.<span style="color: #4b69c6">connect</span>(<span style="color: #d73948">new</span> <span style="color: #4b69c6">InetSocketAddress</span>(<span style="color: #198810">"</span><span style="color: #198810">example.com</span><span style="color: #198810">"</span>), <span style="color: #b60157">80</span>));</code></pre><p>如果在 <code>recieve</code> 时实际数据量超过了 buffer 的大小，多出的数据会被直接抛弃。</p><p>在调用了 <code>connect</code> 方法之后，就可以像 TCP 一样调用 <code>read</code> 和 <code>write</code> 方法。只不过，背后实际调用的仍然是 TCP 模式，数据的读写也无法得到保证。</p><h4 id="ssg-heading-13">Pipe 管道</h4><p>管道能够提供将一个通道的数据发送到另一个的功能。也可以通过方法将数据取出来。这是一个抽象类，具体的实现需要继承编写。</p><pre><code data-lang="java"><span style="color: #4b69c6">Pipe</span> pipe <span style="color: #d73948">=</span> <span style="color: #4b69c6">Pipe</span>.<span style="color: #4b69c6">open</span>();
+<span style="color: #4b69c6">Pipe</span>.<span style="color: #4b69c6">SinkChannel</span> sinkChannel <span style="color: #d73948">=</span> pipe.<span style="color: #4b69c6">sink</span>();
+<span style="color: #4b69c6">Pipe</span>.<span style="color: #4b69c6">SourceChannel</span> sourceChannel <span style="color: #d73948">=</span> pipe.<span style="color: #4b69c6">source</span>();</code></pre><h3 id="ssg-heading-14">提供其他相关功能的类</h3><h4 id="ssg-heading-15">java.nio.file.Path</h4><p><code>Path</code> 是在 Java 7 的 NIO 2 中引入的，其伴随类 <code>Paths</code> 同样位于 <code>java.nio.file</code> 包。这个类和原来的 <code>java.io.File</code> 类的功能类似，在 NIO 中，专用来处理路径。而关于具体文件的操作大多交给 <code>Files</code>，以 <code>Path</code> 作为其参数。</p><pre><code data-lang="java"><span style="color: #4b69c6">Path</span> path <span style="color: #d73948">=</span> <span style="color: #4b69c6">Paths</span>.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">/home/user/a.txt</span><span style="color: #198810">"</span>);
+<span style="color: #74747c">//</span><span style="color: #74747c"> use base path and relativepath to create absolute path</span>
+<span style="color: #4b69c6">Path</span> file <span style="color: #d73948">=</span> <span style="color: #4b69c6">Paths</span>.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">/home/user</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">a.txt</span><span style="color: #198810">"</span>);
+
+<span style="color: #4b69c6">Paths</span>.<span style="color: #4b69c6">get</span>(<span style="color: #198810">"</span><span style="color: #198810">/home/./../opt</span><span style="color: #198810">"</span>).<span style="color: #4b69c6">normalize</span>();
+<span style="color: #74747c">//</span><span style="color: #74747c"> equals /opt</span></code></pre><p>如果将 UNIX 绝对路径用在 Windows 上，得到的将会是相对于当前磁盘的路径。</p><h4 id="ssg-heading-16">java.nio.file.Files</h4><p><code>Files</code> 用来和 <code>Path</code> 类共同操作文件，将其和传统的 <code>java.io.File</code> 类区分开。</p><h5 id="ssg-heading-17">对文件的操作</h5><p>在操作文件时，需要注意，并不支持递归创建。也就是说，在创建一个文件之前，必须首先创建其父文件夹。</p><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> check if exist</span>
+<span style="color: #d73948">if</span> (<span style="color: #d73948">!</span><span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">exists</span>(path)) {
+    <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">createFile</span>(path);
+}
+
+<span style="color: #d73948">if</span> (<span style="color: #d73948">!</span><span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">exist</span>(path, <span style="color: #d73948">new</span> <span style="color: #4b69c6">LinkOption</span>[]{<span style="color: #4b69c6">LinkOption</span>.<span style="color: #b60157">NOFOLLOW_LINKS</span>})) {
+    ...;
+}
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> create, copy, throws FileAlreadyExistsException, IOException</span>
+<span style="color: #4b69c6">Path</span> newdir <span style="color: #d73948">=</span> <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">createDirectory</span>(path);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">copy</span>(sourcePath, destinationPath);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">copy</span>(sourcePath, destinationPath,
+    <span style="color: #4b69c6">StandardCopyOption</span>.<span style="color: #b60157">REPLACE_EXISTING</span>);
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> move, delete, throws IOException</span>
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">move</span>(sourcePath, destinationPath,
+    <span style="color: #4b69c6">StandardCopyOption</span>.<span style="color: #b60157">REPLACE_EXISTING</span>);
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">delete</span>(path);</code></pre><h5 id="ssg-heading-18">FileVisitor 遍历目录结构</h5><p><code>walkFileTree()</code> 方法可以查看目录结构。这个方法需要接受一个自己实现的 <code>FileVisitor</code> 对象。Java 只提供了一个全空实现的 <code>SimpleFileVisitor</code>。</p><pre><code data-lang="java"><span style="color: #d73948">enum</span> <span style="color: #4b69c6">FileVisitResult</span> {
+    <span style="color: #b60157">CONTINUE</span>, <span style="color: #b60157">TERMINATE</span>,
+    <span style="color: #b60157">SKIP_SIBLINGS</span>, <span style="color: #74747c">//</span><span style="color: #74747c"> dont visit brother files;</span>
+    <span style="color: #b60157">SKIP_SUBTREE</span>;  <span style="color: #74747c">//</span><span style="color: #74747c"> dont visit subdir and subfile</span>
+                   <span style="color: #74747c">//</span><span style="color: #74747c"> only effective in preVisitDirectory,</span>
+                   <span style="color: #74747c">//</span><span style="color: #74747c"> or continue;</span>
+}
+
+<span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">walkFileTree</span>(path, <span style="color: #d73948">new</span> <span style="color: #4b69c6">FileVisitor</span>&lt;<span style="color: #4b69c6">Path</span>>() {
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #4b69c6">FileVisitResult</span> <span style="color: #4b69c6">preVisitDirectory</span>(<span style="color: #4b69c6">Path</span> dir,
+        <span style="color: #4b69c6">BasicFileAttributes</span> attrs) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span> {
+        <span style="color: #74747c">//</span><span style="color: #74747c">...;</span>
+        <span style="color: #d73948">return</span> <span style="color: #4b69c6">FileVisitResult</span>.<span style="color: #b60157">CONTINUE</span>;
+    }
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #4b69c6">FileVisitResult</span> <span style="color: #4b69c6">visitFile</span>(<span style="color: #4b69c6">Path</span> file,
+        <span style="color: #4b69c6">BasicFileAttributes</span> attrs) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span> {
+        <span style="color: #74747c">//</span><span style="color: #74747c">...;</span>
+        <span style="color: #d73948">return</span> <span style="color: #4b69c6">FileVisitResult</span>.<span style="color: #b60157">CONTINUE</span>;
+    }
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #4b69c6">FileVisitResult</span> <span style="color: #4b69c6">visitFileFailed</span>(<span style="color: #4b69c6">Path</span> file,
+        <span style="color: #4b69c6">IOException</span> exc) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span> {
+        <span style="color: #74747c">//</span><span style="color: #74747c">...;</span>
+        <span style="color: #d73948">return</span> <span style="color: #4b69c6">FileVisitResult</span>.<span style="color: #b60157">CONTINUE</span>;
+    }
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #4b69c6">FileVisitResult</span> <span style="color: #4b69c6">postVisitDirectory</span>(<span style="color: #4b69c6">Path</span> dir,
+        <span style="color: #4b69c6">IOException</span> exc) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span> {
+        <span style="color: #74747c">//</span><span style="color: #74747c">...;</span>
+        <span style="color: #d73948">return</span> <span style="color: #4b69c6">FileVisitResult</span>.<span style="color: #b60157">CONTINUE</span>;
+    }
+});</code></pre><p><code>FileVisitor</code> 的这种定义是为了解决递归问题。例如，我们要删除一个目录，必须先删除其所有的子目录和文件。我们不继承 <code>FileVisitor</code>，而是继承 <code>SimpleFileVisitor</code>，以继承类内的空方法。</p><pre><code data-lang="java"><span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">walkFileTree</span>(rootPath, <span style="color: #d73948">new</span> <span style="color: #4b69c6">SimpleFileVisitor</span>&lt;<span style="color: #4b69c6">Path</span>>() {
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #4b69c6">FileVisitResult</span> <span style="color: #4b69c6">visitFile</span>(<span style="color: #4b69c6">Path</span> file, <span style="color: #4b69c6">BasicFileAttributes</span> attrs) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span> {
+        <span style="color: #4b69c6">System</span>.out.<span style="color: #4b69c6">println</span>(<span style="color: #198810">"</span><span style="color: #198810">delete file: </span><span style="color: #198810">"</span> <span style="color: #d73948">+</span> file.<span style="color: #4b69c6">toString</span>());
+        <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">delete</span>(file);
+        <span style="color: #d73948">return</span> <span style="color: #4b69c6">FileVisitResult</span>.<span style="color: #b60157">CONTINUE</span>;
+    }
+
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #4b69c6">FileVisitResult</span> <span style="color: #4b69c6">postVisitDirectory</span>(<span style="color: #4b69c6">Path</span> dir, <span style="color: #4b69c6">IOException</span> exc) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span> {
+        <span style="color: #4b69c6">Files</span>.<span style="color: #4b69c6">delete</span>(dir);
+        <span style="color: #4b69c6">System</span>.out.<span style="color: #4b69c6">println</span>(<span style="color: #198810">"</span><span style="color: #198810">delete dir: </span><span style="color: #198810">"</span> <span style="color: #d73948">+</span> dir.<span style="color: #4b69c6">toString</span>());
+        <span style="color: #d73948">return</span> <span style="color: #4b69c6">FileVisitResult</span>.<span style="color: #b60157">CONTINUE</span>;
+    }
+});</code></pre><h5 id="ssg-heading-19">Files 与 Stream</h5><p>在 Java 8 中，<code>Files</code> 增加了新的便于逐行处理文本文件的方法。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">Stream</span>&lt;<span style="color: #4b69c6">String</span>> <span style="color: #4b69c6">lines</span>(<span style="color: #4b69c6">Path</span> path,<span style="color: #4b69c6">Charset</span> cs) throws <span style="color: #4b69c6">IOException</span> {}
+
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">Stream</span>&lt;<span style="color: #4b69c6">Path</span>> <span style="color: #4b69c6">walk</span>(<span style="color: #4b69c6">Path</span> start, <span style="color: #d73948">int</span> maxDepth,
+    <span style="color: #4b69c6">FileVisitOption</span>... options) throws <span style="color: #4b69c6">IOException</span> {}
+
+<span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">Stream</span>&lt;<span style="color: #4b69c6">Path</span>> <span style="color: #4b69c6">find</span>(<span style="color: #4b69c6">Path</span> start, <span style="color: #d73948">int</span> maxDepth,
+    <span style="color: #4b69c6">BiPredicate</span>&lt;<span style="color: #4b69c6">PathBasicFileAttributes</span>> matcher,
+    <span style="color: #4b69c6">FileVisitOption</span>... options) throws <span style="color: #4b69c6">IOException</span> {}</code></pre><p>在 <code>BufferedReader</code> 中也有类似的方法。</p><h4 id="ssg-heading-20">文件锁</h4><p>Linux 的文件锁可以从两个维度来区分：<strong>共享锁-排他锁</strong>，和<strong>劝告锁-强制锁</strong>。通常，读锁是共享的，写锁是排他的。Java 在这里使用的是劝告锁，这意味着内核并不真正禁止对文件的访问，而只是为应用程序提供一个已经上锁的状态指示。</p><pre><code data-lang="java"><span style="color: #74747c">//</span><span style="color: #74747c"> open with write mode, gets exclusive lock</span>
+<span style="color: #4b69c6">RandomAccessFile</span> raf <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">RandomAccessFile</span>(<span style="color: #198810">"</span><span style="color: #198810">usefilelocks.txt</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">rw</span><span style="color: #198810">"</span>);
+<span style="color: #4b69c6">FileChannel</span> fc <span style="color: #d73948">=</span> raf.<span style="color: #4b69c6">getChannel</span>();
+<span style="color: #4b69c6">FileLock</span> lock <span style="color: #d73948">=</span> fc.<span style="color: #4b69c6">lock</span>(start, end, <span style="color: #d73948">false</span>);
+lock.<span style="color: #4b69c6">release</span>();</code></pre><p>考虑到不同的 OS 可能提供不同种类的锁，为了保证安全，最好的办法是将所有锁都视为排他、劝告式的。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 Java NIO: 原理">■</a><a class="toc-label" href="#ssg-heading-1">Java NIO: 原理</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 Buffer 内部实现与包装">■</a><a class="toc-label" href="#ssg-heading-2">Buffer 内部实现与包装</a><ul>
+<li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 更多形式的 get 与 put">■</a><a class="toc-label" href="#ssg-heading-3">更多形式的 get 与 put</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 Buffer 的统计方式">■</a><a class="toc-label" href="#ssg-heading-4">Buffer 的统计方式</a>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 类型化、包装">■</a><a class="toc-label" href="#ssg-heading-5">类型化、包装</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 只读、直接缓冲区、内存映射">■</a><a class="toc-label" href="#ssg-heading-6">只读、直接缓冲区、内存映射</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 NIO 中的各种 Channel">■</a><a class="toc-label" href="#ssg-heading-7">NIO 中的各种 Channel</a><ul>
+<li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 FileChannel">■</a><a class="toc-label" href="#ssg-heading-8">FileChannel</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 AsynchronousFileChannel 异步文件通道">■</a><a class="toc-label" href="#ssg-heading-9">AsynchronousFileChannel 异步文件通道</a>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 SocketChannel">■</a><a class="toc-label" href="#ssg-heading-10">SocketChannel</a>
+</li><li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 ServerSocketChannel">■</a><a class="toc-label" href="#ssg-heading-11">ServerSocketChannel</a>
+</li><li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 DataGramChannel">■</a><a class="toc-label" href="#ssg-heading-12">DataGramChannel</a>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 Pipe 管道">■</a><a class="toc-label" href="#ssg-heading-13">Pipe 管道</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 提供其他相关功能的类">■</a><a class="toc-label" href="#ssg-heading-14">提供其他相关功能的类</a><ul>
+<li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 java.nio.file.Path">■</a><a class="toc-label" href="#ssg-heading-15">java.nio.file.Path</a>
+</li><li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 java.nio.file.Files">■</a><a class="toc-label" href="#ssg-heading-16">java.nio.file.Files</a><ul>
+<li><a class="bullet" href="#ssg-heading-17" aria-label="跳转到 对文件的操作">■</a><a class="toc-label" href="#ssg-heading-17">对文件的操作</a>
+</li><li><a class="bullet" href="#ssg-heading-18" aria-label="跳转到 FileVisitor 遍历目录结构">■</a><a class="toc-label" href="#ssg-heading-18">FileVisitor 遍历目录结构</a>
+</li><li><a class="bullet" href="#ssg-heading-19" aria-label="跳转到 Files 与 Stream">■</a><a class="toc-label" href="#ssg-heading-19">Files 与 Stream</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-20" aria-label="跳转到 文件锁">■</a><a class="toc-label" href="#ssg-heading-20">文件锁</a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

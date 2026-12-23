@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Two Spark Tuning Cases</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../distributed/spark-tuning-cases/index.html" aria-current="page">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">Two Spark Tuning Cases</h2><h3 id="ssg-heading-2">Case A: Manual Skew Joins for Toutiao-gaming distirbution</h3><p>To analyze “How Toutiao and Douyin contents mention games”, we have to join toutiao &amp; douyin impressions with game dim, and aggregate them:</p><pre><code data-lang="sql"><span style="color: #d73948">WITH</span> gaming_contents <span style="color: #d73948">AS</span> (
+    <span style="color: #d73948">SELECT</span> device_id, content_id, <span style="color: #4b69c6">SUM</span>(metrics) <span style="color: #d73948">FROM</span>
+        <span style="color: #74747c">--</span><span style="color: #74747c"> 100 billion, terabytes</span>
+        impression
+    <span style="color: #d73948">INNER JOIN</span>
+        <span style="color: #74747c">--</span><span style="color: #74747c"> billion rows</span>
+        dim_gaming_content
+    <span style="color: #d73948">USING</span> (content_id)
+    <span style="color: #d73948">GROUP BY</span> ALL
+),
+gaming_distribution_metrics <span style="color: #d73948">AS</span> (
+    <span style="color: #d73948">SELECT</span> device_id, content_id, <span style="color: #4b69c6">SUM</span>(metrics)
+    <span style="color: #74747c">--</span><span style="color: #74747c"> 1 billion</span>
+    <span style="color: #d73948">FROM</span> game_distribution_logs
+    <span style="color: #d73948">GROUP BY</span> ALL
+)
+<span style="color: #d73948">SELECT</span> <span style="color: #d73948">*</span> <span style="color: #d73948">FROM</span> gaming_contents FULL <span style="color: #d73948">JOIN</span> game_distribution_logs
+<span style="color: #d73948">USING</span> (device_id, content_id)</code></pre><h4 id="ssg-heading-3">Aggregate before or after join</h4><p>Compare below two sql pieces:</p><p>Aggregate after join:</p><pre><code data-lang="sql"><span style="color: #d73948">SELECT</span> device_id, content_id, <span style="color: #4b69c6">SUM</span>(metrics)
+<span style="color: #d73948">FROM</span>
+    impression
+<span style="color: #d73948">INNER JOIN</span>
+    dim_gaming_content
+<span style="color: #d73948">USING</span> (content_id)
+<span style="color: #d73948">GROUP BY</span> ALL</code></pre><p>Pre-aggregate:</p><pre><code data-lang="sql"><span style="color: #d73948">SELECT</span> <span style="color: #d73948">*</span>
+<span style="color: #d73948">FROM</span>
+(
+    <span style="color: #d73948">SELECT</span> device_id, content_id, <span style="color: #4b69c6">SUM</span>(metrics)
+    <span style="color: #d73948">FROM</span> impression
+    <span style="color: #d73948">GROUP BY</span> ALL
+)
+<span style="color: #d73948">INNER JOIN</span>
+    dim_gaming_content
+<span style="color: #d73948">USING</span> (content_id)</code></pre><p>The two equivalent approach both contains an aggregation and a join, with same keys. The second way is more intuitive, and it follows the “best practise” to aggregate before joins, since it can reduce row counts for next stage.</p><p>However this reduction is decided by dataset cardinality. Specifically, this reduces row count by roughly <code>unique view/page view</code>, which unluckily only about 0.9, since most user does not watch a douyin video twice.</p><p>Assume cardinality of impression is 0.9, and the dim joining picks 10% of the impression. row count of each stage will be:</p><table><thead><tr><th></th></tr><tr><th>Input</th></tr><tr><th>Intermediate</th></tr><tr><th>Output</th></tr></thead><tbody><tr><td>Agg then Join</td></tr><tr><td>Join then Agg</td></tr><tr><td>1</td></tr><tr><td>0.9</td></tr><tr><td>0.09</td></tr><tr><td>1</td></tr><tr><td>0.1,0.09</td></tr></tbody></table><h4 id="ssg-heading-4">Manually handle the skewed join</h4><p>The <code>dim_gaming_content</code> table is more than 1 billion rows, 10 GiB, making it hard to be broadcasted. But shuffling by <code>content_id</code> will cause serious data skew, because the daily hottest video on douyin, can be viewed by more than 100 million devices. If single video is still handleable by single reducer, few of them shuffled to a single reducer will be too large to compute.</p><p>The one and only way to save us from skew is <strong>Broadcast</strong>, since it is the only way to prevent shuffling. In this case, the skewed rows are <em>contents that are viewed by many devices</em>:</p><pre><code data-lang="sql"><span style="color: #d73948">SELECT</span> content_id
+<span style="color: #d73948">FROM</span> impression
+<span style="color: #d73948">GROUP BY</span> ALL
+<span style="color: #d73948">HAVING</span> <span style="color: #4b69c6">COUNT</span>(<span style="color: #b60157">1</span>) <span style="color: #d73948">></span> threshold</code></pre><p>This turns the sql into:</p><pre><code data-lang="sql"><span style="color: #d73948">WITH</span> large_impression_content <span style="color: #d73948">AS</span> (
+    <span style="color: #d73948">SELECT</span> content_id
+    <span style="color: #d73948">FROM</span> impression
+    <span style="color: #d73948">GROUP BY</span> ALL
+    <span style="color: #d73948">HAVING</span> <span style="color: #4b69c6">COUNT</span>(<span style="color: #b60157">1</span>) <span style="color: #d73948">></span> threshold
+),
+gaming_contents <span style="color: #d73948">AS</span> (
+    (
+        <span style="color: #d73948">SELECT</span> device_id, content_id, <span style="color: #4b69c6">SUM</span>(metrics)
+        <span style="color: #d73948">FROM</span>
+            impression
+        <span style="color: #d73948">INNER JOIN</span> <span style="color: #74747c">--</span><span style="color: #74747c"> a broadcast hash join, since large_impression_content is very small</span>
+            large_impression_content
+        <span style="color: #d73948">USING</span> (content_id)
+        <span style="color: #d73948">INNER JOIN</span>
+            dim_gaming_content
+        <span style="color: #d73948">USING</span> (content_id)
+        <span style="color: #d73948">GROUP BY</span> ALL
+    )
+    <span style="color: #d73948">UNION ALL</span>
+    (
+        <span style="color: #d73948">SELECT</span> device_id, content_id, <span style="color: #4b69c6">SUM</span>(metrics)
+        <span style="color: #d73948">FROM</span>
+            impression
+        LEFT ANTI <span style="color: #d73948">JOIN</span> <span style="color: #74747c">--</span><span style="color: #74747c"> a non-skewed shuffled hash join, larges key has threshold-1 counts</span>
+            large_impression_content
+        <span style="color: #d73948">USING</span> (content_id)
+        <span style="color: #d73948">INNER JOIN</span>
+            dim_gaming_content
+        <span style="color: #d73948">USING</span> (content_id)
+        <span style="color: #d73948">GROUP BY</span> ALL
+    )
+)</code></pre><h4 id="ssg-heading-5">How Auto Optimization May Handle this</h4><h5 id="ssg-heading-6">Bloom filter-based Runtime Filter</h5><p>Here the inner join we focus on is acutally more like a predicate filter. What if we can do this filter <strong>before</strong> shuffling? Our dim table is not that large, but large enough to be not broadcastable.</p><p>Runtime filter help with this by turning this 10+ GiB predicate into a much smaller, boardcastable <strong>Bloomfilter</strong>. It is not accurate, but good enough to reduce size of the impression table a lot, though it does not help with skewing.</p><h5 id="ssg-heading-7">Semi Join Pushdown</h5><p>Semi join is usually forgotten by some engineers. Here if all we want is to filter the impression table by dim table, but does not need any column other than join key from dim, and there’s no duplicate rows (a lot of constraints, but very pratical in a well-designed DW), the inner join is actually a semi join, or existance join.</p><p>Given semi join / anti join’s semantic is very simpler than inner join, Spark Catalyst does have rule <code>PushDownLeftSemiAntiJoin</code> since 3.0 to pushdown them through join, window, union, or aggregate, which exactly match our case here.</p><p>Limitations are 1. it only tries to do this when it is a broadcast join when push through an aggregate, since using shuffle join before aggregate may introduce more compute (not in our case, but we did analyzed this). 2. Not all inner joins are equivalent with a semi join, especially when agg have different key with inner join.</p><p>Consider below reordered sql:</p><pre><code data-lang="sql"><span style="color: #74747c">--</span><span style="color: #74747c"> inner join after agg</span>
+<span style="color: #74747c">--</span><span style="color: #74747c"> if the max_content_id a device watches is not in the dim,</span>
+<span style="color: #74747c">--</span><span style="color: #74747c"> it will just disappear, no matter how many other content it watches.</span>
+<span style="color: #d73948">SELECT</span> <span style="color: #d73948">*</span>
+<span style="color: #d73948">FROM</span> (
+    <span style="color: #d73948">SELECT</span> device_id, <span style="color: #4b69c6">MAX</span>(content_id) <span style="color: #d73948">AS</span> content_id, <span style="color: #4b69c6">SUM</span>(metric)
+    <span style="color: #d73948">FROM</span> impression
+    <span style="color: #d73948">GROUP BY</span> device_id
+) impr
+<span style="color: #d73948">INNER JOIN</span> dim
+<span style="color: #d73948">USING</span> (content_id)
+
+<span style="color: #74747c">--</span><span style="color: #74747c"> inner join before agg</span>
+<span style="color: #74747c">--</span><span style="color: #74747c"> device with above case is kept in result.</span>
+<span style="color: #d73948">SELECT</span> device_id, <span style="color: #4b69c6">MAX</span>(content_id), <span style="color: #4b69c6">SUM</span>(metric)
+<span style="color: #d73948">FROM</span> (
+    <span style="color: #d73948">SELECT</span> device_id, content_id, metric, <span style="color: #b60157">dim</span>.<span style="color: #b60157">category</span>
+    <span style="color: #d73948">FROM</span> impression
+    <span style="color: #d73948">INNER JOIN</span> dim
+    <span style="color: #d73948">USING</span> (content_id)
+) <span style="color: #d73948">GROUP BY</span> ALL</code></pre><h5 id="ssg-heading-8">Auto Skew Join</h5><p>Spark also have auto skew join optimization, based on map-stage output statistics. However the rules sometimes can fail when certain condition does not meet. Also it does salting-by-block rather than by row, and may not work when there’s multi row or not aggragated.</p><p>Using this manual selective broadcast does cost some more compute, but is more stable, and these compute are scalable, not skew.</p><h5 id="ssg-heading-9">Exchange Reuse</h5><p>Another point worth noticing is whether the broadcasted <code>large_impression_content</code> can be reused. Spark does have various exchange reuse and CTE optimization, but still these are not garuanteed. I used manual cache in pyspark at the time, but MATERIALIZED CTE introduced in spark 4.5 may help with it.</p><h3 id="ssg-heading-10">Case B: An exploded retention curve</h3><p>We are trying to analyze user’s retention behavior by putting <em>all users with same age</em> together. This require us to explode each user into a 2500 days curve for latter operation, and aggregate by <code>channel</code> which is fixed for a <code>device_id</code>.</p><pre><code data-lang="sql"><span style="color: #d73948">SELECT</span> channel, age, UDAF(metrics)
+<span style="color: #d73948">FROM</span> (
+    <span style="color: #d73948">SELECT</span> channel, device_id, metrics, age
+    <span style="color: #d73948">FROM</span> source
+    LATERAL VIEW POSEXPLODE(SEQUENCE(<span style="color: #b60157">2500</span>)) t <span style="color: #d73948">AS</span> age, metrics
+)
+<span style="color: #d73948">GROUP BY</span> channel, age</code></pre><h4 id="ssg-heading-11">Use smaller shuffle + constraint instead of large shuffle</h4><p>In this case, the row explodes by 2500x times, stream through biz logic, and aggregate. Rather than shuffling these 2500x rows, we prefer shuffling a 1x row counts:</p><pre><code data-lang="sql"><span style="color: #d73948">SELECT</span> channel, age, UDAF(metrics)
+<span style="color: #d73948">FROM</span> (
+    <span style="color: #d73948">SELECT</span> channel, device_id, metric, age
+    <span style="color: #d73948">FROM</span> (
+        <span style="color: #d73948">SELECT</span> <span style="color: #d73948">*</span> <span style="color: #d73948">FROM</span> source
+        DISTRIBUTE BY channel
+    )
+    LATERAL VIEW POSEXPLODE(curve) t <span style="color: #d73948">AS</span> age, metric
+)
+<span style="color: #d73948">GROUP BY</span> channel, age</code></pre><p>Here since all <code>age</code> values are exploded from same row and no shuffle happends between, <strong>If the data is already hash-keyed by channel before explode, it must also already keyed by channel + age after explode</strong>. Effectively this actually eliminate the second shuffle at all.</p><h4 id="ssg-heading-12">Use salting to handle data skew</h4><p>In this biz senario we meet data skew again. a large <code>channel</code> may contains millions of <code>device_id</code>s, 2500x time will be even harder to compute on single node. Unlike above, this time we use <strong>salting</strong> to do it, since the following aggregation by <code>channel, age</code> is <strong>partial aggregate</strong>-able.</p><pre><code data-lang="sql"><span style="color: #d73948">SELECT</span> channel, age, UDAF(metrics)
+<span style="color: #d73948">FROM</span> (
+    <span style="color: #d73948">SELECT</span> channel, device_id, metric, age
+    <span style="color: #d73948">FROM</span> (
+        <span style="color: #d73948">SELECT</span> <span style="color: #d73948">*</span> <span style="color: #d73948">FROM</span> source
+        DISTRIBUTE BY channel, <span style="color: #d73948">INT</span>(RAND() <span style="color: #d73948">*</span> <span style="color: #b60157">100</span>) <span style="color: #74747c">--</span><span style="color: #74747c"> salt</span>
+    )
+    LATERAL VIEW POSEXPLODE(curve) t <span style="color: #d73948">AS</span> age, metric
+)
+<span style="color: #d73948">GROUP BY</span> channel, age</code></pre><p>By doing this we actually bring the second shuffle back. However this time the shuffle size each reducer receives will be much smaller, since many aggregation has been done on map side.</p><p>Also, this time <em>the mapper count each reducer should read from</em> is much smaller, since the data is already partially colocated. This is a minor overhead improvement.</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 Two Spark Tuning Cases">■</a><a class="toc-label" href="#ssg-heading-1">Two Spark Tuning Cases</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 Case A: Manual Skew Joins for Toutiao-gaming distirbution">■</a><a class="toc-label" href="#ssg-heading-2">Case A: Manual Skew Joins for Toutiao-gaming distirbution</a><ul>
+<li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 Aggregate before or after join">■</a><a class="toc-label" href="#ssg-heading-3">Aggregate before or after join</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 Manually handle the skewed join">■</a><a class="toc-label" href="#ssg-heading-4">Manually handle the skewed join</a>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 How Auto Optimization May Handle this">■</a><a class="toc-label" href="#ssg-heading-5">How Auto Optimization May Handle this</a><ul>
+<li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 Bloom filter-based Runtime Filter">■</a><a class="toc-label" href="#ssg-heading-6">Bloom filter-based Runtime Filter</a>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 Semi Join Pushdown">■</a><a class="toc-label" href="#ssg-heading-7">Semi Join Pushdown</a>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 Auto Skew Join">■</a><a class="toc-label" href="#ssg-heading-8">Auto Skew Join</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 Exchange Reuse">■</a><a class="toc-label" href="#ssg-heading-9">Exchange Reuse</a>
+</li>
+</ul>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 Case B: An exploded retention curve">■</a><a class="toc-label" href="#ssg-heading-10">Case B: An exploded retention curve</a><ul>
+<li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 Use smaller shuffle + constraint instead of large shuffle">■</a><a class="toc-label" href="#ssg-heading-11">Use smaller shuffle + constraint instead of large shuffle</a>
+</li><li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 Use salting to handle data skew">■</a><a class="toc-label" href="#ssg-heading-12">Use salting to handle data skew</a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

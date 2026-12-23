@@ -1,0 +1,696 @@
+{
+  "path": "notes/core-java-impatient/3/index.html",
+  "type": "page",
+  "title": "3. Inheritance, Reflection",
+  "metadata": [
+    {
+      "title": "3. Inheritance, Reflection",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "继承",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "里氏代换原则",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "抽象类",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "访问权限",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "匿名子类",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "Object 类",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "toString()",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "equals()",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "hashCode()",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "clone()",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "枚举",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "枚举类型",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "枚举类型的实现",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "构造方法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "枚举的方法体",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "静态成员",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "运行时类型信息",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Class 类",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Class 类的一些方法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Class Loader",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "关于 Class Loader 的一些问题",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Service Loader",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "反射",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "检查类和对象",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "JavaBean 和数组",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "代理 Proxy",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "this"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new Thread(super::work).start();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Override"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "private"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super(params);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Son[] sons = new Son[0];\nFather fathers = sons;\nfathers[0] = new Father(...)  // Exception: ArrayStoreException"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "abstract class Person {\n    private String id;\n    public Person(String name);\n    public abstract int getId();\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "protected"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "protected"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "public"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "protected"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "protected"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "protected"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "protected"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ArrayList<String> names = new ArrayList<String>(100) {\n    @Override\n    public void add(int index, String element) {\n        super.add(index, element);\n        System.out.println(\"added elem\");\n    }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "new ArrayList<String>() {{ add(\"abc\"); add(\"abc\"); }};"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Object"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.io.PrintStream@2f6684"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "[I@1a46e30"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "["
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "I"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "[Ljava.lang.String@123456"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Arrays.toString(arr)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Arrays.deepToString()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "instaceof"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getClass()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "=="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Double.equals()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Objects.equals()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hashCode()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hashCode"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hashCode()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Objects"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Class Item {\n    public int hashCode() {\n        return Objects.hash(field1, field2...);\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Clonable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CloneNotSupportedException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "clone"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayList"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Object"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public Clazz clone() {\n    Clazz clonedClazz = (Clazz) super.clone();\n    @SuppressWarnings(\"unchecked\") ArrayList<String> cloned =\n        (ArrayList<String>) original.clone();\n    clonedClazz.original = cloned;\n    return cloned;\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public enum Size { SMALL, LARGE };"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "=="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "valueOf"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Size[] allVals = Size.values();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ordinal"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Size.SMALL.ordinal() == 0;  //True"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable<E>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Enum<E>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compareTo"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getDeclaringClass"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SMALL"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public enum Size {\n    SMALL(\"S\"), LARGE(\"L\");\n\n    private String abbr;\n    Size(String abbr) {\n        this.abbr = abbr;\n    }\n    public String getAbbr() { return abbr; }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public enum Operation {\n    ADD {\n        public int eval (int arg1, int args) { return args1 + arg2; }\n    },\n    MINUS {\n        public int eval (int arg1, int args) { return args1 - arg2; }\n    };\n    public abstract int eval(int arg1, int arg2);\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Class<?> c1 = \"\".getClass();  //最好不要省略<?>\nClass<?> c2 = Class.forName(\"java.lang.String\");  // throws ReflectiveOperationException\nClass<?> c3 = String.class;\nClass<?> c4 = Runnable.class;\nClass<?> c5 = int.class;\nClass<?> c6 = void.class;"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "void"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "forName"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "forName"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Class.getName()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "String.getClass().getName();  //java.lang.String\nint[].getClass().getName();  //[I\nString[].getClass().getName();  //[Ljava.lang.String\nString[].getClass().getCanonicalName();  //java.lang.String[]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "forName"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "[I"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getXxxName"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "isXxx"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Class<? super T> getSuperClass();\nClass<?>[] getInterfaces();\nPackage getPackage();\nint getModifiers();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getModifiers"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.reflace.Modifier"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString(int)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "isXxx(int)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "config.txt"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "InputStream stream = MyClass.class.getResourceAsStream(\"config.txt\");"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getResource"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "URL"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String.class.getClassLoader"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "URLClassLoader"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "((URLClassLoader) Main.class.getClassLoader()).getURLs()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Util {\n    Object createInstance(String className) {\n        Class<?> c1 = Class.forName(className);\n        ...\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Util.creatInstance"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public Object createInstance(String className, ClassLoader loader) {\n    Class<?> c1 = Class.forName(className, true, loader);\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// caller\nThread.currentThread().setContextClassLoader(loader);\n\n// the instanciate method\npublic class Util {\n    public Object createInstance(String className) {\n            Class<?> c1 = Class.forName(className, true,\n             Thread.currentThread().getContextClassLoader);\n    }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "package com.test.crypt;\npublic interface Cipher {\n    byte[] encrypt(byte[] source byte[] key);\n}\n//---------------\npackage com.test.crypt.impl;\npublic class AESCipher implements Cipher {\n    ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "META-INF/services/com.test.crypt.Cipher"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// 通过Cipher.class指示ServiceLoader去寻找提供的实现\npublic static ServiceLoader<Cipher> cipherLoader = ServiceLoader.load(Cipher.class);\n// 遍历所有配置中提供的实现\nfor (Cipher c : cipherLoader) {\n    ...\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Class<?> c1 = Class.forName(className);\n// print all methods\nwhile (c1 != null) {\n    for (Mehod m : c1.getDeclaredMethods()) {\n        ...\n    }\n    c1 = c1.getSuperClass();\n}\n\n// checkout all variables in an Object\nObject obj = ...;\nfor (Field f : obj.getClass.getDeclaredFields()) {\n    f.setAccessible(true);  // may be denied by security manager, no by default\n    Object val = f.get(obj);  // Field f in obj\n    f.setDouble(obj ,0.1);  // Modify the field\n    ...\n}\n\n// checkout methods\nPerson p = ...;\n// for method \"setName(String)\"\nMethod m = p.getClass().getMethod(\"setName\", String.class);\n// check out Method[] like above is also possible\n// call the method\nm.invoke(obj, \"...name\");\n\n// construct an object with no param\nObject obj = c1.newInstance();\n// construck with param\nCunstructor constr = c1.getConstructor(c1);\nObject obj = constr.newInctance(param);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "BeanInfo info = Introspector.getBeanInfo(c1);\nPropertyDescriptor[] props = info.getPropertyDecsriptors();\n\nfor (PropertyDescriptor prop : props) {\n    prop.getName()...;\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "c1.isArray();  // true\nc1.getCompanentType();  // content class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "InvocationHandler"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface InvocationHandler {\n    Object invoke(Object proxy, Method method, Object[] args);\n}\n\nObject value = ...;\nvalue = Proxy.newProxyInstance\n    (null, value.getClass().getInterfaces(),\n     //lambda expression that implements InvocationHandler\n    (Object proxy, Method m, Object[] margs) -> {\n        System.out.println(value + '.' + m.getName() + Arrays.toString(margs));\n        return m.invoke(value, margs);\n    });"
+    }
+  ]
+}

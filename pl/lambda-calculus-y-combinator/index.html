@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lambda Calculus and Y Combinator</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../pl/lambda-calculus-y-combinator/index.html" aria-current="page">Lambda Calculus and Y Combinator</a></li><li><a href="../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">Lambda 演算与 Y 组合子</h2><h3 id="ssg-heading-2">λ 演算</h3><h4 id="ssg-heading-3">λ 项</h4><p>只有三种有效的 λ 项：</p><ul><li>一个变量 <math><mi>𝑥</mi></math></li><li>一个抽象 <math><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑥</mi></math>，大致上等同于 Python 中的 <code>lambda f, x: x</code></li><li>函数的应用 <math><mi>𝑡</mi><mi>𝑠</mi></math>，大致上等同于 Python 中的 <code>t(s)</code></li></ul><h4 id="ssg-heading-4">α-等价</h4><p>在一个抽象中，变量的名字并不重要。例如 <math><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑥</mi></math> 和 <math><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑦</mi></math> 是 α-等价的。</p><p>描述这种变换的一种记法是使用：<math><mi>𝑡</mi><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑟</mi></mrow><mo>]</mo></mrow></math>，表示在 <math><mi>𝑡</mi></math> 中将所有的 <math><mi>𝑥</mi></math> 重命名为 <math><mi>𝑟</mi></math>。于是有：</p><ul><li><math><mi>𝑥</mi><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑟</mi></mrow><mo>]</mo></mrow><mo>=</mo><mi>𝑟</mi></math>，将 <math><mi>𝑥</mi></math> 替换为 <math><mi>𝑟</mi></math></li><li><math><mi>𝑦</mi><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑟</mi></mrow><mo>]</mo></mrow><mo>=</mo><mi>𝑦</mi></math>，<math><mi>𝑦</mi></math> 中不包括 <math><mi>𝑥</mi></math>，无需替换</li><li><math><mrow><mo>(</mo><mrow><mi>𝑡</mi><mi>𝑠</mi></mrow><mo>)</mo></mrow><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑟</mi></mrow><mo>]</mo></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mi>𝑡</mi><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑟</mi></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝑠</mi><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑟</mi></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow></math>，对应用，将两部分分别替换</li><li><math><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑡</mi><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑟</mi></mrow><mo>]</mo></mrow><mo>=</mo><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑡</mi></math>，替换前后并没有区别（α-等价）</li><li><math><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑡</mi><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑟</mi></mrow><mo>]</mo></mrow><mo>=</mo><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑡</mi><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑟</mi></mrow><mo>]</mo></mrow></math></li></ul><h4 id="ssg-heading-5">自由变量与约束变量</h4><p>自由变量被定义为这样的集合：</p><ul><li>对于变量 <math><mi>𝑥</mi></math>，其自由变量集合仅包括 <math><mi>𝑥</mi></math></li><li>对于抽象 <math><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑡</mi></math>，其自由变量集合为 <math><mi>𝑡</mi></math> 的自由变量集合去掉 <math><mi>𝑥</mi></math>。</li><li>对于应用 <math><mi>𝑡</mi><mi>𝑠</mi></math>，其自由变量为 <math><mi>𝑡</mi></math> 和 <math><mi>𝑠</mi></math> 自由变量集合的并集。</li></ul><p>定义这些的目的是在进行β-归约时避免变量名的冲突。不严谨地说，自由变量就是“可以被替换”的变量集合。</p><h4 id="ssg-heading-6">β-归约</h4><p>β-归约表示，在应用函数时，可以直接对结果中相应的变量进行替换。即，<math><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑡</mi></mrow><mo>)</mo></mrow><mi>𝑠</mi><mo>=</mo><mi>𝑡</mi><mrow><mo>[</mo><mrow><mi>𝑥</mi><mo>≔</mo><mi>𝑠</mi></mrow><mo>]</mo></mrow></math>。</p><p>在无类型 λ 演算中，有些形式无法被化到最简（称范式），如：</p><math display="block"><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑥</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑦</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑦</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑦</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow></math><p>甚至，对于 <math><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑥</mi><mi>𝑥</mi><mi>𝑦</mi></math>，反而会越来越长（<math><mi>𝑦</mi></math> 越来越多），顺序也会影响归约会否进入死循环。好在，有两个定理解决了这个问题：</p><ul><li>Church-Rosser 定理：如果一个 λ 项有范式，那么这个范式（在α-等价的意义上）是唯一的。</li><li>对一个 λ 项，始终归约其最左侧最外侧的可约式，总能得到β-范式（如果存在）。</li></ul><h4 id="ssg-heading-7">η-变换</h4><p>η-变换并不是必需的，实际上它是前两者的一个推论：<math><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mi>𝑥</mi><mo>=</mo><mi>𝑓</mi></math>，其中 <math><mi>𝑥</mi></math> 不是 <math><mi>𝑓</mi></math> 中的自由变量。</p><h3 id="ssg-heading-8">邱奇数</h3><p>邱奇数是为 λ 演算而生的数的表示方式，同样基于皮亚诺公理（使用一个基础，即0或1，以及一个后继的定义来描述自然数）。我们令：</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>zero</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑥</mi></mtd></mtr><mtr><mtd><mtext>succ</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑛</mi><mi>𝑓</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mtd></mtr></mtable></math><p>记得柯里化的原则：<math><mi>𝑛</mi><mi>𝑓</mi><mi>𝑥</mi><mo>=</mo><mi>𝑛</mi><mrow><mo>(</mo><mi>𝑓</mi><mo>)</mo></mrow><mrow><mo>(</mo><mi>𝑥</mi><mo>)</mo></mrow></math>。于是，就能得到：</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>one</mtext></mtd><mtd><mo form="infix">=</mo><mtext>succ</mtext><mspace width="0.2222em"/><mtext>zero</mtext></mtd></mtr><mtr><mtd></mtd><mtd><mo form="infix">=</mo><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑛</mi><mi>𝑓</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑔</mi><mi>.</mi><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mi>𝑥</mi></mtd></mtr><mtr><mtd><mtext>two</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑓</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mtext>three</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑓</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mtd></mtr></mtable></math><p>在这个定义中，<math><mi>𝑓</mi></math> 的次数就意味着自然数的值。因此可以有：</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>plus</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑚</mi><mi>.</mi><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝑚</mi><mspace width="0.2222em"/><mtext>succ</mtext><mspace width="0.2222em"/><mi>𝑛</mi></mtd></mtr><mtr><mtd><mtext>plus</mtext><mspace width="0.2222em"/><mtext>one</mtext><mspace width="0.2222em"/><mtext>two</mtext></mtd><mtd><mo form="infix">=</mo><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑔</mi><mi>.</mi><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑔</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑛</mi><mi>𝑓</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mspace width="0.2222em"/><mtext>two</mtext></mtd></mtr><mtr><mtd></mtd><mtd><mo form="infix">=</mo><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑛</mi><mi>𝑓</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mi>𝑦</mi></mrow><mo>)</mo></mrow><mspace width="0.2222em"/><mtext>two</mtext></mtd></mtr><mtr><mtd></mtd><mtd><mo form="infix">=</mo><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑦</mi><mi>𝑓</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mspace width="0.2222em"/><mtext>two</mtext></mtd></mtr><mtr><mtd></mtd><mtd><mo form="infix">=</mo><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑛</mi><mi>𝑓</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mspace width="0.2222em"/><mtext>two</mtext></mtd></mtr><mtr><mtd></mtd><mtd><mo form="infix">=</mo><mtext>succ</mtext><mspace width="0.2222em"/><mtext>two</mtext></mtd></mtr></mtable></math><p>同理，有：</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>mult</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑚</mi><mi>.</mi><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝑛</mi><mrow><mo>(</mo><mrow><mi>𝑚</mi><mi>𝑓</mi></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mtext>exp</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑚</mi><mi>.</mi><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝑛</mi><mi>𝑚</mi></mtd></mtr><mtr><mtd><mtext>pred</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑛</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑔</mi><mi>.</mi><mi>𝜆</mi><mi>ℎ</mi><mi>.</mi><mi>ℎ</mi><mrow><mo>(</mo><mrow><mi>𝑔</mi><mi>𝑓</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑢</mi><mi>.</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑢</mi><mi>.</mi><mi>𝑢</mi></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mtext>sub</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑚</mi><mi>.</mi><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝑚</mi><mspace width="0.2222em"/><mtext>pred</mtext><mspace width="0.2222em"/><mi>𝑛</mi></mtd></mtr></mtable></math><h3 id="ssg-heading-9">邱奇逻辑</h3><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>true</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑎</mi><mi>.</mi><mi>𝜆</mi><mi>𝑏</mi><mi>.</mi><mi>𝑎</mi></mtd></mtr><mtr><mtd><mtext>false</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑎</mi><mi>.</mi><mi>𝜆</mi><mi>𝑏</mi><mi>.</mi><mi>𝑏</mi></mtd></mtr><mtr><mtd><mtext>and</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑝</mi><mi>.</mi><mi>𝜆</mi><mi>𝑞</mi><mi>.</mi><mi>𝑝</mi><mi>𝑞</mi><mi>𝑝</mi></mtd></mtr><mtr><mtd><mtext>or</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑝</mi><mi>.</mi><mi>𝜆</mi><mi>𝑞</mi><mi>.</mi><mi>𝑝</mi><mi>𝑝</mi><mi>𝑞</mi></mtd></mtr><mtr><mtd><mtext>if</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑝</mi><mi>.</mi><mi>𝜆</mi><mi>𝑎</mi><mi>.</mi><mi>𝜆</mi><mi>𝑏</mi><mi>.</mi><mi>𝑝</mi><mi>𝑎</mi><mi>𝑏</mi></mtd></mtr></mtable></math><p>更进一步，可以基于这些进行谓词逻辑的运算：</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>iszero</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mi>𝑛</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mtext>false</mtext></mrow><mo>)</mo></mrow><mspace width="0.2222em"/><mtext>true</mtext></mtd></mtr><mtr><mtd><mtext>leq</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑚</mi><mi>.</mi><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mtext>iszero</mtext><mspace width="0.2222em"/><mrow><mo>(</mo><mrow><mtext>sub</mtext><mspace width="0.2222em"/><mi>𝑚</mi><mi>𝑛</mi></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mtext>eq</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑚</mi><mi>.</mi><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mtext>and</mtext><mspace width="0.2222em"/><mrow><mo>(</mo><mrow><mtext>leq</mtext><mspace width="0.2222em"/><mi>𝑚</mi><mi>𝑛</mi></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mtext>leq</mtext><mspace width="0.2222em"/><mi>𝑛</mi><mi>𝑚</mi></mrow><mo>)</mo></mrow></mtd></mtr></mtable></math><h3 id="ssg-heading-10">Y 组合子</h3><p>接下来考虑一个递归函数：</p><math display="block"><mtext>fact</mtext><mo>=</mo><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mtext>if</mtext><mrow><mo>(</mo><mrow><mtext>iszero</mtext><mspace width="0.2222em"/><mi>𝑛</mi></mrow><mo>)</mo></mrow><mspace width="0.2222em"/><mtext>one</mtext><mspace width="0.2222em"/><mrow><mo>(</mo><mrow><mtext>mult</mtext><mspace width="0.2222em"/><mi>𝑛</mi><mrow><mo>(</mo><mrow><mtext>fact</mtext><mrow><mo>(</mo><mrow><mtext>pred</mtext><mspace width="0.2222em"/><mi>𝑛</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></math><p>直接进行递归是不行的，这里只是一个简单的演算，<math><mtext>fact</mtext></math> 这个名字，甚至所有的名字都是不必要的。一种方式是这样的：</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>fact1</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mi>𝜆</mi><mi>𝑛</mi><mi>.</mi><mtext>if</mtext><mrow><mo>(</mo><mrow><mtext>iszero</mtext><mspace width="0.2222em"/><mi>𝑛</mi></mrow><mo>)</mo></mrow><mspace width="0.2222em"/><mtext>one</mtext><mspace width="0.2222em"/><mrow><mo>(</mo><mrow><mtext>mult</mtext><mspace width="0.2222em"/><mi>𝑛</mi><mrow><mo>(</mo><mrow><mi>𝑓</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mtext>pred</mtext><mspace width="0.2222em"/><mi>𝑛</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mtext>fact</mtext></mtd><mtd><mo form="infix">=</mo><mtext>fact1</mtext><mspace width="0.2222em"/><mtext>fact1</mtext></mtd></mtr></mtable></math><p>通过这种方式，使用 <math><mi>𝑓</mi><mi>𝑓</mi></math>来代替原来的递归，就能做到调用自身。不过，这样做仍然不够优雅。因此，Haskell 和图灵分别发现了两个不动点组合子（常用的是前者）：</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>Y</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑥</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑥</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mtext>Theta</mtext></mtd><mtd><mo form="infix">=</mo><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑦</mi><mrow><mo>(</mo><mrow><mi>𝑥</mi><mi>𝑥</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑦</mi><mrow><mo>(</mo><mrow><mi>𝑥</mi><mi>𝑥</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mtd></mtr></mtable></math><p>由于其前半部分和后半部分相同，经常也写作：</p><math display="block"><mtext>Y</mtext><mo>=</mo><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑔</mi><mi>.</mi><mi>𝑔</mi><mi>𝑔</mi></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑥</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></math><p>经过简单的演算，可以得到：</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>Y</mtext><mspace width="0.2222em"/><mi>𝑔</mi></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑥</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝑥</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mi>𝑔</mi></mtd></mtr><mtr><mtd></mtd><mtd><mo form="infix">=</mo><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑔</mi><mrow><mo>(</mo><mrow><mi>𝑥</mi><mi>𝑥</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑔</mi><mrow><mo>(</mo><mrow><mi>𝑦</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd></mtd><mtd><mo form="infix">=</mo><mi>𝑔</mi><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑔</mi><mrow><mo>(</mo><mrow><mi>𝑦</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑔</mi><mrow><mo>(</mo><mrow><mi>𝑦</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd></mtd><mtd><mo form="infix">=</mo><mi>𝑔</mi><mrow><mo>(</mo><mrow><mtext>Y</mtext><mspace width="0.2222em"/><mi>𝑔</mi></mrow><mo>)</mo></mrow></mtd></mtr></mtable></math><p>除了符合函数不动点的定义之外，更重要的是在程序中它可以“再次调用函数”，直到抵达递归中的结束条件。需要注意的是这两种形式都使用于 call-by-name 的求值策略，传值调用下需要稍微修改一下形式：</p><math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>Z</mtext></mtd><mtd><mo form="infix">=</mo><mi>𝜆</mi><mi>𝑓</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑥</mi><mi>𝑥</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝑓</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mi>𝑥</mi><mi>𝑥</mi><mi>𝑦</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mtext>Theta_V</mtext></mtd><mtd><mo form="infix">=</mo><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑦</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑧</mi><mi>.</mi><mi>𝑥</mi><mi>𝑥</mi><mi>𝑦</mi><mi>𝑧</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑥</mi><mi>.</mi><mi>𝜆</mi><mi>𝑦</mi><mi>.</mi><mrow><mo>(</mo><mrow><mi>𝑦</mi><mrow><mo>(</mo><mrow><mi>𝜆</mi><mi>𝑧</mi><mi>.</mi><mi>𝑥</mi><mi>𝑥</mi><mi>𝑦</mi><mi>𝑧</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mtd></mtr></mtable></math></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 Lambda 演算与 Y 组合子">■</a><a class="toc-label" href="#ssg-heading-1">Lambda 演算与 Y 组合子</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 λ 演算">■</a><a class="toc-label" href="#ssg-heading-2">λ 演算</a><ul>
+<li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 λ 项">■</a><a class="toc-label" href="#ssg-heading-3">λ 项</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 α-等价">■</a><a class="toc-label" href="#ssg-heading-4">α-等价</a>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 自由变量与约束变量">■</a><a class="toc-label" href="#ssg-heading-5">自由变量与约束变量</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 β-归约">■</a><a class="toc-label" href="#ssg-heading-6">β-归约</a>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 η-变换">■</a><a class="toc-label" href="#ssg-heading-7">η-变换</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 邱奇数">■</a><a class="toc-label" href="#ssg-heading-8">邱奇数</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 邱奇逻辑">■</a><a class="toc-label" href="#ssg-heading-9">邱奇逻辑</a>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 Y 组合子">■</a><a class="toc-label" href="#ssg-heading-10">Y 组合子</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

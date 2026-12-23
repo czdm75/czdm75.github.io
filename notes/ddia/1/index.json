@@ -1,0 +1,165 @@
+{
+  "path": "notes/ddia/1/index.html",
+  "type": "page",
+  "title": "1. Data System and Data Model",
+  "metadata": [
+    {
+      "title": "1. Data System and Data Model",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "可扩展与可维护的与应用系统",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "可靠性 Reliability",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "可扩展性 Scalability",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "可维护性 Maintainability",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "数据模型与查询语言",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "关系模型与文档模型",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "NoSQL",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "对象-关系失配",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "多对一与多对多关系",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "关系数据库与文档数据库现状",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "数据查询语言",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "图数据模型",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "模型 1：属性图",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "语言 1：CYPHER",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "SQL 中的图查询",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "模型 2：三元存储",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "语言 2：SPARQL",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "图模型与网络模型的区别",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "语言 3：Datalog",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": true,
+      "text": "CREATE\n  (NAmerica:Location {name:'North America', type:'continent'}),\n  (USA:Location      {name:'United States', type:'country'}),\n  (Idaho:Location    {name:'Idaho',         type:'state'}),\n  (Lucy:Person       {name:'Lucy'}),\n  (Idaho) -[:WITHIN]-> (USA) -[:WITHIN]-> (NAmerica)\n  (Lucy)  -[:BORN_IN]-> (Idaho)"
+    },
+    {
+      "language": null,
+      "block": true,
+      "text": "MATCH\n  (person) -[:BORN_IN]-> () -[:WITHIN*0..]-> (us:Location {name:'United States'}),\n  (person) -[:LIVE_IN]-> () -[:WITHIN*0..]-> (eu:Location {name:'Europe'})\nRETURN person.name"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WITHIN*0.."
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WITH RECURSIVE"
+    },
+    {
+      "language": "sql",
+      "block": true,
+      "text": "WITH RECURSIVE\n\nin_europe(vertex_id) AS (\n  SELECT vertex_id FROM vertices WHERE properties->>'name' = 'Europe'\n\n  UNION\n\n  SELECT edges.tail_vertex\n  FROM edges JOIN in_europe\n  ON edges.head_vertex = in_europe.vertex_id\n  WHERE edges.label = 'within'\n)"
+    },
+    {
+      "language": "sql",
+      "block": true,
+      "text": "_:namerica a      :Location\n_:namerica :name  \"North America\"\n_:namerica :type  \"continent\"\n_:usa      a      :Location\n_:usa      :name  \"United States\"\n_:usa      :type  \"country\"\n_:usa      :witin :namerica"
+    },
+    {
+      "language": "sql",
+      "block": true,
+      "text": "SELECT ?personName WHERE {\n  ?person :name ?personName.\n  ?person :bornIn / :within* / :name \"United States\".\n  ?person :liveIn / :within* / :name \"Europe\"\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ":within*"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-[:WITHIN*0..]->"
+    },
+    {
+      "language": "sql",
+      "block": true,
+      "text": "name(namerica, 'North America')\ntype(namerica, 'continent')\nname(usa,      'United States')\ntype(usa,      'country')\nwithin(usa, namerica)"
+    },
+    {
+      "language": "sql",
+      "block": true,
+      "text": "within_recursive(Location, name) :- name(Location, name).\nwithin_recursive(Location, name) :- within(Location, Via),\n                                    within_recursive(Via, Name).\nin_europe(Name, LivingIn) :- name(Person, Name),\n                             live_in(Person, LiveLoc),\n                             within_recursive(LiveLoc, LivingIn).\n?- live_in_europe(Who, 'Europe')"
+    }
+  ]
+}

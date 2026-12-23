@@ -1,0 +1,85 @@
+{
+  "path": "notes/intro-algo/5/index.html",
+  "type": "page",
+  "title": "5. Trie-Tree, Extending Data Structures",
+  "metadata": [
+    {
+      "title": "5. Trie-Tree, Extending Data Structures",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Trie 树（前缀树）",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "Huffman 编码",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "数据结构的扩展",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "动态顺序统计",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "区间树",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "size"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "size+1"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "size+1"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "size"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "size"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "max"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "max"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "max(x.int.high, x.left.max, x.right.max)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "max"
+    }
+  ]
+}

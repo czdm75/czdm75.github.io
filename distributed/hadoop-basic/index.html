@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hadoop Basic Concepts</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../distributed/hadoop-basic/index.html" aria-current="page">Hadoop Basic Concepts</a></li><li><a href="../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">Hadoop 基本概念</h2><h3 id="ssg-heading-2">HDFS</h3><h4 id="ssg-heading-3">功能特性</h4><p>向各种计算框架开放文件读写端口，适合大文件、一次写入多次读取的存储。</p><p>仅支持单线程 append 写，不支持随机多线程访问。</p><h4 id="ssg-heading-4">结构</h4><h5 id="ssg-heading-5">HDFS Client</h5><ul><li>与 NameNode 交互，获取文件 Block 所在结点等信息</li><li>切分文件为 Block</li><li>与 DataNode 交互，实际传输文件</li><li>其他管理 HDFS 的工作</li></ul><h5 id="ssg-heading-6">NameNode</h5><ul><li>作为集群的 Master，管理名称空间</li><li>管理 Block 的映射信息</li><li>配置副本策略</li><li>处理 Client 的读写请求</li></ul><p>NameNode 是整个 HDFS 最重要的部分，在 Hadoop 2.0 之后和 YARN 一起引入了 HA 架构，使得 Hadoop 可以用于在线应用。</p><h5 id="ssg-heading-7">DataNode</h5><ul><li>执行 NameNode 下达的操作</li><li>存储数据</li><li>执行读写</li></ul><h5 id="ssg-heading-8">SecondaryNameNode</h5><ul><li>定期将 <code>edits</code> 和 <code>fsimage</code> 合并</li><li>起到辅助恢复的作用，但并不是热备</li></ul><h4 id="ssg-heading-9">SecondaryNameNode 的作用</h4><p>SecondaryNameNode 能够保存 HDFS 的变化信息，在集群故障时辅助进行恢复工作。同时，也为 NameNode 分担了一小部分工作。其工作流程是基于变化的：</p><ol><li value="1">NameNode 维护两部分信息：<code>edits</code> 和 <code>fsimage</code>。一切新的修改都执行在 <code>edits</code> 上。因此，访问文件也是优先访问 <code>edits</code> 部分。</li><li value="2">当到达一定时间或 <code>edits</code> 达到一定大小（默认为 3600s 和 64MB）时，将二者共同传送给 SecondaryNameNode。然后，建立一个新的 <code>edits.new</code>，存储接下来文件系统的变化。</li><li value="3">SecondaryNameNode 接收到 <code>edits</code> 和 <code>fsimage</code> 后，将二者合并，成为一个新的文件系统快照。这个快照在集群故障时就可作为恢复依据。将合并后的新的文件快照 <code>fsimage.ckpt</code> 发回给 NameNode。</li><li value="4">NameNode 收到合并后的 <code>fsimage.ckpt</code> 后，将其作为新的 <code>fsimage</code> 使用，而在这段时间内存储文件系统变化的 <code>edits.new</code> 既可作为新的 <code>edits</code> 使用。</li></ol><p>通过这样的流程，SecondaryNameNode 将合并文件系统变化的工作接了过来，NameNode 只需要负责及时响应客户端的变化即可。</p><h4 id="ssg-heading-10">HDFS 的读写流程</h4><p>在读取文件时，客户端获取到 DFS 实例后，DFS 实例从 NameNode 通过 RPC 获取到一批 block 的位置，但并不一定是全部 block。这些 block 按照其所在的 DataNode 距离客户端从近到远的顺序排序。Client 依次串行地读取每一个 block，直到全部读完，再从 NameNode 获取下一批 block 的位置。这样，避免了文件较大时读取队列过长的情况。</p><p>在写入文件时，调用 DFS 实例的 <code>create</code> 方法，要求 NameNode 创建一个大小为 0 的文件。也就是说，HDFS 写入新文件的方式是先 touch 再 append。在创建时，NameNode 会检查是否有同名文件、目录权限等问题。</p><p>随后，Client 的 <code>DFSOutputStream</code> 将数据切分成 block 进入 <code>data queue</code> 队列，并向 NameNode 请求 3 个最合适的 DataNode（取决于副本策略）。此外，<code>DFSOutputStream</code> 还包含一个 <code>ack queue</code> 队列，用于等待 DataNode 的写入完成回复。只有在收到了来自 DataNode 的确认信息之后才会将 block 从 <code>data queue</code> 中移除。写入全部完成后，关闭流，通知元数据节点。</p><h4 id="ssg-heading-11">HDFS 的副本策略</h4><p>决定副本策略的权衡因素包括集群的可靠性以及读写带宽。默认副本因子为 3，要求同机架（rack）两份，其他机架一份。在 Client 需要读取文件时，选择距离最近的结点进行读取。</p><p>在 Hadoop 的安全模式下，会对所有的文件检查副本数量。</p><h3 id="ssg-heading-12">MapReduce</h3><p>适用于离线处理的，高容错（在一个节点上失败将会移到其他节点）的分布式计算框架</p><h4 id="ssg-heading-13">代码示例</h4><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">WordCount</span> {
+
+  <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">TokenizerMapper</span> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Mapper</span>&lt;<span style="color: #4b69c6">Object</span>, <span style="color: #4b69c6">Text</span>, <span style="color: #4b69c6">Text</span>, <span style="color: #4b69c6">IntWritable</span>> {
+    <span style="color: #d73948">private</span> <span style="color: #d73948">final</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">IntWritable</span> one <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">IntWritable</span>(<span style="color: #b60157">1</span>);
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">Text</span> word <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Text</span>();
+
+    <span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">map</span>(<span style="color: #4b69c6">Object</span> key, <span style="color: #4b69c6">Text</span> value, <span style="color: #4b69c6">Context</span> context
+                    ) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span>, <span style="color: #4b69c6">InterruptedException</span> {
+      <span style="color: #4b69c6">StringTokenizer</span> itr <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">StringTokenizer</span>(value.<span style="color: #4b69c6">toString</span>());
+      <span style="color: #d73948">while</span> (itr.<span style="color: #4b69c6">hasMoreTokens</span>()) {
+        word.<span style="color: #4b69c6">set</span>(itr.<span style="color: #4b69c6">nextToken</span>());
+        context.<span style="color: #4b69c6">write</span>(word, one);
+      }
+    }
+  }
+
+  <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">IntSumReducer</span> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Reducer</span>&lt;<span style="color: #4b69c6">Text</span>,<span style="color: #4b69c6">IntWritable</span>,<span style="color: #4b69c6">Text</span>,<span style="color: #4b69c6">IntWritable</span>> {
+    <span style="color: #d73948">private</span> <span style="color: #4b69c6">IntWritable</span> result <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">IntWritable</span>();
+
+    <span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">reduce</span>(<span style="color: #4b69c6">Text</span> key, <span style="color: #4b69c6">Iterable</span>&lt;<span style="color: #4b69c6">IntWritable</span>> values,
+                       <span style="color: #4b69c6">Context</span> context
+                       ) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span>, <span style="color: #4b69c6">InterruptedException</span> {
+      <span style="color: #d73948">int</span> sum <span style="color: #d73948">=</span> <span style="color: #b60157">0</span>;
+      <span style="color: #d73948">for</span> (<span style="color: #4b69c6">IntWritable</span> val <span style="color: #d73948">:</span> values) {
+        sum <span style="color: #d73948">+=</span> val.<span style="color: #4b69c6">get</span>();
+      }
+      result.<span style="color: #4b69c6">set</span>(sum);
+      context.<span style="color: #4b69c6">write</span>(key, result);
+    }
+  }
+
+  <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">main</span>(<span style="color: #4b69c6">String</span><span style="color: #d73948">[]</span> args) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">Exception</span> {
+    <span style="color: #4b69c6">Configuration</span> conf <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Configuration</span>();
+    <span style="color: #4b69c6">Job</span> job <span style="color: #d73948">=</span> <span style="color: #4b69c6">Job</span>.<span style="color: #4b69c6">getInstance</span>(conf, <span style="color: #198810">"</span><span style="color: #198810">word count</span><span style="color: #198810">"</span>);
+    job.<span style="color: #4b69c6">setJarByClass</span>(<span style="color: #4b69c6">WordCount</span>.<span style="color: #d73948">class</span>);
+    job.<span style="color: #4b69c6">setMapperClass</span>(<span style="color: #4b69c6">TokenizerMapper</span>.<span style="color: #d73948">class</span>);
+    job.<span style="color: #4b69c6">setCombinerClass</span>(<span style="color: #4b69c6">IntSumReducer</span>.<span style="color: #d73948">class</span>);
+    job.<span style="color: #4b69c6">setReducerClass</span>(<span style="color: #4b69c6">IntSumReducer</span>.<span style="color: #d73948">class</span>);
+    job.<span style="color: #4b69c6">setOutputKeyClass</span>(<span style="color: #4b69c6">Text</span>.<span style="color: #d73948">class</span>);
+    job.<span style="color: #4b69c6">setOutputValueClass</span>(<span style="color: #4b69c6">IntWritable</span>.<span style="color: #d73948">class</span>);
+    <span style="color: #4b69c6">FileInputFormat</span>.<span style="color: #4b69c6">addInputPath</span>(job, <span style="color: #d73948">new</span> <span style="color: #4b69c6">Path</span>(args[<span style="color: #b60157">0</span>]));
+    <span style="color: #4b69c6">FileOutputFormat</span>.<span style="color: #4b69c6">setOutputPath</span>(job, <span style="color: #d73948">new</span> <span style="color: #4b69c6">Path</span>(args[<span style="color: #b60157">1</span>]));
+    <span style="color: #4b69c6">System</span>.<span style="color: #4b69c6">exit</span>(job.<span style="color: #4b69c6">waitForCompletion</span>(<span style="color: #d73948">true</span>) <span style="color: #d73948">?</span> <span style="color: #b60157">0</span> <span style="color: #d73948">:</span> <span style="color: #b60157">1</span>);
+  }
+}</code></pre><h4 id="ssg-heading-14">MR 内部逻辑</h4><h5 id="ssg-heading-15">Map 阶段</h5><p>Map 阶段由 InputFormat、Mapper 和 Partitioner 三部分构成。</p><p>输入的每个 Split 交给一个 Mapper 进行处理。Split 与 HDFS 中 Block 的对应关系取决于 InputFormat 和压缩格式，通常为一对一。默认使用的是 <code>TextInputFormat</code>，其传递给 Mapper 的格式中，Key 为行的偏移量，Value 为行内容。</p><p>经过用户编写的 Map 逻辑后，数据根据 Key 由 Partitioner 分组选择不同的 Reduce 节点。默认方法是进行 Hash 取模，模数即为 Reduce 节点的数量。因此，相同的 Key 将会被分配到同一个 Reduce 节点。</p><p>在 Partitioner 之前，可以使用 Combiner 将数据进行合并。例如，在 wordcount 程序中，可以先使用 Combiner 将相同 Key 的数据计算出来。那么，Partitioner 输出的数据就将不再形如 <code>&lt;k1,1> &lt;k1,1> &lt;k2,1></code>，而是经过 Combiner 计算变成 <code>&lt;k1,2> &lt;k2,1></code>。相当于进行了局部的 Reduce 操作。因此，这个参数在很多时候（比如上面的例子）可以直接使用 Reducer，即使不传入也不会对结果有影响。</p><h5 id="ssg-heading-16">Reduce 阶段</h5><p>Reduce 阶段由 Shuffle、Sort、Reducer、OutputFormat 四个部分构成。</p><p>在 Shuffle 部分，数据从 Mapper 拷贝到 Reduce 节点，具体拷贝哪一个由前面的 Partitioner 决定。拷贝之后，在 Reduce 节点本地进行 Sort，将相同的 Key 排列到一起以供 Reduce 使用。</p><p>Reducer 将数据处理完成后，根据 OutputFormat 输出到磁盘。默认为 <code>TextOutputFormat</code>。</p><h5 id="ssg-heading-17">Shuffle 阶段的具体细节</h5><p>在 Mapper 处理完成后，数据并不是直接进入磁盘，而是先储存在内存中的 buffer 中。buffer 是一个环形缓冲区，其大小由 <code>io.sort.mb</code> 属性控制，阈值由 <code>io.sort.spill.percent</code> 控制，默认为 100M 和 80%。缓冲区达到阈值后，将缓冲区内的内容进行 Partition，合并写入磁盘。</p><p>这样，一次缓冲区满的 80 MB 数据将被按 key 排列写入，每一片最终进入一个 Reducer。</p><h4 id="ssg-heading-18">Hadoop 序列化</h4><p>Java 的序列化比较复杂，而我们在 Hadoop 中需要的序列化只要把必须的数据依次序列化即可，可以更加紧凑。在集群间进行通讯和 RPC 时，需要进行大量的序列化和反序列化操作。</p><p>Hadoop 为 Java 的八种基本类型准备了对应的 <code>Writable</code> 类。其中，Boolean 的实现使用了一个字节来存储。另一种常用的序列化类型是 <code>Text</code>。默认使用 UTF-8 编码。</p><pre><code data-lang="java"><span style="color: #4b69c6">Text</span> text <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">Text</span>(<span style="color: #198810">"</span><span style="color: #198810">xxx</span><span style="color: #198810">"</span>);
+text.<span style="color: #4b69c6">set</span>(<span style="color: #198810">"</span><span style="color: #198810">xxx</span><span style="color: #198810">"</span>);
+text.<span style="color: #4b69c6">set</span>(<span style="color: #198810">"</span><span style="color: #198810">"</span>.<span style="color: #4b69c6">toByteArray</span>());</code></pre><p>所有的序列化类型都要实现 <code>WritableComparable</code> 接口。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">interface</span> <span style="color: #4b69c6">Writable</span> {
+  <span style="color: #d73948">void</span> <span style="color: #4b69c6">write</span>(<span style="color: #4b69c6">DataOutput</span> out) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span>;
+  <span style="color: #d73948">void</span> <span style="color: #4b69c6">readFields</span>(<span style="color: #4b69c6">DataInput</span> in) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span>;
+}
+
+<span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">IntWritable</span> <span style="color: #d73948">implements</span> <span style="color: #8b41b1">WritableComparable</span>&lt;<span style="color: #4b69c6">IntWritable</span>> {
+  <span style="color: #d73948">private</span> <span style="color: #d73948">int</span> value;
+  <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">  </span><span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">readFields</span>(<span style="color: #4b69c6">DataInput</span> in) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span> {
+    value <span style="color: #d73948">=</span> in.<span style="color: #4b69c6">readInt</span>();
+  }
+  <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">  </span><span style="color: #d73948">public</span> <span style="color: #d73948">void</span> <span style="color: #4b69c6">write</span>(<span style="color: #4b69c6">DataOutput</span> out) <span style="color: #d73948">throws</span> <span style="color: #4b69c6">IOException</span> {
+    out.<span style="color: #4b69c6">writeInt</span>(value);
+  }
+  <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">  </span><span style="color: #d73948">public</span> <span style="color: #d73948">int</span> <span style="color: #4b69c6">compareTo</span>(<span style="color: #4b69c6">IntWritable</span> o) {
+    <span style="color: #d73948">int</span> thisValue <span style="color: #d73948">=</span> <span style="color: #d73948">this</span>.value;
+    <span style="color: #d73948">int</span> thatValue <span style="color: #d73948">=</span> o.value;
+    <span style="color: #d73948">return</span> (thisValue<span style="color: #d73948">&lt;</span>thatValue <span style="color: #d73948">?</span> <span style="color: #d73948">-</span><span style="color: #b60157">1</span> <span style="color: #d73948">:</span>
+            (thisValue<span style="color: #d73948">==</span>thatValue <span style="color: #d73948">?</span> <span style="color: #b60157">0</span> <span style="color: #d73948">:</span> <span style="color: #b60157">1</span>));
+  }
+}</code></pre><h3 id="ssg-heading-19">MR 的可插拔（pluggable）组件</h3><h4 id="ssg-heading-20">IO Format</h4><table><thead><tr><th>IO Format</th><th>Key</th><th>Value</th><th>备注</th></tr></thead><tbody><tr><td><code>TextInputFormat</code></td><td>字节偏移量</td><td>行内容</td><td></td></tr><tr><td><code>KeyvalueInputFormat</code></td><td>行前半</td><td>行后半</td><td>默认以制表符分割，可自定义</td></tr><tr><td><code>NLineInputFormat</code></td><td>字节偏移量</td><td>行内容</td><td>每个 Mapper 固定收到 N 行</td></tr><tr><td><code>SequenceInputFormat</code></td><td>自定义</td><td>自定义</td><td>读取 Hadoop Sequence 文件</td></tr><tr><td><code>TextOutputFormat</code></td><td>key</td><td>value</td><td>输出结果类似 <code>KeyValueInputFormat</code> 输入格式</td></tr><tr><td><code>SequenceFileOutputFormat</code></td><td></td><td></td><td></td></tr></tbody></table><h4 id="ssg-heading-21">多输入 / 输出</h4><pre><code data-lang="java"><span style="color: #4b69c6">MultipleInputs</span>.<span style="color: #4b69c6">addInputPath</span>(
+    job,
+    aInputPath,
+    <span style="color: #4b69c6">TextInputFormat</span>.<span style="color: #d73948">class</span>,
+    <span style="color: #4b69c6">ADataMapper</span>.<span style="color: #d73948">class</span>
+);
+<span style="color: #4b69c6">MultipleInputs</span>.<span style="color: #4b69c6">addInputPath</span>(
+    job,
+    bInputPath,
+    <span style="color: #4b69c6">TextInputFormat</span>.<span style="color: #d73948">class</span>,
+    <span style="color: #4b69c6">BDataMapper</span>.<span style="color: #d73948">class</span>
+);
+<span style="color: #4b69c6">MultipleOutputs</span>.<span style="color: #4b69c6">addNamedOutput</span>(
+    job,
+    <span style="color: #198810">"</span><span style="color: #198810">text</span><span style="color: #198810">"</span>,
+    <span style="color: #4b69c6">TextOutputFormat</span>.<span style="color: #d73948">class</span>,
+    <span style="color: #4b69c6">LongWritable</span>.<span style="color: #d73948">class</span>,
+    <span style="color: #4b69c6">Text</span>.<span style="color: #d73948">class</span>
+);</code></pre><h4 id="ssg-heading-22">Combiner</h4><p>Combiner 可以减少 Map Task 的磁盘 IO 与 Shuffle 的网络 IO。通常可以和 Reducer 使用同一个类。</p><pre><code data-lang="java">job.<span style="color: #4b69c6">setCombinerClass</span>(<span style="color: #4b69c6">IntSumReducer</span>.<span style="color: #d73948">class</span>);</code></pre><h4 id="ssg-heading-23">Partitioner</h4><p>Partitioner 的作用是为相同的 key 分配相同的 Reducer。默认的实现是 <code>hash(key) mod R</code>，R 为 Reducer 的数量。自定义 Partitioner，需要继承 Partitioner 类并重写 <code>getPartition</code> 方法：</p><pre><code data-lang="java"><span style="color: #d73948">class</span> <span style="color: #4b69c6">MyPartitioner</span>&lt;K, V> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Partitioner</span>&lt;<span style="color: #4b69c6">K</span>, <span style="color: #4b69c6">V</span>> {
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #d73948">int</span> <span style="color: #4b69c6">getPartition</span>(<span style="color: #4b69c6">K</span> key, <span style="color: #4b69c6">V</span> value, <span style="color: #d73948">int</span> numPartitions) {
+        <span style="color: #d73948">return</span> key.<span style="color: #4b69c6">hashCode</span>() <span style="color: #d73948">%</span> numPartitions;
+    }
+}</code></pre><p>需要注意的是，如果只有一个 Reduce Task，MR 会直接进行分配，不会执行我们自定义的 Partitioner。可以使用 <code>job.setNumReduceTasks(number);</code> 设置。</p><p>考虑一个全局排序的场景。默认的 <code>HashPartitioner</code> 不能保证 Reducer 之间的有序性，因此我们需要自定义 Partitioner。Hadoop 库中的 <code>TotalOrderPartitioner</code> 使用了前缀树来处理这个问题。</p><h3 id="ssg-heading-24">YARN</h3><p>YARN 将原本 JobTracker 的任务划分为 ResourceManager 和 ApplicationManager 两部分，再统一到 YARN 中，将资源分配和任务调配统一起来。MapReduce 任务将直接部署到 YARN 上，资源的表示方法也从 slot 变成了直接的 RAM 和 CPU。</p><h4 id="ssg-heading-25">YARN 的组成</h4><ul><li>ResourceManager 处理请求，启动 AM，监控 NM 与 AM，进行资源调度。</li><li>NodeManager 管理单个结点的资源，处理 RM 和 AM 发来的命令。</li><li>ApplicationMaster 负责单个任务的监控、调度以及向 RM 申请资源。</li><li>Container 封装运算资源</li></ul><p>总的来看，用户将任务提交给 ResourceManager，RM 为每个具体的应用程序在某个结点上启动一个 ApplicationMaster。这时 RM 只分配了 AM 所需的资源。AM 启动后，再根据任务的情况向 RM 请求任务执行所需的资源，并与 NodeManager 通信进行计算。计算完成后，AM 向 RM 注销，表示完成任务。</p><p>Container 的作用出现在 AM 向 RM 需求分配资源时。AM 向 RM 发送的数据包括优先级、需要的 RAM、CPU 以及是否接受跨机架等信息。当然，YARN 默认会尽量在同一个机架上完成任务。然后，RM 向 AM 返回一个 Container指示了分配到的资源所在位置等信息。也就是说，一个 Container 封装了一个节点上一定量计算资源的信息。然后，AM 将计算任务与 Container 的信息一同发送给 NodeManager 进行计算。</p><h4 id="ssg-heading-26">YARN 的容错</h4><p>在整个任务过程中，AM 和 NM 都要不停地发送心跳信息。如果 AM 出现问题，RM 可以直接启动另一个 AM。如果 NM 出现问题或者任务失败频率较高，则AM 可以将任务转移到其他结点。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 Hadoop 基本概念">■</a><a class="toc-label" href="#ssg-heading-1">Hadoop 基本概念</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 HDFS">■</a><a class="toc-label" href="#ssg-heading-2">HDFS</a><ul>
+<li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 功能特性">■</a><a class="toc-label" href="#ssg-heading-3">功能特性</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 结构">■</a><a class="toc-label" href="#ssg-heading-4">结构</a><ul>
+<li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 HDFS Client">■</a><a class="toc-label" href="#ssg-heading-5">HDFS Client</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 NameNode">■</a><a class="toc-label" href="#ssg-heading-6">NameNode</a>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 DataNode">■</a><a class="toc-label" href="#ssg-heading-7">DataNode</a>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 SecondaryNameNode">■</a><a class="toc-label" href="#ssg-heading-8">SecondaryNameNode</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 SecondaryNameNode 的作用">■</a><a class="toc-label" href="#ssg-heading-9">SecondaryNameNode 的作用</a>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 HDFS 的读写流程">■</a><a class="toc-label" href="#ssg-heading-10">HDFS 的读写流程</a>
+</li><li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 HDFS 的副本策略">■</a><a class="toc-label" href="#ssg-heading-11">HDFS 的副本策略</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 MapReduce">■</a><a class="toc-label" href="#ssg-heading-12">MapReduce</a><ul>
+<li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 代码示例">■</a><a class="toc-label" href="#ssg-heading-13">代码示例</a>
+</li><li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 MR 内部逻辑">■</a><a class="toc-label" href="#ssg-heading-14">MR 内部逻辑</a><ul>
+<li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 Map 阶段">■</a><a class="toc-label" href="#ssg-heading-15">Map 阶段</a>
+</li><li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 Reduce 阶段">■</a><a class="toc-label" href="#ssg-heading-16">Reduce 阶段</a>
+</li><li><a class="bullet" href="#ssg-heading-17" aria-label="跳转到 Shuffle 阶段的具体细节">■</a><a class="toc-label" href="#ssg-heading-17">Shuffle 阶段的具体细节</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-18" aria-label="跳转到 Hadoop 序列化">■</a><a class="toc-label" href="#ssg-heading-18">Hadoop 序列化</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-19" aria-label="跳转到 MR 的可插拔（pluggable）组件">■</a><a class="toc-label" href="#ssg-heading-19">MR 的可插拔（pluggable）组件</a><ul>
+<li><a class="bullet" href="#ssg-heading-20" aria-label="跳转到 IO Format">■</a><a class="toc-label" href="#ssg-heading-20">IO Format</a>
+</li><li><a class="bullet" href="#ssg-heading-21" aria-label="跳转到 多输入 / 输出">■</a><a class="toc-label" href="#ssg-heading-21">多输入 / 输出</a>
+</li><li><a class="bullet" href="#ssg-heading-22" aria-label="跳转到 Combiner">■</a><a class="toc-label" href="#ssg-heading-22">Combiner</a>
+</li><li><a class="bullet" href="#ssg-heading-23" aria-label="跳转到 Partitioner">■</a><a class="toc-label" href="#ssg-heading-23">Partitioner</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-24" aria-label="跳转到 YARN">■</a><a class="toc-label" href="#ssg-heading-24">YARN</a><ul>
+<li><a class="bullet" href="#ssg-heading-25" aria-label="跳转到 YARN 的组成">■</a><a class="toc-label" href="#ssg-heading-25">YARN 的组成</a>
+</li><li><a class="bullet" href="#ssg-heading-26" aria-label="跳转到 YARN 的容错">■</a><a class="toc-label" href="#ssg-heading-26">YARN 的容错</a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

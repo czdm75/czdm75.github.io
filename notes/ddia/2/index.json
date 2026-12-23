@@ -1,0 +1,185 @@
+{
+  "path": "notes/ddia/2/index.html",
+  "type": "page",
+  "title": "2. Storage, Query, Encoding",
+  "metadata": [
+    {
+      "title": "2. Storage, Query, Encoding",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "数据存储与检索",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "数据结构",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "哈希索引",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "SSTable 和 LSM-Tree",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "B 树",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "B 树和 LSM 树对比",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "其他索引",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "聚集索引",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "多列索引",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "全文搜索和模糊索引",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "在内存中保存所有内容",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "事务处理与分析处理",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "星型模式 / 维度建模 / 雪花模式",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "列存",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "列压缩",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "内存带宽和矢量化",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "列存与排序",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "列存的写操作",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "聚合：数据 CUBE 与物化视图",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "数据编码与演化",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "数据编码格式",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Language-Specific formats",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "JSON、XML、CSV 与其二进制变体",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Thrift 与 ProtoBuf",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Avro",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "动态模式 / 模式的优点",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "数据流格式",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "通过数据库",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "通过 REST / RPC",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "通过消息队列",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "IN (a, b, c)"
+    },
+    {
+      "language": "json",
+      "block": true,
+      "text": "{\n    \"type\" : \"record\",\n    \"name\" : \"userInfo\",\n    \"namespace\" : \"my.example\",\n    \"fields\" : [{\"name\" : \"username\",\n                \"type\" : \"string\",\n                \"default\" : \"NONE\"},\n\n                {\"name\" : \"age\",\n                \"type\" : \"int\",\n                \"default\" : -1},\n\n                {\"name\" : \"state_province\",\n                \"type\" : \"string\",\n                \"default\" : \"NONE\"},\n\n                {\"name\" : \"country\",\n                \"type\" : \"string\",\n                \"default\" : \"NONE\"},\n\n                {\"name\" : \"zip\",\n                \"type\" : \"string\",\n                \"default\" : \"NONE\"}]\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "union{null, long}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ws-"
+    }
+  ]
+}

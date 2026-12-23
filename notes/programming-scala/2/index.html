@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2. Functions</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html" aria-current="page">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">函数和闭包</h2><h3 id="ssg-heading-2">局部函数</h3><p>通常，对于小的 “工具函数”，我们会使用私有函数来处理：</p><pre><code data-lang="scala"><span style="color: #d73948">object</span><span style="color: #4b69c6"> Util</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">a</span>(): <span style="color: #d73948">Unit</span> <span style="color: #d73948">=</span> {
+    <span style="color: #d73948">val</span> a <span style="color: #d73948">=</span> <span style="color: #b60157">1</span>;
+    <span style="color: #74747c">//</span><span style="color: #74747c"> sth</span>
+    b(a)
+  }
+
+  <span style="color: #d73948">private</span> <span style="color: #d73948">def</span> <span style="color: #4b69c6">b</span>(i: <span style="color: #d73948">Int</span>): <span style="color: #d73948">Unit</span> {
+    <span style="color: #74747c">//</span><span style="color: #74747c"> do sth</span>
+    print(i)
+  }
+}</code></pre><p>通过私有函数，我们避免了 <code>b</code> 函数对整个 <code>Util</code> 对象的调用者的污染。不过，对于 <code>Util</code> 本身的编写者来说，如果 <code>b</code> 函数没有别的用处，仍然有些污染视线。因此，可以：</p><pre><code data-lang="scala"><span style="color: #d73948">object</span><span style="color: #4b69c6"> Util</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">a</span>(): <span style="color: #d73948">Unit</span> <span style="color: #d73948">=</span> {
+    <span style="color: #d73948">val</span> a <span style="color: #d73948">=</span> <span style="color: #b60157">1</span>;
+    <span style="color: #74747c">//</span><span style="color: #74747c"> do sth</span>
+
+    <span style="color: #d73948">def</span> <span style="color: #4b69c6">b</span>(): <span style="color: #d73948">Unit</span> <span style="color: #d73948">=</span> {
+      <span style="color: #74747c">//</span><span style="color: #74747c"> do sth</span>
+      print(a)
+    }
+
+    b()
+  }
+}</code></pre><p>与上面的实现的区别是，因为作用域共享，我们无需为 <code>b</code> 设定参数，它可以直接访问外面的 <code>a</code> 变量。</p><h3 id="ssg-heading-3">简化函数字面量</h3><pre><code data-lang="scala">(x: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=></span> x+<span style="color: #b60157">1</span>  <span style="color: #74747c">//</span><span style="color: #74747c"> Int => Int</span>
+
+<span style="color: #74747c">//</span><span style="color: #74747c">因为前面的对象是 List[Int], x 的类型被推断为 Int</span>
+(<span style="color: #b60157">1</span> :: <span style="color: #b60157">2</span> :: <span style="color: #4b69c6">Nil</span>).filter(x <span style="color: #d73948">=></span> x > <span style="color: #b60157">1</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> List[Int] = List(2)</span>
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> 常见的 PlaceHolder 语法</span>
+(<span style="color: #b60157">1</span>::<span style="color: #b60157">2</span>::<span style="color: #4b69c6">Nil</span>).filter(<span style="color: #d73948">_</span> > <span style="color: #b60157">1</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> List[Int] = List(2)</span>
+<span style="color: #d73948">val</span> f <span style="color: #d73948">=</span> (<span style="color: #d73948">_</span>: <span style="color: #d73948">Int</span>) + (<span style="color: #d73948">_</span>: <span style="color: #d73948">Int</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> (Int, Int) => Int</span></code></pre><p>显然，在 <code>_+_</code> 这种语法中，每个参数只能出现一次。</p><h3 id="ssg-heading-4">部分应用函数 Partially Applied Function</h3><p>下划线也可以用来一次代替多个参数：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">sum</span>(a: <span style="color: #d73948">Int</span>, b: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=</span> a + b;
+<span style="color: #d73948">val</span> f <span style="color: #d73948">=</span> sum <span style="color: #d73948">_</span>
+f(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>)</code></pre><p>这时，实际上我们就定义了一个部分应用函数（虽然这里并不“部分”）。总之，部分应用函数意味着你并不提供所有的参数，而是提供几个，或者不提供参数（如上）。上面的 <code>sum</code> 函数也可以被这样使用：</p><pre><code data-lang="scala"><span style="color: #d73948">val</span> plus3 <span style="color: #d73948">=</span> sum(<span style="color: #b60157">3</span>, <span style="color: #d73948">_</span>: <span style="color: #d73948">Int</span>)
+plus3(<span style="color: #b60157">4</span>)</code></pre><p>进一步，如果我们在不提供任何参数的情况下再去掉下划线，就得到了：</p><pre><code data-lang="scala"><span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>).foreach(println)</code></pre><p>这就相当于我们直接把函数 <code>println</code> 传入。</p><p>不过，这种省略下划线的形式要求 <code>foreach</code> 的参数本来就是一个函数类型。考虑这样的情况：</p><pre><code data-lang="scala"><span style="color: #4b69c6">List</span>(<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #b60157">3</span>), <span style="color: #4b69c6">List</span>(<span style="color: #b60157">4</span>, <span style="color: #b60157">5</span>, <span style="color: #b60157">6</span>)).map(<span style="color: #d73948">_</span>.tail)
+<span style="color: #4b69c6">List</span>(<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #b60157">3</span>), <span style="color: #4b69c6">List</span>(<span style="color: #b60157">4</span>, <span style="color: #b60157">5</span>, <span style="color: #b60157">6</span>)).map(<span style="color: #d73948">_</span>.drop(<span style="color: #b60157">1</span>))
+<span style="color: #4b69c6">List</span>(<span style="color: #4b69c6">List</span>(<span style="color: #b60157">1</span>, <span style="color: #b60157">2</span>, <span style="color: #b60157">3</span>), <span style="color: #4b69c6">List</span>(<span style="color: #b60157">4</span>, <span style="color: #b60157">5</span>, <span style="color: #b60157">6</span>)).map(<span style="color: #d73948">_</span>.drop)
+<span style="color: #74747c">//</span><span style="color: #74747c"> error: missing argument list for method drop in class List</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> Unapplied methods are only converted to functions when a function type is expected.</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> You can make this conversion explicit by writing `drop _` or `drop(_)` instead of `drop`.</span></code></pre><p>在“纯函数式语言”，如 ML 和 Haskell 中，或者 Python 这样追求简单和统一的语言中，第三种写法通常是有效的。不过，这样做的结果通常只是打印出一串 <code>&lt;function></code>，这是 <code>drop</code> 这个函数对象的类型。正因为这个原因，所以有：</p><pre><code data-lang="scala">sum
+<span style="color: #74747c">//</span><span style="color: #74747c"> error: missing argument list for method sum</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> Unapplied methods are only converted to functions when a function type is expected.</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> You can make this conversion explicit by writing `sum _` or `sum(_,_)` instead of `sum`.</span>
+<span style="color: #74747c">//</span><span style="color: #74747c">   sum</span>
+<span style="color: #74747c">//</span><span style="color: #74747c">   ^</span>
+sum <span style="color: #d73948">_</span>  <span style="color: #74747c">//</span><span style="color: #74747c"> (Int, Int) => Int</span></code></pre><h3 id="ssg-heading-5">闭包 Closure</h3><pre><code data-lang="scala"><span style="color: #d73948">var</span> c <span style="color: #d73948">=</span> <span style="color: #b60157">1</span>;
+<span style="color: #d73948">val</span> f <span style="color: #d73948">=</span> (x: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=></span> x + c
+f(<span style="color: #b60157">1</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> 2</span>
+
+c <span style="color: #d73948">=</span> <span style="color: #b60157">2</span>
+f(<span style="color: #b60157">1</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> 3</span></code></pre><p>与 Java 8 不同，Scala 允许函数访问外部的可变的变量，这也带来了一些复杂的问题，例如：</p><pre><code data-lang="scala"><span style="color: #d73948">val</span> more <span style="color: #d73948">=</span> <span style="color: #b60157">3</span>  <span style="color: #74747c">//</span><span style="color: #74747c"> won't be used</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">f</span>(x: <span style="color: #d73948">Int</span>): <span style="color: #d73948">Int</span> <span style="color: #d73948">=></span> <span style="color: #d73948">Int</span> <span style="color: #d73948">=</span> {
+  <span style="color: #d73948">val</span> more <span style="color: #d73948">=</span> <span style="color: #b60157">1</span>
+  (y: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=></span> y + x + more
+}
+<span style="color: #d73948">val</span> fun <span style="color: #d73948">=</span> f(<span style="color: #b60157">2</span>)
+fun(<span style="color: #b60157">3</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> 6</span></code></pre><p>这个例子有点复杂，其核心内容是，函数 <code>f</code> 中的变量 <code>x</code> 和 <code>more</code> 在调用 <code>fun</code> 时都已经离开了作用域，因为 <code>f</code> 函数已经返回。好在，Scala 帮助我们在闭包里保留了正确的值。</p><h3 id="ssg-heading-6">变长参数，命名参数，默认参数</h3><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">print</span>(args: <span style="color: #4b69c6">String</span><span style="color: #d73948">*</span>) <span style="color: #d73948">=</span> args.foreach(println)
+print(<span style="color: #198810">"</span><span style="color: #198810">abc</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">bcd</span><span style="color: #198810">"</span>)
+print(<span style="color: #4b69c6">Array</span>(<span style="color: #198810">"</span><span style="color: #198810">abc</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">bcd</span><span style="color: #198810">"</span>))
+<span style="color: #74747c">//</span><span style="color: #74747c"> error: type mismatch;</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> found   : Array[String]</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> required: String</span>
+<span style="color: #74747c">//</span><span style="color: #74747c">   print(Array("abc", "bcd"))</span>
+<span style="color: #74747c">//</span><span style="color: #74747c">                  ^</span>
+print(<span style="color: #4b69c6">Array</span>(<span style="color: #198810">"</span><span style="color: #198810">abc</span><span style="color: #198810">"</span>, <span style="color: #198810">"</span><span style="color: #198810">bcd</span><span style="color: #198810">"</span>): <span style="color: #d73948">_*</span>)</code></pre><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">sum</span>(a: <span style="color: #d73948">Int</span>, b: <span style="color: #d73948">Int</span> <span style="color: #d73948">=</span> <span style="color: #b60157">3</span>, c: <span style="color: #d73948">Int</span> <span style="color: #d73948">=</span> <span style="color: #b60157">4</span>) <span style="color: #d73948">=</span> a+b+c
+sum(<span style="color: #b60157">1</span>, c <span style="color: #d73948">=</span> <span style="color: #b60157">5</span>)</code></pre><h3 id="ssg-heading-7">尾递归</h3><p>Scala 会把尾递归优化为一个跳回函数开头的指令。例如，下面两种写法是等价的：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">find5</span>(num: <span style="color: #d73948">Int</span>): <span style="color: #d73948">Int</span> <span style="color: #d73948">=</span> {
+    <span style="color: #d73948">var</span> n <span style="color: #d73948">=</span> num
+    <span style="color: #d73948">while</span> (num <span style="color: #d73948">!=</span> <span style="color: #b60157">5</span>) n++
+}
+
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">find5</span>(num: <span style="color: #d73948">Int</span>): <span style="color: #d73948">Int</span> <span style="color: #d73948">=</span> <span style="color: #d73948">if</span> num <span style="color: #d73948">!=</span> <span style="color: #b60157">5</span> find5(n+<span style="color: #b60157">1</span>) <span style="color: #d73948">else</span> num</code></pre><p>这样，尾递归在内存和CPU的代价上都和循环一样，却避免了 <code>var</code> 的出现。不过，这样做会让 debug 时的堆栈看起来不太一样。可以使用 <code>-g:notailcalls</code> 来关闭尾递归。</p><p>限于 JVM 的能力，Scala 进行的尾递归比较有限，并没有对间接的尾递归进行优化。例如两个函数交替调用的情况：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">isEven</span>(x: <span style="color: #d73948">Int</span>): <span style="color: #d73948">Boolean</span> <span style="color: #d73948">=</span> <span style="color: #d73948">if</span> (x <span style="color: #d73948">==</span> <span style="color: #b60157">0</span>) <span style="color: #d73948">true</span> <span style="color: #d73948">else</span> isOdd(x - <span style="color: #b60157">1</span>)
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">isOdd</span>(x: <span style="color: #d73948">Int</span>): <span style="color: #d73948">Boolean</span> <span style="color: #d73948">=</span> <span style="color: #d73948">if</span> (x <span style="color: #d73948">==</span> <span style="color: #b60157">0</span>) <span style="color: #d73948">false</span> <span style="color: #d73948">else</span> isEven(x - <span style="color: #b60157">1</span>)</code></pre><h3 id="ssg-heading-8">柯里化 Currying</h3><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">oldSum</span>(x: <span style="color: #d73948">Int</span>, y: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=</span> x + y
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">sum</span>(x: <span style="color: #d73948">Int</span>)(y: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=</span> x + y
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">curried</span>(x: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=</span> {
+  (y: <span style="color: #d73948">Int</span>) <span style="color: #d73948">=></span> x + y
+}
+<span style="color: #d73948">val</span> f <span style="color: #d73948">=</span> curried(<span style="color: #b60157">1</span>)
+<span style="color: #d73948">val</span> plusOne <span style="color: #d73948">=</span> sum(<span style="color: #b60157">1</span>) <span style="color: #d73948">_</span>
+
+f(<span style="color: #b60157">2</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> 3</span>
+plusOne(<span style="color: #b60157">2</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> 3</span></code></pre><p>在 <code>curried</code> 函数的定义中，为了视觉上更加清楚，加上了大括号。</p><h2 id="ssg-heading-9">控制抽象</h2><h3 id="ssg-heading-10">减少代码重复</h3><p>上一章的内容，有些让人觉得 Scala 中传递函数略显麻烦，但接下来我们就能看到这样做的好处。在 Python 这类动态语言中，我们常常会将一个函数作为参数传入，以便复用代码。作为静态语言，Scala 不能随意把函数直接传入，而是通过上一章的那些隐式转换达到同样的效果。在 Python 中，我们可能会这样做：</p><pre><code data-lang="python"><span style="color: #d73948">def</span> <span style="color: #4b69c6">files_maching</span>(query, method):
+    <span style="color: #d73948">for</span> f <span style="color: #d73948">in</span> <span style="color: #4b69c6">get_files</span>():
+        <span style="color: #d73948">if</span> <span style="color: #4b69c6">method</span>(f.get_name, query):
+            <span style="color: #d73948">yield</span> f</code></pre><p>这里的 <code>method</code> 可以是字符串的 <code>contain</code> <code>regex_match</code> 之类的函数。总之，到了 Scala，我们通常会这样做：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">filesMatching</span>(query: <span style="color: #4b69c6">String</span>, matcher: (<span style="color: #4b69c6">String</span>, <span style="color: #4b69c6">String</span>) <span style="color: #d73948">=></span> <span style="color: #d73948">Boolean</span>) <span style="color: #d73948">=</span> {
+  <span style="color: #d73948">for</span> (file <span style="color: #d73948">&lt;-</span> files; <span style="color: #d73948">if</span> matcher(file.getName, query))
+    <span style="color: #d73948">yield</span> file
+}
+
+<span style="color: #74747c">//</span><span style="color: #74747c"> caller</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">filesEnding</span>(query: <span style="color: #4b69c6">String</span>) <span style="color: #d73948">=</span> filesMatching(query, <span style="color: #d73948">_</span>.endsWith(<span style="color: #d73948">_</span>))
+<span style="color: #74747c">//</span><span style="color: #74747c"> '''_.endsWith(_)''' is equivalent with</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> '''(fileName: String, query: String) => filename.endsWith(query)'''</span></code></pre><p>仔细观察一下的话，我们还可以进一步简化：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">filesMatching</span>(matcher: <span style="color: #4b69c6">String</span> <span style="color: #d73948">=></span> <span style="color: #d73948">Boolean</span>) <span style="color: #d73948">=</span> {
+  <span style="color: #d73948">for</span> (file <span style="color: #d73948">&lt;-</span> files; <span style="color: #d73948">if</span> matcher(file)) <span style="color: #d73948">yield</span> file
+}
+
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">filesEnding</span>(query: <span style="color: #4b69c6">String</span>) <span style="color: #d73948">=</span> filesMatching(<span style="color: #d73948">_</span>.endsWith(query))
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">filesContaining</span>(query: <span style="color: #4b69c6">String</span>) <span style="color: #d73948">=</span> filesMathcing(<span style="color: #d73948">_</span>.contains(query))</code></pre><p>这类高阶函数在 Scala 类库中的应用，比如 <code>List</code> 类型的 <code>exists</code> 方法：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">containsOdd</span>(nums: <span style="color: #4b69c6">List</span>[<span style="color: #d73948">Int</span>]) <span style="color: #d73948">=</span> nums.exists(<span style="color: #d73948">_</span> % <span style="color: #b60157">2</span> <span style="color: #d73948">==</span> <span style="color: #b60157">1</span>)
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">containsNeg</span>(nums: <span style="color: #4b69c6">List</span>[<span style="color: #d73948">Int</span>]) <span style="color: #d73948">=</span> nums.exists(<span style="color: #d73948">_</span> &lt; <span style="color: #b60157">0</span>)</code></pre><h3 id="ssg-heading-11">柯里化</h3><p>现在我们可以回头再看看柯里化了。柯里化常被用在与高阶函数相关的场景，使我们自己创建的函数看起来就像语言提供的特性一样。对上面的例子来说，<code>filesMatching</code> 函数还能够明显地看出我们编写的影子，<code>filesEnding</code> 函数使用起来就非常简单了。也就是说，柯里化通过将部分参数预先定义，让我们的 API 看起来更加简洁。对于 Haskell 这样每一个函数只允许一个参数的语言来说，几乎所有的函数都是柯里化的。</p><h3 id="ssg-heading-12">编写控制结构 &amp; 传名参数（by-name parameter）</h3><p>先来考虑一个简单的情况，下面这个结构连续执行一个操作两次：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">twice</span>(op: <span style="color: #d73948">Double</span> <span style="color: #d73948">=></span> <span style="color: #d73948">Double</span>, x: <span style="color: #d73948">Double</span>) <span style="color: #d73948">=</span> op(op(x))
+twice(<span style="color: #d73948">_</span> + <span style="color: #b60157">1</span>, <span style="color: #b60157">5</span>)  <span style="color: #74747c">//</span><span style="color: #74747c"> returns 7</span></code></pre><p>理解了这个例子之后，我们再来考虑一个常见的实际场景： try-with-resources。我们很自然地会写出这样的代码：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">withPrintWriter</span>(file: <span style="color: #4b69c6">File</span>, op: <span style="color: #4b69c6">PrintWriter</span> <span style="color: #d73948">=></span> <span style="color: #d73948">Unit</span>) <span style="color: #d73948">=</span> {
+  <span style="color: #d73948">val</span> writer <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">PrintWriter</span>(file)
+  <span style="color: #d73948">try</span> {
+    op(writer)
+  } <span style="color: #d73948">finally</span> {
+    writer.close()
+  }
+}
+
+withPrintWriter(<span style="color: #d73948">new</span> <span style="color: #4b69c6">File</span>(<span style="color: #198810">"</span><span style="color: #198810">path/to/file</span><span style="color: #198810">"</span>), writer <span style="color: #d73948">=></span> writer.println(<span style="color: #198810">"</span><span style="color: #198810">something</span><span style="color: #198810">"</span>))</code></pre><p>用我们目前为止得到的思维模式来考虑，将参数拆分成多个参数列表，代码和上面基本相同。单个参数的参数列表和多参数最大的区别是，我们就得以使用大括号来调用：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">withPrintWriter</span>(file: <span style="color: #4b69c6">File</span>)(op: <span style="color: #4b69c6">PrintWriter</span> <span style="color: #d73948">=></span> <span style="color: #d73948">Unit</span>) <span style="color: #d73948">=</span> {
+  <span style="color: #d73948">val</span> writer <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">PrintWriter</span>(file)
+  <span style="color: #d73948">try</span> {
+    op(writer)
+  } <span style="color: #d73948">finally</span> {
+    writer.close()
+  }
+}
+
+withPrintWriter(<span style="color: #d73948">new</span> <span style="color: #4b69c6">File</span>(<span style="color: #198810">"</span><span style="color: #198810">path/to/file</span><span style="color: #198810">"</span>)) { writer <span style="color: #d73948">=</span>>
+  writer.println(<span style="color: #198810">"</span><span style="color: #198810">something</span><span style="color: #198810">"</span>)
+}</code></pre><p>这样的控制结构给了我们一种完全不同的思路。</p><p>不过，这样的结构和我们熟悉的 <code>try-catch</code> 块值类相比，多了一个参数 <code>writer</code>，看起来不太像原生的语言特性。如果我们并不需要在这里传入参数，能不能把参数部分也省略掉呢？考虑一个断言的实现：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">myAssert</span>(predicate: () <span style="color: #d73948">=></span> <span style="color: #d73948">Boolean</span>) <span style="color: #d73948">=</span>
+  <span style="color: #d73948">if</span> (assertionEnabled &amp;&amp; !predicate())
+    <span style="color: #d73948">throw</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">AssertionException</span>
+
+myAssert(() <span style="color: #d73948">=></span> a > b)
+myAssert(a > b)  <span style="color: #74747c">//</span><span style="color: #74747c"> won't compile</span></code></pre><p>在这里，显然第二种调用方式更优雅一些，但在这样的实现中没有办法实现。因此，我们使用传名参数：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">myAssert</span>(predicate: <span style="color: #d73948">=></span> <span style="color: #d73948">Boolean</span>) <span style="color: #d73948">=</span>
+  <span style="color: #d73948">if</span> (assertionEnabled &amp;&amp; !predicate)
+    <span style="color: #d73948">throw</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">AssertionException</span>
+
+myAssert(a > b)</code></pre><p>当然，实际上还有另外一种实现方式：</p><pre><code data-lang="scala"><span style="color: #d73948">def</span> <span style="color: #4b69c6">myAssert</span>(predicate: <span style="color: #d73948">Boolean</span>) <span style="color: #d73948">=</span> ...</code></pre><p>这两种实现方式的区别在于断言条件被计算的时刻。如果直接实现为 <code>Boolean</code>，那么无论断言是否开启（<code>assersionEnabled</code>），<code>a > b</code> 都会被执行。例如：</p><pre><code data-lang="scala"><span style="color: #d73948">var</span> assertionEnabled <span style="color: #d73948">=</span> <span style="color: #d73948">false</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">myAssert</span>(predicate: <span style="color: #d73948">=></span> <span style="color: #d73948">Boolean</span>) <span style="color: #d73948">=</span> <span style="color: #d73948">if</span> (assertionEnabled &amp;&amp; predicate) <span style="color: #d73948">throw</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">AssertionError</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">boolAssert</span>(predicate: <span style="color: #d73948">Boolean</span>) <span style="color: #d73948">=</span> <span style="color: #d73948">if</span> (assertionEnabled &amp;&amp; predicate) <span style="color: #d73948">throw</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">AssertionError</span>
+<span style="color: #d73948">def</span> <span style="color: #4b69c6">pred</span>(): <span style="color: #d73948">Boolean</span> <span style="color: #d73948">=</span> <span style="color: #d73948">throw</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">RuntimeException</span>
+
+myAssert(pred())   <span style="color: #74747c">//</span><span style="color: #74747c"> no problem</span>
+boolAssert(pred()) <span style="color: #74747c">//</span><span style="color: #74747c"> java.lang.RuntimeException</span></code></pre><p>在断言关闭的情况下，如果断言条件抛出了异常，那么在使用 <code>predicate: => Boolean</code> 作为参数的实现中，<code>pred()</code> 将不会被执行，异常不会抛出。</p><h2 id="ssg-heading-13">组合与继承</h2><p>在这一部分的例子中，我们将最终实现这样一个布局库：</p><pre><code data-lang="scala"><span style="color: #d73948">val</span> column1 <span style="color: #d73948">=</span> elem(<span style="color: #198810">"</span><span style="color: #198810">hello</span><span style="color: #198810">"</span>) above elem(<span style="color: #198810">"</span><span style="color: #198810">***</span><span style="color: #198810">"</span>)
+<span style="color: #d73948">val</span> column2 <span style="color: #d73948">=</span> elem(<span style="color: #198810">"</span><span style="color: #198810">***</span><span style="color: #198810">"</span>) above elem(<span style="color: #198810">"</span><span style="color: #198810">world</span><span style="color: #198810">"</span>)
+column1 beside column2
+<span style="color: #74747c">//</span><span style="color: #74747c"> hello ***</span>
+<span style="color: #74747c">//</span><span style="color: #74747c">  *** world</span></code></pre><h3 id="ssg-heading-14">抽象类</h3><pre><code data-lang="scala"><span style="color: #d73948">abstract</span> <span style="color: #d73948">class</span><span style="color: #4b69c6"> Element</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">contents</span>: <span style="color: #4b69c6">Array</span>[<span style="color: #4b69c6">String</span>]
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">height</span>: <span style="color: #d73948">Int</span> <span style="color: #d73948">=</span> contents.length
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">width</span>: <span style="color: #d73948">Int</span> <span style="color: #d73948">=</span> <span style="color: #d73948">if</span> (height <span style="color: #d73948">==</span> <span style="color: #b60157">0</span>) <span style="color: #b60157">0</span> <span style="color: #d73948">else</span> contents(<span style="color: #b60157">0</span>).length
+}</code></pre><p>首先我们定义了一个元素的抽象类。这里的三个方法都没有参数括号：这样，调用方也必须不加括号才能访问。</p><p>Scala 世界的通常做法是，对于那些不改变对象本身的方法调用，不加括号，使其看起来更像是一个成员变量。这样做的目的是，使得这个方法看起来很像一个成员变量。我们在解释 Java 为什么要使用 getter 时举了许多次的例子：</p><pre><code data-lang="java"><span style="color: #d73948">class</span> <span style="color: #4b69c6">A</span> { <span style="color: #d73948">public</span> <span style="color: #d73948">int</span> length; }         <span style="color: #74747c">//</span><span style="color: #74747c"> version 1.0</span>
+<span style="color: #d73948">class</span> <span style="color: #4b69c6">A</span> { <span style="color: #d73948">public</span> <span style="color: #d73948">int</span> <span style="color: #4b69c6">length</span>( <span style="color: #d73948">...</span> ); }  <span style="color: #74747c">//</span><span style="color: #74747c"> version 2.0</span></code></pre><p>这个问题在这里直接得到了解决，因为一个名为 <code>length</code> 的变量和一个名为 <code>length</code> 的方法对调用方来说没有任何区别：</p><pre><code data-lang="scala"><span style="color: #d73948">class</span><span style="color: #4b69c6"> A</span> { <span style="color: #d73948">var</span> length }             <span style="color: #74747c">//</span><span style="color: #74747c"> version 1.0</span>
+<span style="color: #d73948">class</span><span style="color: #4b69c6"> A</span> { <span style="color: #d73948">def</span> <span style="color: #4b69c6">length</span>: <span style="color: #d73948">Int</span> <span style="color: #d73948">=</span> ... }  <span style="color: #74747c">//</span><span style="color: #74747c"> version 2.0</span></code></pre><p>从代码风格来讲，虽然所有的空括号都可以被省略，对于那些<strong>有副作用</strong>的方法，例如执行 IO、修改变量，总之涉及到 mutable 对象的方法，最好还是加上括号。典型的例子如 <code>println()</code>。</p><p>将字段和方法统一对待的这种方式被称为 Scala 的统一访问原则（the Uniform Access Principle）。</p><h3 id="ssg-heading-15">扩展一个类</h3><pre><code data-lang="scala"><span style="color: #d73948">class</span><span style="color: #4b69c6"> ArrayElement</span>(conts: <span style="color: #4b69c6">Array</span>[<span style="color: #4b69c6">String</span>]) <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Element</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">contents</span>: <span style="color: #4b69c6">Array</span>[<span style="color: #4b69c6">String</span>] <span style="color: #d73948">=</span> conts
+}</code></pre><p>由于上面我们提到的统一访问原则，你甚至可以用字段来 override 一个方法，这两种结构位于同一个命名空间内。出于同样的原因，这样的代码在 Java 里可行，在 Scala 里则不行：</p><pre><code data-lang="java"><span style="color: #d73948">class</span> <span style="color: #4b69c6">A</span> { <span style="color: #d73948">int</span> i <span style="color: #d73948">=</span> <span style="color: #b60157">0</span>; <span style="color: #d73948">public</span> <span style="color: #d73948">int</span> <span style="color: #4b69c6">i</span>( return 0; ); }</code></pre><pre><code data-lang="scala"><span style="color: #d73948">class</span><span style="color: #4b69c6"> A</span> { <span style="color: #d73948">val</span> i <span style="color: #d73948">=</span> <span style="color: #b60157">0</span>; <span style="color: #d73948">def</span> <span style="color: #4b69c6">i</span> <span style="color: #d73948">=</span> <span style="color: #b60157">1</span> }  <span style="color: #74747c">//</span><span style="color: #74747c"> won't compile</span></code></pre><p>Java 有四个命名空间：字段，方法，类型和包。而 Scala 只有两个：值，包括字段，方法，包和单例对象，以及类型命名空间，包括类和特质（Trait）。</p><p>作为一个有经验的程序员，当我们意识到上面的变量名 <code>conts</code> 是在试图表达和 <code>contents</code> 一样的内容而在躲避变量名冲突时，就应该考虑是不是该重构一下这个片段了。这时适合使用参数化字段。而且，参数化字段和普通的字段一样可以使用 <code>override</code> <code>protected</code> <code>private</code> 来修饰：</p><pre><code data-lang="scala"><span style="color: #d73948">class</span><span style="color: #4b69c6"> Cat</span> { <span style="color: #d73948">val</span> dangerous <span style="color: #d73948">=</span> <span style="color: #d73948">false</span> }
+<span style="color: #d73948">class</span><span style="color: #4b69c6"> Tiger</span> ( <span style="color: #d73948">override</span> <span style="color: #d73948">val</span> dangerous <span style="color: #d73948">=</span> <span style="color: #d73948">true</span>,
+              <span style="color: #d73948">private</span> <span style="color: #d73948">var</span> age: <span style="color: #d73948">Int</span>
+) <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Cat</span></code></pre><p>需要调用父类的构造方法时：</p><pre><code data-lang="scala"><span style="color: #d73948">class</span><span style="color: #4b69c6"> ArrayElement</span>(<span style="color: #d73948">val</span> contents: <span style="color: #4b69c6">Array</span>[<span style="color: #4b69c6">String</span>]) <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Element</span>
+
+<span style="color: #d73948">class</span><span style="color: #4b69c6"> LineElement</span>(s: <span style="color: #4b69c6">String</span>) <span style="color: #d73948">extends</span> <span style="color: #8b41b1">ArrayElement</span>(<span style="color: #4b69c6">Array</span>(s)) {
+  <span style="color: #d73948">override</span> <span style="color: #d73948">def</span> <span style="color: #4b69c6">width</span> <span style="color: #d73948">=</span> s.length
+  <span style="color: #d73948">override</span> <span style="color: #d73948">def</span> <span style="color: #4b69c6">height</span> <span style="color: #d73948">=</span> <span style="color: #b60157">1</span>
+}</code></pre><p>Scala 在重写方法时强制使用 <code>override</code> 修饰符。考虑这样的情况：你想在你的类库里添加一个新的方法，但用户在他们的代码里已经继承了这个类并重写了相同名字的方法，在 Java 中这种情况是相当麻烦的。这种我们不愿见到的重载被称为脆基类。不过如果你和下游调用者的代码都是使用 Scala 编写的，由于缺少 <code>override</code> 修饰符，下游代码编译时将会报错。虽然这样的解决方式仍然不怎么优雅，至少比 Java 的情况要好。</p><p>最后，和 Java 一样，可以给方法或类打上 <code>final</code> 修饰符以防止继承。</p><p>滥用继承是一个常见的问题，毕竟，脆基类的问题只会出现在继承而不会出现在组合中。在使用继承的时候，最好确认：首先，二者必须是一个 is-a 的关系。其次，考虑用户是否真的想将子类当做一个父类对象来使用。比如，上面的 <code>LineElement</code> 继承 <code>ArrayElement</code> 就比较奇怪。让它直接继承 <code>Element</code> 可能是更好的选择。</p><h3 id="ssg-heading-16">完善类库：实现方法，定义工厂</h3><p>简单起见，我们先假设参数和被调用的 <code>Element</code> 宽或高相同。那么，方法可以这样实现：</p><pre><code data-lang="scala"><span style="color: #d73948">abstract</span> <span style="color: #d73948">class</span><span style="color: #4b69c6"> Element</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">above</span>(that: <span style="color: #4b69c6">Element</span>): <span style="color: #4b69c6">Element</span> <span style="color: #d73948">=</span>
+    <span style="color: #d73948">new</span> <span style="color: #4b69c6">ArrayElement</span>(<span style="color: #d73948">this</span>.contents ++ that.contents)
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">beside</span>(that: <span style="color: #4b69c6">Element</span>): <span style="color: #4b69c6">Element</span> <span style="color: #d73948">=</span>
+    <span style="color: #d73948">new</span> <span style="color: #4b69c6">ArrayElement</span> (
+      <span style="color: #d73948">for</span> (
+        (line1, line2) <span style="color: #d73948">&lt;-</span> <span style="color: #d73948">this</span>.contents zip that.contents
+      ) <span style="color: #d73948">yield</span> line1 + line2
+    )
+  <span style="color: #d73948">override</span> <span style="color: #d73948">def</span> <span style="color: #4b69c6">toString</span> <span style="color: #d73948">=</span> contents mkString <span style="color: #198810">"</span><span style="color: #1d6c76">\n</span><span style="color: #198810">"</span>
+}</code></pre><p>实现了方法之后，我们希望使用工厂来对调用者暴露接口，而不是直接把继承层级告诉用户。毕竟，上面而我们已经修改了一次 <code>LineElement</code> 的层级了。同时，我们的 <code>above</code> 这些方法也可以转而调用工厂方法：</p><pre><code data-lang="scala"><span style="color: #d73948">object</span><span style="color: #4b69c6"> Element</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">elem</span>(contents: <span style="color: #4b69c6">Array</span>[<span style="color: #4b69c6">String</span>]): <span style="color: #4b69c6">Element</span> <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ArrayElement</span>(contents)
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">elem</span>(line: <span style="color: #4b69c6">String</span>): <span style="color: #4b69c6">Element</span> <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">LineElement</span>(line)
+}
+
+
+<span style="color: #d73948">import</span> Elements.elem
+<span style="color: #d73948">abstract</span> <span style="color: #d73948">class</span><span style="color: #4b69c6"> Element</span> {
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">above</span>(that: <span style="color: #4b69c6">Element</span>): <span style="color: #4b69c6">Element</span> <span style="color: #d73948">=</span> elem(<span style="color: #d73948">this</span>.contents ++ that.contents)
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">beside</span>(that: <span style="color: #4b69c6">Element</span>): <span style="color: #4b69c6">Element</span> <span style="color: #d73948">=</span>
+    elem(
+      <span style="color: #d73948">for</span> ((line1, line2) <span style="color: #d73948">&lt;-</span> <span style="color: #d73948">this</span>.contents zip that.contents
+      ) <span style="color: #d73948">yield</span> line1 + line2
+    )
+}</code></pre><p>此外，我们还发现 <code>ArrayElement</code> 本身也完全不需要暴露给用户了。所以，可以将它们全部转移成私有的：</p><pre><code data-lang="scala"><span style="color: #d73948">object</span><span style="color: #4b69c6"> Element</span> {
+  <span style="color: #d73948">private</span> <span style="color: #d73948">class</span><span style="color: #4b69c6"> ArrayElement</span>(
+    <span style="color: #d73948">val</span> contents: <span style="color: #4b69c6">Array</span>[<span style="color: #4b69c6">String</span>]) <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Element</span>
+  <span style="color: #d73948">private</span> <span style="color: #d73948">class</span><span style="color: #4b69c6"> LineElement</span> { ... }
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">elem</span>(contents: <span style="color: #4b69c6">Array</span>[<span style="color: #4b69c6">String</span>]): <span style="color: #4b69c6">Element</span> <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ArrayElement</span>(contents)
+  <span style="color: #d73948">def</span> <span style="color: #4b69c6">elem</span>(line: <span style="color: #4b69c6">String</span>): <span style="color: #4b69c6">Element</span> <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">LineElement</span>(line)
+}</code></pre></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 函数和闭包">■</a><a class="toc-label" href="#ssg-heading-1">函数和闭包</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 局部函数">■</a><a class="toc-label" href="#ssg-heading-2">局部函数</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 简化函数字面量">■</a><a class="toc-label" href="#ssg-heading-3">简化函数字面量</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 部分应用函数 Partially Applied Function">■</a><a class="toc-label" href="#ssg-heading-4">部分应用函数 Partially Applied Function</a>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 闭包 Closure">■</a><a class="toc-label" href="#ssg-heading-5">闭包 Closure</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 变长参数，命名参数，默认参数">■</a><a class="toc-label" href="#ssg-heading-6">变长参数，命名参数，默认参数</a>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 尾递归">■</a><a class="toc-label" href="#ssg-heading-7">尾递归</a>
+</li><li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 柯里化 Currying">■</a><a class="toc-label" href="#ssg-heading-8">柯里化 Currying</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 控制抽象">■</a><a class="toc-label" href="#ssg-heading-9">控制抽象</a><ul>
+<li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 减少代码重复">■</a><a class="toc-label" href="#ssg-heading-10">减少代码重复</a>
+</li><li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 柯里化">■</a><a class="toc-label" href="#ssg-heading-11">柯里化</a>
+</li><li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 编写控制结构 &amp; 传名参数（by-name parameter）">■</a><a class="toc-label" href="#ssg-heading-12">编写控制结构 &amp; 传名参数（by-name parameter）</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 组合与继承">■</a><a class="toc-label" href="#ssg-heading-13">组合与继承</a><ul>
+<li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 抽象类">■</a><a class="toc-label" href="#ssg-heading-14">抽象类</a>
+</li><li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 扩展一个类">■</a><a class="toc-label" href="#ssg-heading-15">扩展一个类</a>
+</li><li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 完善类库：实现方法，定义工厂">■</a><a class="toc-label" href="#ssg-heading-16">完善类库：实现方法，定义工厂</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

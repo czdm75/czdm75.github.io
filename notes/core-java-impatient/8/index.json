@@ -1,0 +1,931 @@
+{
+  "path": "notes/core-java-impatient/8/index.html",
+  "type": "page",
+  "title": "8. Threading",
+  "metadata": [
+    {
+      "title": "8. Threading",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "线程和进程",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "线程",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "线程变量和其他属性",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "进程",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "异步",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "线程池",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Executor",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "ExecutorService",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "多个任务的情形",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "线程安全",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "保证更新可见的几种情况",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "竞争条件",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "使用并行算法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "使用线程安全的数据结构",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "ConcurrentHashMap",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "阻塞队列 Blocking Queues",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "其他数据结构",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "原子值",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "锁",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "可重入锁 ReentrantLock",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "synchronized 关键字",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "条件等待",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "join"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "thread.join(millis);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "run"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "setUncaughtExceptionHandler"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Runnable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Runnable task = () -> {\n    while (check == true) {\n        if (Thread.currentThread().isInterrupted()) return;\n        ...;\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "InterruptedException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Runnable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Runnable task = () -> {\n    try {\n        ...;\n    } catch (InterruptedException ex) {\n        Thread.currentThread().interrupt();\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sleep"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ThreadLocal"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static final NumberFormat format = NumberFormat.getCurrencyInstance();\nString amount = format.format(total);\n// may cause race condition, but no need of synchronize\n\npublic static final ThreadLocal<NumberFormat> format =\n    ThreadLocal.withInicial(() -> NumberFormat.getCurrencyInstance());\nString amount = format.get().format(total);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "thread.setDaemon(true)"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ProcessBuilder builder = new ProcessBuilder(\"gcc\", \"myapp.c\");\nbuilder = builder.directory(path.toFile());  // returns itself, so:\nProcess p = new ProcessBuilder(\"gcc\", \"myapp.c\").redirectInout(inputFile)\n    .directory(path.toFile()).start();\n\nOutputStream processIn = p.getOutputStream();  // input of process\nInputStream processOut = p.getInputStream();\nInputStream processErr = p.getErrorStream();\n\nbuilder.redirectErrotStream(true);  // combine err and out stream\n\nMap<String, String> env = builder.environment();\nenv.put(\"LANG\", \"zh_CN\");\nenv.remove(\"JAVA_HOME\");\n\n// wait for process to end\nint result = p.waitfor();\n// or with timeout\nif (p.waitfor(delay, TimeUnit.SECONDS)) {\n    int result = p.exitValue()\n} else {\n    p.destroy();  // SIGTERN\n    // or\n    p.destroyForcibly();  // SIGKILL\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "CompletableFuture<String> contents = readPage(url);\nCompletableFuture<List<URL>> links = contens.thenApply(Parser::getLinks);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "thenApply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Async"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "CompletableFuture<U> future.thenApply(Function<? super T, U>);\nCompletableFuture<U> future.thenApplyAsync(Function<? super T, U>);\n\nvoid future.thenAccept(Consumer<T>);\nvoid thenRun(Runnable);\nCompletableFuture<U> future.thenCompose(Function<? super T, CompletableFuture<U>);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CompletableFuture"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ExecutionException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "handle"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// handle exception, returns null if no exception\nfuture.handle(BiFunction<T, Throwable, U>);\nfuture.whenComplete(BiConsumer<T, Throwable>);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CompletableFuture"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CompletionStage"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CompletableFuture"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "extends"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "thenCombine(CompletableFuture<U>, BiFunction<T, U, V>);\nthenAcceptBoth(CompletableFuture<U>, BiConsumer<T, U>);\nrunAfterBoth(CompletableFuture<?>, Runnable);\n\n// apply when one of them complete\napplyToEither(CompletableFuture<T>, Function<T, V>);\nAcceptEither(CompletableFuture<T>, Function<T, V>);\nrunAfterEither(CompletableFuture<?>, Runnable);\n\n// returns void after condition\nstatic allOf(CompletableFuture<?>...);\nstatic anyOf(CompletableFuture<?>...);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Runnable task = () -> {};\nExecutor exec = ...;\nexec.execute(task);\n\n// get executors from factory\nExecutors.newCachedThreadPool();\nExecutors.newFixedThreadPool(nthreads);\n// get CPU core for fixed pool\nint processors = Runtime.getRuntime().availableProcessors();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Callable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ExecutorService"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ExecutorService"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Executor"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Callable<V> task = ...;\nFuture<V> result = exec.submit(task);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Future<V>"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "V get() throws InterruptedException, ExecutionException;\nV get(long timeout, TimeUnit unit) throws\n    InterruptedException, ExecutionException, TimeoutException;\nboolean cancel(boolean mayInterruptIfRunning);\nboolean isCanceled();\nboolean isDone();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ExecutorException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MayInterruptIfRunning"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Callable<V> task = () -> {\n    while (...) {\n        if (Thread.currentThread().isInterrupted()) return null;\n        // actrual work\n    }\n    return result;\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Callable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "exec"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "List<Callable<Long>> tasks = ...;\nList<Future<Long>> results = executor.invokeAll(tasks);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "invokeAll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ExecutorCompletionService"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ExecutorCompletionService service = new ExecutorCompletionService(executor);\nfor (Callable<V> c : tasks) service.submit(task);\nfor (int i = 0; i < tasks.size(); i++) {\n    service.take().get();\n    ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Future"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "invokeAny"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "V found = executor.invokeAny(tasks);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "final"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConcurrentHashMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "final"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "final"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Runnable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "this"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Runnable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "parallelStream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Arrays"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Arrays.parallelSetAll(values, i -> i % 10);\nArrays.parallelSort(words, Comparator.comparing(String::length));\nArrays.parallelSort(words, words.length / 2, words.length);  // range to be sorted\n\nArrays.parallelPrefix(arr, (left, right) -> ...);\n// for [1, 3, 5, 7], (left, right) -> left * right  :\n// get [1, 3, 15, 105] which is [1*1(default), 1*3, 1*3*5, 1*3*5*7]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "HashMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.util.concurrent"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.util"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConcurrentModificationException"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ConcurrentHashMap<String, Long> map = new ConcurrentHashMap<>();\n...\nLong oldVal = map.get(word);\nmap.put(word, (oldVal == null) ? 1 : oldVal + 1);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConcurrentHashMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map.put"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "map.compute(word, (k, v) -> (v == null) ? 1 : v + 1);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "computeIfAbsent"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "computeIfPresent"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "putIfAbsent"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "merge"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "map.merge(word, 1L, (oldVal, newVal) -> oldVal + newVal);\nmep.merge(word, 1L, Long::sum);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "1L"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compute"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "do {\n    oldVal = map.get(word);\n    newVal = oldVal + 1;\n} while (!map.replace(word, oldVal, newVal));"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BlockingQueue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "put"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "take"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "add"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "remove"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Queue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "offer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "poll"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "peek"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "boolean success = q.offer(x, 100, TimeUnit.MILLISECONDS);\nObject head = q.poll(100, TimeUnit.MILLISECONDS);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BlockingDeque"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LinkedBlockingQueue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayBlockingQueue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LinkedBlockingDeque"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConcurrentSkipListMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConcurrentSkipListSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CopyOnWriteArrayList"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CopyOnWriteArraySet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SkipListMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TreeMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Collections.synchronizedSortedMap()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TreeMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConcurrentHashMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "newKeySet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set<K>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ConcurrentHashMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "KeySetView"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Boolean.TRUE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Map.keySet(V default)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.util.concurrent.atomic"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AtomicXxx"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AtomicXxxArray"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AtomicXxxFieldUpdater"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Xxx"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Integer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Long"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Reference"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static AtomicLong num = new AtomicLong();\nlong id = num.incrementAndGet();\nnum.updateAndGet(x -> Math.max(x, someOtherNum));  // DO NOT use num.set()\nnum.accumulateAndGet(someOtherNum, Math::max);  // combine the value and param"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LongAdder"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LongAccumulator"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "final LongAdder count = new LongAdder();\ncount.increment();\ncount.add(1L);\nlong total = count.sum();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LongAccumulator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "accumulate"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "LongAccumulator acc = new LongAccumulator(Long::sum, 0);\nacc.accumulate(val);\nlong sum = acc.get();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DoubleAdder"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DoubleAccumulator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LongAccumulator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Long"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "accumulate(param)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "0 + param"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compute(K, Function<? super K, ? extends V>)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LongAdder"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "counts.computeIfAbsent(key, k -> new LongAdder()).increment()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Lock countLock = new ReentrantLock();\nint count;  // variable to be shared\ncountLock.lock();\n\ntry {\n    count++;  // critical area\n} finally {\n    countLock.unlock();  // release the lock，no matter throw exception or not\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "synchronized (count) {\n    count++;\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Flag {\n    private boolean done;\n    public synchronized void set() { done = true; }\n    public synchronized boolean get() { return done; }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "HashTable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Queue {\n    private Node head;\n    private Node tail;\n    ...;\n\n    public synchronized void add(Object val) {\n        // push at the tail\n    }\n    public synchronized Object remove() {\n        if (head == null) return null;\n        // remove and return value\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head == null"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public synchronized Objetc take() throws InterruptedException {\n    while (head == null) wait();\n    ...;\n}\npublic synchronized void add(Object val) {\n    ...;\n    notifyAll();\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "notifyAll()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "wait()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "wait"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "notify()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "notify"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CountDownLatch"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CyclicBarrier"
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "path": "notes/in-depth-jvm/memory-region/index.html",
+  "type": "page",
+  "title": "JVM Memory Regions",
+  "metadata": [
+    {
+      "title": "JVM Memory Regions",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "JVM 内存分区",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "程序计数器 PC Program Counter",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "栈 Java VM Stack",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "栈帧",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "局部变量表",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "本地方法栈 Native Method Stack",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Java 堆 Heap",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "方法区 Method Area",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "运行时常量池 Runtime Constant Pool",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "直接内存",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "HotSpot 的去永久代",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "方法区的变化与永久代",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "字符串常量 String Interning",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "字符串常量池",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "更多实现细节",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "对象的创建",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "JVM 中对象创建的流程",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "分配内存的细节",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "寻找可用内存空间",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "多线程分配和 TLAB",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "对象初始化",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "对象的内存布局和访问",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "对象头",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "实例变量和 Padding",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "访问对象的方法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "句柄访问",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "直接指针访问",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "制造 OOM",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "堆溢出",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "栈溢出",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "方法区溢出",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "直接内存溢出",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.Class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:MaxMetaspaceSize"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String::intern"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:StringTableSize"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static void main(String[] args) {\n    String s = new String(\"1\");\n    s.intern();\n    String s2 = \"1\";\n    System.out.println(s == s2);\n\n    String s3 = new String(\"1\") + new String(\"1\");\n    s3.intern();\n    String s4 = \"11\";\n    System.out.println(s3 == s4);\n\n    String s5 = new String(\"1\") + new String(\"1\");\n    String s6 = \"11\";\n    s5.intern();\n    System.out.println(s5 == s6);\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "false false false"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "false true false"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "intern"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "s2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "s3"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "=="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<init>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:-UseTLAB"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<init>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "clone()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<cinit>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<init>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "invokespecial"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new StringBuffer"
+    },
+    {
+      "language": "bytecode",
+      "block": true,
+      "text": "new java/lang/StringBuffer         ; create a new StringBuffer\ndup                                ; make an extra reference to the new instance\n                                   ; now call an instance initialization method\ninvokespecial java/lang/StringBuffer/<init>()V\n                                   ; stack now contains an initialized StringBuffer."
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public boolean equals(Object x) {\n     return super.equals(x);\n}"
+    },
+    {
+      "language": "bytecode",
+      "block": true,
+      "text": "aload_0  ; push 'this' onto the stack\naload_1  ; push the first argument (i.e. x) onto the stack\n         ; now invoke Object's equals() method.\ninvokespecial java/lang/Object/equals(Ljava/lang/Object;)Z"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CompactFields"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// VM Args: -XX:MaxHeapSize=8M / -Xmx8m\n// VM Args: -XX:InitialHeapSize=8M / -Xms8m\n// VM Args: -XX:MaxNewSize=4M / -Xmn4m\n// -XX:+HeapDumpOnOutOfMemoryError\npublic static void main(String args) {\n    List<int[]> list = new ArrayList<>();\n    while(true) {\n        list.add(new int[100000]);\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StackOverflow"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "OutOfMemory"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-Xss128k"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:ThreadStackSize=128k"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StackOverflowError"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String.intern"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "GeneratedConstructorAccessor"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:MetaspaceSize"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:MaxMetaspaceSize"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:PermSize"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XX:MaxPermSize"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DirectByteBuffer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DirectByteBuffer"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// VM Args: -Xmx20M -XX:MaxDirectMemorySize=10M\npublic static void main(String[] args) throws Excecption {\n    Field unsafeField = Unsafe.class.getDeclaredFields()[0];\n    unsafeField.setAccessible(true);\n    Unsafe unsafe = (Unsafe) unsafeField.get(null);\n    while(true) {\n        unsafe.allocateMemory(1024 * 1024);\n    }\n}"
+    }
+  ]
+}

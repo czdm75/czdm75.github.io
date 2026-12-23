@@ -1,0 +1,1200 @@
+{
+  "path": "notes/programming-scala/4/index.html",
+  "type": "page",
+  "title": "4. Pattern Matching, Collections",
+  "metadata": [
+    {
+      "title": "4. Pattern Matching, Collections",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "模式匹配",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "样例类 case class",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "模式",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "模式守卫与模式重叠",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "封闭类",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "模式的更多应用",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "列表",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "列表的形式",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "列表与模式匹配",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "List 相关的高阶方法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "折叠",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "List 对象的方法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Scala 的类型推断",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "集合",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "序列、集合、映射 Seq Set Map",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "元组",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "Mutable 对象",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "scala",
+      "block": true,
+      "text": "abstract class Expr\ncase class Number(num: Double) extends Expr\ncase class UnOp(operator: String, arg: Expr) extends Expr\ncase class BinOp(operator: String, left: Expr, right: Expr) extends Expr"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "def apply(num: Double) = new Number(num)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "val num: Double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "hashCode"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "copy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case _"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case 1"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "val"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case e"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case BinOp(\"+\", e, Number(0))"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Number"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case List(0, a, _)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case (0, a, _)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case m: Map[_, _]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "isInstanceOf[String]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "asInstanceOf[String]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case BinOp(\"-\", v @ Number(1), _)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "v"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import math.Pi\nval pi = 3.14\ndef f(n: Double) = n match {\n  case Pi => Pi\n  case `pi` => pi\n  case pi => pi\n}\n\nList(Pi, 3.14, 3) map f  // List(3.141592653589793, 3.14, 3.0)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Map"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val f = (n: Any) => n match {case m: Map[Int, Int] => true; case _ => false}\n// warning: non-variable type argument Int in type pattern scala.collection.immutable.Map[Int,Int] (the underlying of Map[Int,Int]) is unchecked since it is eliminated by erasure\n//  (n: Any) => n match {case m: Map[Int, Int] => true; case _ => false}\n//                               ^\n\nf(Map(1 ->2))   // true\nf(Map(1 ->\"\"))  // true"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def same(s: Any) = s match { case (x, x) => true; case _ => false }\n// error: x is already defined as value x\n//  def same(s: Any) = s match { case (x, x) => true; case _ => false }\n//                                        ^\n\ndef same(s: Any) = s match { case (x, y) if x == y => true; case _ => false }"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case _ =>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MatchError"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "sealed abstract class A\nclass B extends A\nclass C extends A\n\ndef f(a: A) = a match { case a: B => true }\n// warning: match may not be exhaustive.\n// It would fail on the following input: C()\n//  def f(a: A) = a match { case a: B => true }\n//                ^\n\ndef f(a: A) = a match { case a: B => true; case a: C => false }  // no warning"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@unchecked"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def f(a: A) = (a: @unchecked) match { case a: B => true }"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Some"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "None"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Map"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val m = Map(\"a\" -> 1, \"b\" -> 2)\nm(\"c\")\n// java.util.NoSuchElementException: key not found: c\n//   at scala.collection.immutable.Map$Map2.apply(Map.scala:135)\n//   ... 28 elided\n\nm.get(\"c\")  // None\nm.get(\"a\")  // Some(1)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatMap"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val myTuple = (123, \"abc\")\nval (number, string) = myTuple\n// number: Int = 123\n// string: String = abc"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val withDefault: Option[Int] => Int = {\n  case Some(x) => x\n  case None => 0\n}\n// withDefault: Option[Int] => Int = <function1>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "withDefault"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option[Int]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case _"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "case v"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MatchError"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val second: Function1[List[Int], Int] = { case x :: y :: _ => y }\n// warning: match may not be exhaustive.\n// It would fail on the following inputs: List(_), Nil\n//  val second: Function1[List[Int], Int] = { case x :: y :: _ => y }\n//                                          ^\n\nval second: PartialFunction[List[Int], Int] = { case x :: y :: _ => y }\nList(Nil, List(1, 2, 3)) map second.isDefinedAt  // List(false, true)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PartialFunction"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "new PartialFunction[List[Int], Int] {\n  def apply(xs: List[Int]) = xs match { case x :: y :: _ => y}\n  def isDefinedAt(xs: List[Int]) = xs match {\n    case x :: y :: _ => true\n    case _ => false\n  }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Function"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PartialFunction"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "MatchError"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Option"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "None"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "for (Some(a) <- List(Some(1), None, Some(3))) print(a)  // 13\nfor ((a, b) <- List((1, 2), (3, 4))) println(a + \" \" + b)  // 1 2\\n3 4"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List(1, 2, 3)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "1 :: 2 :: 3 :: Nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List[Nothing]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nothing"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayBuffer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayBuffer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List(1, 2 ,3)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "tail"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List(2, 3)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "tail"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "isEmpty"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List(1, 2, 3)(1)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(1 :: 2 :: 3 :: Nil).tail.head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val a :: b :: c = List(1, 2, 3, 4)\n// a: Int = 1\n// b: Int = 2\n// c: List[Int] = List(3, 4)\n\nval a :: b :: c  = List(1, 2, 3)\n// a: Int = 1\n// b: Int = 2\n// c: List[Int] = List(3)\n\nval List(a, b, _) = List(1, 2, 3)\n// a: Int = 1\n// b: Int = 2\n\nval List(a, b, _) = List(1, 2, 3, 4)\n// scala.MatchError: List(1, 2, 3, 4) (of class scala.collection.immutable.$colon$colon)\n//   ... 28 elided"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List(a, b, c)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List(a, b)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "a :: b"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "c.::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scala.::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "a :: b"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::(a, b)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "a"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "b"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "final case class :: [+A](override val head: A, private[scala] var next: List[A @uncheckedVariance]) extends List[A] {\n  override def isEmpty: Boolean = false\n  override def headOption: Some[A] = Some(head)\n  override def tail: List[A] = next\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ":::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "+++:"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "implicit final class AppendList[T](private val self: List[T]) extends AnyVal {\n  def +++:(other: List[T]): List[T] = {\n    other match {\n      case Nil => self\n      case head :: tail => head :: tail +++: self\n    }\n  }\n}\n\nList(1, 2) +++: List(3, 4)  // List(1, 2, 3, 4)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "tail"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "last"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "init"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def msort[T](less: (T, T) => Boolean)(xs: List[T]): List[T] = {\n  def merge(xs: List[T], ys: List[T]): List[T] = {\n    (xs, ys) match {\n      case (Nil, _) => ys\n      case (_, Nil) => xs\n      case (x :: xsl, y :: ysl) =>\n        if (less(x, y)) x :: merge(xsl, ys)\n        else y :: merge(xs, ysl)\n    }\n  }\n  val n = xs.length / 2\n  if (n == 0) xs\n  else {\n    val (ys, zs) = xs splitAt n\n    merge(msort(less)(ys), msort(less)(zs))\n  }\n}\n\nmsort((x: Int, y: Int) => x < y)(List(1, 2, 3))\nval intSort = msort((x: Int, y: Int) => x < y) _"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "filter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "foreach"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "for"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "List(1, 2, 3).map(_ + 1)         // List(2, 3, 4)\nArrayBuffer(1, 2, 3).map(_ + 1)  // ArrayBuffer(2, 3, 4)\nArray(1, 2, 3).map(_ + 1)        // Array(2, 3, 4)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "List(\"abc\", \"abcdge\").indices  // scala.collection.immutable.Range = Range 0 until 2\n\nval f = (l: List[Int]) => List(l.partition _, l.takeWhile _, l.dropWhile _, l.span _, l.forall _, l.exists _)\nf(List(3, 4, 2, 1, 7, 5)) map {_{_ > 2}} foreach println\n// (List(3, 4, 7, 5),List(2, 1))\n// List(3, 4)\n// List(2, 1, 7, 5)\n// (List(3, 4),List(2, 1, 7, 5))\n// false\n// true"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def sum(xs: List[Int]): Int = (0 /: xs) (_ + _)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(z /: xs) (op)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val l = List(\"a\", \"b\", \"c\")\n\n(\"\" /: l)(_ + \" \" + _)           // \" a b c\"\n(l.head /: l.tail)(_ + \" \" + _)  // \"a b c\"\nl.reduce(_ + \" \" + _)            // \"a b c\""
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ":\\"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ":"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(List(a, b, c) :\\ z)(op)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "foldLeft"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "foldRight"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduceLeft"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reduceRight"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List[List[T]]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List[T]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatten"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def flattenLeft[T](xss: List[List[T]]) = (List[T]() /: xss) (_ ::: _)\ndef flattenRight[T](xss: List[List[T]]) = (xss :\\ List[T]()) (_ ::: _)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ":::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flattenRight"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flattenLeft"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reverse"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def reverseLeft[T](xs: List[T]) = (List[T]() /: xs) {(ys, y) => y :: ys}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List[T]()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nil"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "Range                                            // scala.collection.immutable.Range\nRange(1, 10, 2)                                  // scala.collection.immutable.Range\nList.range(1, 10, 2)                             // List(1, 3, 5, 7, 9)\nList.concat(List(1, 2), List(3, 4), List(5, 6))  // List(1, 2, 3, 4, 5, 6)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ":::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ListBuffer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List.concat"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scala.collection.StrictOptimizedIterableOps"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Iterable"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "(List(1, 2, 3), List(\"a\", \"b\", \"c\")).zipped.map{(i: Int, s: String) => i + \" \" + s}     // List(1 \"a\", 2 \"b\", 3 \"c\")\n(List(1, 2, 3) zip List(\"a\", \"b\", \"c\")).map{ case (i: Int, s: String) => i + \" \" + s}   // List(1 \"a\", 2 \"b\", 3 \"c\")"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Tuple2[Int, String]"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "msort((x: Char, y: Char) => x > y)(list)\nlist sortWith (_ > _)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "_ > _"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sortWith"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "list"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "msort"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "msort"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def msort[T](less: (T, T) => Boolean)(xs: List[T]): List[T] = ???"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(x: Char, y: char) => x > y"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Char"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "msort[Char](_ > _)(list)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def msort[T](xs: List[T])(less: (T, T) => Boolean): List[T] = ???"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "flatten"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "xs :\\ List[T]()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(List[T], List[Nothing]) => List[T]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(List[T], List[T]) => List[T]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Iterable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Iterator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Iterator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IterableOnce"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Iterator"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ListBuffer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "var"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ListBuffer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Queue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Stack"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "enqueue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "dequeue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "push"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "pop"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Tuple[T, Queue[T]]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RichString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Seq[Char]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "+"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "++"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "--"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "+="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Tuple2[A, B]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scala.collection.immutable.Map.Map4"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "HashSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TreeSet"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TreeMap"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ordered"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ordered"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import scala.collection.immutable.TreeSet\nvar t = TreeSet(1, 3, 4)\nt += 2\nt  // TreeSet(1, 2, 3, 4)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "t"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "var"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "t"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Immutable var"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toArray"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toList"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "elements"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Set"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Map"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "++"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val (a, b) = (1, 2)\n// a: Int = 1\n// b: Int = 2\n\nval a, b = (1, 2)\n// a: (Int, Int) = (1,2)\n// b: (Int, Int) = (1,2)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "var"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "var"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A { def getValue: Int = ... }\nclass CachedA extends A {\n  private var value: Option[Int] = None\n  override def getValue: Int = if (value.isDefined) value.get else super.getValue\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "var"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A {\n  var a = _  // 注意在 Scala 中必须赋一个初值，否则定义的是一个抽象变量\n}\n\nclass B {\n  private[this] var v = 0\n  def a: Int = v\n  def a_=(x: Int) = v = x\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "var"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Therometer {\n  var celsius: Float = _\n  def fahrenheit = celsius * 9 / 5 + 32\n  def fahrenheit_= (f: Float) = celsius = (f - 32) * 5 / 9\n  override def toString = fahrenheit + \"F/\" + celcius + \"C\""
+    }
+  ]
+}

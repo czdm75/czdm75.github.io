@@ -1,0 +1,516 @@
+{
+  "path": "cs/io/java-nio-2/index.html",
+  "type": "page",
+  "title": "Java NIO Internal",
+  "metadata": [
+    {
+      "title": "Java NIO Internal",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Java NIO: 原理",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Buffer 内部实现与包装",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "更多形式的 get 与 put",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Buffer 的统计方式",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "类型化、包装",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "只读、直接缓冲区、内存映射",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "NIO 中的各种 Channel",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "FileChannel",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "AsynchronousFileChannel 异步文件通道",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "SocketChannel",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "ServerSocketChannel",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "DataGramChannel",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "Pipe 管道",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "提供其他相关功能的类",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "java.nio.file.Path",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "java.nio.file.Files",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "对文件的操作",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "FileVisitor 遍历目录结构",
+      "anchor": null
+    },
+    {
+      "level": 4,
+      "text": "Files 与 Stream",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "文件锁",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "get()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "put()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "byte get();\nByteBuffer get(byte dst[]);\nByteBuffer get(byte dst[], int offset, int length);\nbyte get(int index);\n\nByteBuffer put(byte b );\nByteBuffer put(byte src[]);\nByteBuffer put(byte src[], int offset, int length);\nByteBuffer put(ByteBuffer src);\nByteBuffer put(int index, byte b);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "index"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "rewind()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "clear()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compact()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "buf            // HeapByteBuffer[pos=4 lim=4 cap=8]\nbuf.rewind()   // HeapByteBuffer[pos=0 lim=4 cap=8]\nbuf.clear()    // HeapByteBuffer[pos=0 lim=8 cap=8]\n// some operation\nbuf            // HeapByteBuffer[pos=1 lim=2 cap=8]\nbuf.compact()  // HeapByteBuffer[pos=1 lim=8 cap=8]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "clear()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mark()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reset()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "buf.mark()   // HeapByteBuffer[pos=1 lim=4 cap=8]\nbuf.get()\nbuf          // HeapByteBuffer[pos=2 lim=4 cap=8]\nbuf.reset()  // HeapByteBuffer[pos=1 lim=4 cap=8]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "byte[] array = new byte[8]                  // { 0, 0, 0, 0, 0, 0, 0, 0 }\nByteBuffer buffer = ByteBuffer.wrap(array)  // HeapByteBuffer[pos=0 lim=8 cap=8]\nbuffer.putInt(2147004567)                   // HeapByteBuffer[pos=4 lim=8 cap=8]\narray                                       // { 127, -8, -80, -105, 0, 0, 0, 0 }\nbuffer.flip()                               // HeapByteBuffer[pos=0 lim=4 cap=8]\nbuffer.getInt()                             // 2147004567"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ByteBuffer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "long"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ByteBuffer"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "buffer.putLong(465132465415L)        // HeapByteBuffer[pos=8 lim=8 cap=8]\nbuffer.position(3)                   // HeapByteBuffer[pos=3 lim=8 cap=8]\nbuffer.limit(7)                      // HeapByteBuffer[pos=3 lim=7 cap=8]\nByteBuffer another = buffer.slice()  // HeapByteBuffer[pos=0 lim=4 cap=4]"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "buffer.asReadOnlyBuffer()     // HeapByteBufferR[pos=3 lim=7 cap=8]\nByteBuffer.allocateDirect(8)  // DirectByteBuffer[pos=0 lim=8 cap=8]"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "MappedByteBuffer mbb = fc.map(FileChannel.MapMode.READ_WRITE, start, size);\n\nmbb.put(0, (byte)97);\nmbb.put(1023, (byte)122);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FileChannel"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FileChannel"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "truncate"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "force"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "long pos = channel.position();\nchannel.position(pos + 123);\nlong fileSize = channel.size();\nchannel.truncate(1024);\nchannel.force(true);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "RandomAccessFile toFile = new RandomAccessFile(\"toFile.txt\", \"rw\");\nFileChannel      toChannel = toFile.getChannel();\n\nlong position = 0;\nlong count    = fromChannel.size();\n\ntoChannel.transferFrom(fromChannel, position, count);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "count"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "count"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FileChannel.transferTo(position, count, channel)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Future"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "AsynchromousFileChannel fileChannel = AsynchronousFileChannel.open(\n    Paths.get(\"data/test.xml\"), StandardOpenOption.READ);\n\nFuture<Integer> operation = fileChannel.read(buffer, 0);\nwhile(!operation.isDone());"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "read()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "isDone()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "fileChannel.read(buffer, position, attachment,\n    new CompletionHandler<Integer, ByteBuffer>() {\n    @Override\n    public void completed(Integer result, Attatchment attachment) {\n        ...;\n    }\n\n    @Override\n    public void failed(Throwable exc, Attachment attachment) {\n        ...;\n    }\n});"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SelectionKey"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CompletionHandler"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "read"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "completed"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "completed"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Throwable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "failed"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "AsynchromousFileChannel fileChannel = AsynchronousFileChannel.open(\n    Paths.get(\"data/test.xml\"), StandardOpenOption.WRITE);\n\n// possible throws java.nio.file.NoSuchFileException\nFuture<Integer> operation = fileChannel.write(buffer, position);\nwhile(!operation.isDone());\n\nfileChannel.write(buffer, position, buffer,\n    new CompletionHandler<Integer, ByteBuffer>() {\n\n    @Override\n    public void completed(Integer result, ByteBuffer attachment) {\n        ...;\n    }\n\n    @Override\n    public void failed(Throwable exc, ByteBuffer attachment) {\n        System.out.println(\"Write failed\");\n        exc.printStackTrace();\n    }\n});"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SocketChannel"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "SocketChannel socketChannel = SocketChannel.open();\nsocketChannel.connect(new InetSocketAddress(\"http://jenkov.com\", 80));"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "socketChannel.configureBlocking(false);\nsocketChannel.connect(new InetSocketAddress(\"http://jenkov.com\", 80));\n\nwhile(!socketChannel.finishConnect()){\n    // wait\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "read"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "accept()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "DatagramChannel channel = DatagramChannel.open();\nchannel.socket().bind(new InetSocketAddress(9999));\nchannel.receive(buf);\n\nint byteSent = channel.send(buf, new InetSocketAddress(\"example.com\", 80));\n\n// connecting to a specific address\nchannel.connect(new InetSocketAddress(\"example.com\"), 80));"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "recieve"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "connect"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "read"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "write"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Pipe pipe = Pipe.open();\nPipe.SinkChannel sinkChannel = pipe.sink();\nPipe.SourceChannel sourceChannel = pipe.source();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Path"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Paths"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.nio.file"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.io.File"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Files"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Path"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Path path = Paths.get(\"/home/user/a.txt\");\n// use base path and relativepath to create absolute path\nPath file = Paths.get(\"/home/user\", \"a.txt\");\n\nPaths.get(\"/home/./../opt\").normalize();\n// equals /opt"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Files"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Path"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.io.File"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// check if exist\nif (!Files.exists(path)) {\n    Files.createFile(path);\n}\n\nif (!Files.exist(path, new LinkOption[]{LinkOption.NOFOLLOW_LINKS})) {\n    ...;\n}\n\n// create, copy, throws FileAlreadyExistsException, IOException\nPath newdir = Files.createDirectory(path);\nFiles.copy(sourcePath, destinationPath);\nFiles.copy(sourcePath, destinationPath,\n    StandardCopyOption.REPLACE_EXISTING);\n\n// move, delete, throws IOException\nFiles.move(sourcePath, destinationPath,\n    StandardCopyOption.REPLACE_EXISTING);\nFiles.delete(path);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "walkFileTree()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FileVisitor"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SimpleFileVisitor"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "enum FileVisitResult {\n    CONTINUE, TERMINATE,\n    SKIP_SIBLINGS, // dont visit brother files;\n    SKIP_SUBTREE;  // dont visit subdir and subfile\n                   // only effective in preVisitDirectory,\n                   // or continue;\n}\n\nFiles.walkFileTree(path, new FileVisitor<Path>() {\n    @Override\n    public FileVisitResult preVisitDirectory(Path dir,\n        BasicFileAttributes attrs) throws IOException {\n        //...;\n        return FileVisitResult.CONTINUE;\n    }\n    @Override\n    public FileVisitResult visitFile(Path file,\n        BasicFileAttributes attrs) throws IOException {\n        //...;\n        return FileVisitResult.CONTINUE;\n    }\n    @Override\n    public FileVisitResult visitFileFailed(Path file,\n        IOException exc) throws IOException {\n        //...;\n        return FileVisitResult.CONTINUE;\n    }\n    @Override\n    public FileVisitResult postVisitDirectory(Path dir,\n        IOException exc) throws IOException {\n        //...;\n        return FileVisitResult.CONTINUE;\n    }\n});"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FileVisitor"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FileVisitor"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SimpleFileVisitor"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Files.walkFileTree(rootPath, new SimpleFileVisitor<Path>() {\n    @Override\n    public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {\n        System.out.println(\"delete file: \" + file.toString());\n        Files.delete(file);\n        return FileVisitResult.CONTINUE;\n    }\n\n    @Override\n    public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {\n        Files.delete(dir);\n        System.out.println(\"delete dir: \" + dir.toString());\n        return FileVisitResult.CONTINUE;\n    }\n});"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Files"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static Stream<String> lines(Path path,Charset cs) throws IOException {}\n\npublic static Stream<Path> walk(Path start, int maxDepth,\n    FileVisitOption... options) throws IOException {}\n\npublic static Stream<Path> find(Path start, int maxDepth,\n    BiPredicate<PathBasicFileAttributes> matcher,\n    FileVisitOption... options) throws IOException {}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BufferedReader"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// open with write mode, gets exclusive lock\nRandomAccessFile raf = new RandomAccessFile(\"usefilelocks.txt\", \"rw\");\nFileChannel fc = raf.getChannel();\nFileLock lock = fc.lock(start, end, false);\nlock.release();"
+    }
+  ]
+}

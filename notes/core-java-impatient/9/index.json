@@ -1,0 +1,756 @@
+{
+  "path": "notes/core-java-impatient/9/index.html",
+  "type": "page",
+  "title": "9. Notations",
+  "metadata": [
+    {
+      "title": "9. Notations",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "注解",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "注解元素",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "使用注解",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "定义注解",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "@Target",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "@Retention",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "标准注解",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "编译相关的注解",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "资源管理相关的注解",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "元注解",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "运行时注解处理",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "定义运行时注解",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "使用反射检查对象",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "编写方法",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "源码级注解处理",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "注解处理器",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "语言模型 API",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "生成源码",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "java",
+      "block": true,
+      "text": "@Test(timeout=10000)\n\n@BugReport(showStopper=true,\n          assignedTo=\"Harry\",\n          testCase=CacheTest.class,\n          status=BugReport.Status.COMFIRMED\n          )\n\n@SuppressWarnings(\"unchecked\")  // only one parameter, equals\n@SuppressWarnings(value=\"unchecked\")\n\n@BugReport(reportedBy={\"harry\", \"fred\"})  // array of above\n\n@BugReport(ref=@Reference(id=1123))  // another annotation"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Test"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "timeout"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "package-info.java"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Cache<@Immutable V> {}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@GPL(version=\"3\")\npackage com.test;\nimport org.gnu.GPL;"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@NotNull"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "List<@NotNull String>;  // anywhere generic parameter is\nComparator.<@NotNull String>reverseOrder;\nclass Warning extends @Localized Message;  // superclass, implemented interface\nnew @Localized String();  // constructor\nMap.@Localized Entry;  // nested types(Map.Entry)\n(@Localized String) text;  // casts and instanceof\n(text instanceof @Localized String);  // don't influence result\npublic String read() throws @Localized IOException;  // exception specifications\nList<@Localized ? extends Message>;  // wildcards and type bounds\nList<? extends @Localized Message>;\n@Localized Message::getText;  // method reference"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "import"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@NotNull String.class;  // WRONG\nimport java.lang.@NotNull String;  // WRONG"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Point {\n    public boolean equals(@ReadOnly Point this, @ReadOnly Object other) {}\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "this"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "this"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "this"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "static class Sequence {\n    class Iterator implements java.util.Iterator<Integer> {\n        public Iterator(@ReadOnly Sequence Sequence.this) {\n            this.current = Sequence.this.from;\n            ...;\n        }\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@interface"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Test"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@Target(ElementType.METHOD)\n@Retention(RetentionPolicy.RUNTIME)\npublic @interface Test {\n    long timeout() default 0L;\n    ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Target"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Retension"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "default"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "{}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Target"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Target"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ANNOTATION_TYPE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PACKAGE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TYPE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "METHOD"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CONSTRUCTOR"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FIELD"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PARAMETER"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LOCAL_VARIABLE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TYPE_PARAMETER"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TYPE_USE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Retention"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RetentionPolicy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "SOURCE"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CLASS"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RUNTIME"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Override"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Deprecated"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@SuppressWarnings"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@SafeVarargs"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@FunctionalInterface"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@PostConstruct"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@PreDestroy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Resource"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Resources"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Generated"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Target"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Retention"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Documented"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Inherited"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Repeateble"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Deprecated"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@SafeVarargs(\"unchecked\")"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Generated(value=\"com.test\", date=\"...\")"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@SafeVarargs"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static <T> fun(T... args) {\n    ...;\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "final"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "static"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@SuppressWarnings"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@PostConstruct"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@PreDestroy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Resource"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@Resource(name=\"jdbc/employeedb\")\nprivate DataSource source;"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "source"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Documented"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@FunctionalInterface"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@SuppressWarnings"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Inherited"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Serializable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@Inherited @interface Persistent {}\n@Persistent class Employee {}\nclass Manager extends Employee {}  // is also @Peristent"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Repeatable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@Repeatable(TestCases.class)\n@interface TestCase {\n    String params();\n    String expected();\n}\n\n@interface TestCases {\n    TestCase[] value();\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@Retention(RetentionPolicy.RUNTIME)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@ToString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@Target({ElementType.FIELD, ElementType.TYPE})\n@Retention(RetentionPolicy.RUNTIME)\npublic @interface ToString {\n    boolean includeName() default true;\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@ToString(includeName=false)\npublic class Point {\n    @ToString(includeName=false) private int x;\n    @ToString(includeName=false) private int y;\n}\n\n@ToString\npublic class Rectangle {\n    @ToString(includeName=false) private Point topLeft;\n    @ToString private int width;\n    @ToString private int height;\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Rectangle[[5,10],width=20,height=30]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Class"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Field"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Parameter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Method"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Constructor"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Package"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AnnotatedElement"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T getAnnotation(Class<T>)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T[] getAnnotationByType(Class<T>)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Annotaion[] getAnnotations()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getDeclared"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "ToString ts = obj.getClass.getAnnotation(ToString.class);  // annotation is an interface\nif (ts != null && ts.includeName) ...;  // element is a method"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "value"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getAnnotaionByType"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ToStrings"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Object"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class ToStrings {\n    public static String toString(Object obj) {\n        if (obj == null) return \"null\";\n\n        ToString ts = obj.getClass.getAnnotation(ToString.class);\n        if (ts == null) return obj.toString();  // no annotation\n\n        StringBuilder result = new StringBuilder();\n        if (ts.includeName()) {\n            ...;\n        }\n\n        for (Field f : c1.getDeclaredFields) {\n            ts = f.getAnnotation(ToString.class);\n            ...;  // check and recursive\n        }\n        ...;\n        return result.toString();\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@ToString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ToStrings"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@ToString"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class ToStrings {\n    public static String toString(Point obj) {...}\n    public static String toString(Rectangle obj) {...}\n    public static String toString(Object obj) { return Objects.toString(obj); }\n}"
+    },
+    {
+      "language": "sh",
+      "block": true,
+      "text": "javac -processor ProcessorClassName,Processor sourceFiles"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@SupportedAnnotationTypes(\"com.test.annotations.ToString\")\n@SupportedSourceVersion(SourceVersion.RELEASE_8)\npublic class ToStringAnnotationProcessor extends AbstractProcessor {\n    @Override\n    public boolean process(Set<? extends TypeElement> annotations,\n                           RoundEnvirionment currentRound) {\n        ...;\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "com.test.annotations.*"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "*"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "process"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RoundEnvironment"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "javax.lang.model.element.Element"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "TypeElement"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "VariableElement"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ExecutableElement"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Set<? extends Element> getElementsAnnotatedWith(Class<? extends Annoattion> a);\n\nA getAnnotation(Class<A> annotationType);\nA[] getAnnotationsByType(Class<A> annotationType);\n\ntypeElement.getEnclosedElements();  // return fields and methods\n\nelement.getSimpleName().toString();\ntypeElement.getQualifiedName.toString();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ToStrings"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "@ToString\npublic class Rectangle {\n    @ToString(includeName=false) public Point getTopLeft() {\n        return topLeft;\n    }\n    @ToString public static getWidth() { return width; }\n    @ToString public static getWidth() { return width; }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Point"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Rectangle"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "private void writeToStringMethod(PrintWriter out, TypeElement te) {\n    String className = te.getQualifiedName().toString;\n\n    out.printf(\"public static String toString(%s obj) {\\n\",\n               className);\n    out.printf(\"StringBuilder result = new Stringbuilder();\\n\");\n    /* prints method head code:\n     * public static String toString(Rectangle obj) {\n     * StringBuilder result = new Stringbuilder();\n     */\n\n    ToString ann = te.getAnnotation(ToString.class);\n    if (ann.includeName()) {\n        out.printf(\"result.append(\\\"%s[\\\");\\n\", className);\n    }\n    /* prints field class name code:\n     * result.append(\"Rectangle[\");\n     */\n\n    for (Element c : te.getEnclosedElements) {\n        // traverse all fields and methods\n        ann = c.getAnotation(ToString.class);\n        if (an != null) {\n            if (an.includeName()) {  // check if print field name\n                out.printf(\"result.append(\\\"%s=\\\");\\n\",\n                           c.getName().toString().subString(3).toLowerCase());\n            }\n            /* prints field name code:\n             * result.append(\"width=\");\n             */\n\n            out.printf(\"result.append(toString(obj.%s()));\\n\",\n                       c.getName().toString());\n            out.print(\"result.append(\\\",\\\");\\n\");\n            /* prints field value code:\n             * result.append(toString(obj.getWidth()));\n             * result.append(\\\",\\\");\n             */\n        }\n    }\n    out.println(\"result.append(\\\"]\\\");\");\n    out.println(\"return result.toString();\")\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "PrintWriter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "process"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public boolean process(Set<? extends TypeElement> annotations,\n                       RoundEnvironment currentRound) {\n    if (annotations.size() == 0) return true;\n    try {\n        JavaFileObject sourceFile = processingEnv.getFiler()\n            .createSourceFile(\"com.test.ToStrings\");\n        try (PrintWriter out = new PrintWriter(sourceFile.openWriter())) {\n\n            out.println(\"package com.test.xxx;\")\n            out.println(\"public class ToStrings {\")\n            out.print\n            for (Element e :\n                 currentRound.getElementsAnnotatedWith(ToString.class)) {\n                // traverse all annotated classes\n                writeToStringMethod(out, (TypeElement) e);\n                // call method above to process every class\n            }\n            out.print(\"public static String toString(Object obj) {\\n\");\n            out.print(\"return Objects.toString(obj);\\n}\\n}\")\n        } catch (IOException ex) {\n            processingEnv.getMessager().printMessage(\n            Kind.ERROR, ex.getMessage());\n        }\n    }\n    return true;\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ToStrings"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-XprintRounds"
+    }
+  ]
+}

@@ -1,0 +1,725 @@
+{
+  "path": "notes/programming-scala/3/index.html",
+  "type": "page",
+  "title": "3 .Inheritance, Package, Assertion",
+  "metadata": [
+    {
+      "title": "3 .Inheritance, Package, Assertion",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Scala 的层级",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Scala 继承层级",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "自定义值类型",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "相等性",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "特质 Trait",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Trait",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "瘦接口 VS 胖接口",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "混入",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "细节和使用",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "线性化规则",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "包和访问",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "包",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "引入",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "访问控制",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "断言",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "Any"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "final def ==(that: Any): Boolean\nfinal def !=(that: Any): Boolean\ndef equals(that: Any): Boolean\ndef hashCode: Int\ndef toString: String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "=="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "!="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "final"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "=="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Integer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Any"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AnyVal"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AnyRef"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AnyVal"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Unit"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "abstract final"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Unit"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AnyVal"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Rich"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "until"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "range"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "max"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AnyRef"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.Object"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scala.Nothing"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scala.Null"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Null"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "null"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nothing"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Null"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AnyRef"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nothing"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Null"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "{ x: Int => if (x == 0) \"zero\" else throw new Exception }  // Int => String\n{ x: Int => if (x == 0) \"zero\" else null }                 // Int => String\n{ x: Int => if (x == 0) \"zero\" else 1 }                    // Int => Any"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Dollars(val amount: Int) extends AnyVal {\n  override def toString() = \"$\" + amount\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "HTML"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def title(text: String, anchor: String, style: String): String =\n  s\"<a id='$anchor'><h1 class='$style'>$text</h1></a>\""
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Anchor(val value: String) extends AnyVal\nclass Style(val value: String) extends AnyVal\nclass Text(val value: String) extends AnyVal\nclass Html(val value: String) extends AnyVal\n\ndef title(text: Text, anchor: Anchor, style: Style): Html = new Html(\n  s\"<a id='${anchor.value}'><h1 class='${style.value}'>text.value</h1></a>\"\n)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "=="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AnyRef"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "eq"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ne"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "\"abc\" == new String(\"abc\")       // false\n\"abc\".equals(new String(\"abc\"))  // true"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "new String(\"abc\") == new String(\"abc\")  // true\nnew String(\"abc\") eq new String(\"abc\")  // false\n// warning: comparing a fresh object using `eq' will always yield false\n//   new String(\"abc\") eq new String(\"abc\")\n//                     ^\nscala > \"abc\" eq \"abc\"  // true,  because of hash consing"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "false"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "java.lang.Integer.valueOf(1) equals java.lang.Long.valueOf(1)  // false\njava.lang.Integer.valueOf(1) == java.lang.Long.valueOf(1)      // true\njava.lang.Integer.valueOf(1) eq java.lang.Long.valueOf(1)      // false\n\njava.lang.Integer.valueOf(1) equals new java.lang.Integer(1)   // true\njava.lang.Integer.valueOf(1) == new java.lang.Integer(1)       // true\njava.lang.Integer.valueOf(1) eq new java.lang.Integer(1)       // false"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "eq"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A\ntrait T extends A\nobject O extends T\nval v: A = O"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "extends"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AnyRef"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait Tr\nobject Obj extends A with T with Tr\nval v: T = Obj\nval v: A = Obj\nval v: Tr = Obj"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "CharSequence"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface CharSequence {\n    int length();\n    char charAt(int index);\n    CharSequence subSequence(int start, int end);\n    public String toString();\n    public default IntStream chars() {...}\n    public default IntStream codePoints() {...}\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compare"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait Ordered[A] extends Any with java.lang.Comparable[A] {\n  def compare(that: A): Int\n  def <  (that: A): Boolean = (this compare that) <  0\n  def >  (that: A): Boolean = (this compare that) >  0\n  def <= (that: A): Boolean = (this compare that) <= 0\n  def >= (that: A): Boolean = (this compare that) >= 0\n  def compareTo(that: A): Int = compare(that)\n}"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A { def f(s: String) = print(s + \" from class A\") }\nclass B\ntrait C extends A { override def f(s: String) = super.f(s + \" from trait C\") }"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "C"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "A"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "B"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "C"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "A"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class D extends B with C  // error: illegal inheritance;\nclass D extends A with C"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "C"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "interface"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "override"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "object"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object o extends A with C\no f \"abc\"               // abc from trait C from class A\n(new A with C) f \"abc\"  // abc from trait C from class A"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait D extends A { abstract override def f(s: String) = super.f(s + \" from trait D\") }\n(new A with C with D) f \"abc\" // abc from trait D from trait C from class A\n(new A with D with C) f \"abc\" // abc from trait C from trait D from class A"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "abstract override"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "abstract class IntItem { def get: Int; def put(x: Int) }\n\ntrait DoubleItem extends IntItem { abstract override def put(x: Int) = super.put(2 * x) }\ntrait PlusOneItem extends IntItem { abstract override def put(x: Int) = super.put(1 + x) }\n\nclass BasicIntItem extends IntItem { private var i: Int = 0; def get = i; def put(x: Int) = {i = x} }\n\nval a = new BasicIntItem with DoubleItem with PlusOneItem\na.put(2)\na.get  // 6\n\nval b = new BasicIntItem with PlusOneItem with DoubleItem\nb.put(2)\nb.get  // 5"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IntItem"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super.put"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BasicIntItem"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super.put"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BasicIntItem.put"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "override"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "interface B { public default void f(String s) { System.out.println(s + \" from interface B\"); } }\ninterface C { public default void f(String s) { System.out.println(s + \" from interface C\"); } }\n\nclass D implements B, C {}  // ERROR, method conflict, won't compile\n\nclass D implements B, C { public void f(String s) { System.out.println(s + \" from class D\"); } }\nnew D().f(\"abc\") // abc from class D"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait A {def f = 1}\ntrait B {def f = 2}\nclass C\n\nnew C with A with B { override def f = 3 }.f  // 3"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A { def f(s: String) = println(s + \" from A\") }\ntrait B extends A { override def f(s: String = super(s + \" from B\")) }\ntrait C extends A { override def f(s: String = super(s + \" from C\")) }\nobject o extends A with B with C ( override def f(s: String) = { B.super(s); C.super(s)})\no.f(\"abc\")\n// abc from B from A\n// abc from C from A"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "A"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Animal\ntrait Furry extends Animal\ntrait HasLegs extends Animal\ntrait FourLegged extends HasLegs\nclass Cat extends Animal with Furry with FourLegged"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Animal"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Furry"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Four"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Furry"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Furry -> Animal -> AnyRef -> Any"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FourLegged"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "FourLegged -> HasLegs -> Furry -> Animal -> AnyRef -> Any"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Cats"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "super"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "package com\npackage example\npackage a {\n  class A\n}\npackage b {\n  class B(val v: a.A)\n  class C(val v: D)\n}\nclass D"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "com.example.D"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "com.example.a.A"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "com.example.b.B"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "com.example.b.C"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "package a { class A }\npackage a.b { class B(val v: A) }  // Syntax Error, Won't Compile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "__root__"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object A  // __root__.A\npackage a { object A }  // a.A"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "// in file com/example/package.scala\npackage object example { def fun = ... }\n\n// another file\nimport com.example.fun\n..."
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import com.example.a              // only the package\nimport com.example.a.{A, B}       // two objects\nimport com.example.a.A._          // all in the object A\nimport com.example.a._            // all objects in package a\nimport com.example.a.{A => C, B}  // rename A to C"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import Laptops._\nimport Fruits.{Apple => _, _}  // all in the Laptops, and all except Apple in Fruits"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scala.StringBuilder"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.StringBuilder"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import java.lang._\nimport scala._\nimport Predef._"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Outer {\n  class Inner { private def f = 1 }\n  new Inner().f  // works in Java, not in Scala\n}\n\npackage example {\n  class Super { protected def fun = 1 }\n  class Another{ def fun = { new Super().fun } }  // works in Java(protected in same package), not in Scala\n}"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "package com\npackage example\nclass Clazz {\n  private[com] def fun = 0      // accessible for all in com and subpackages of com\n  private[example] def fun = 0  // same as default in java\n  private[Clazz] def fun = 2    // same as private in java\n  class Inner {\n    private[Inner] def fun = 3  // same as private in scala\n    private[this] def fun = 4   // only in this object\n  }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "protected"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Any"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def f(a: Int, b: Int) = {\n  assert(a > 0)\n  a + b\n} ensuring(a < _, \"abc\")\n\nf(-1, 1)  //java.lang.AssertionError: assertion failed\nf(1, -1)  // java.lang.AssertionError: assertion failed: abc\nf(1, 1)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ensuring"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "@elidable(ASSERTION)\ndef assert(assertion: Boolean): Unit = { if (!assertion) throw new java.lang.AssertionError(\"assertion failed\") }\n\n@elidable(ASSERTION) @inline\nfinal def assert(assertion: Boolean, message: => Any): Unit = {\n  if (!assertion) throw new java.lang.AssertionError(\"assertion failed: \"+ message) }\n\nimplicit final class Ensuring[A](private val self: A) extends AnyVal {\n  def ensuring(cond: Boolean): A = { assert(cond); self }\n  def ensuring(cond: Boolean, msg: => Any): A = { assert(cond, msg); self }\n  def ensuring(cond: A => Boolean): A = { assert(cond(self)); self }\n  def ensuring(cond: A => Boolean, msg: => Any): A = { assert(cond(self), msg); self }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ensuring"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ensuring"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "assert"
+    }
+  ]
+}

@@ -1,0 +1,766 @@
+{
+  "path": "notes/core-java-impatient/2/index.html",
+  "type": "page",
+  "title": "2. Interface, Lambda",
+  "metadata": [
+    {
+      "title": "2. Interface, Lambda",
+      "lang": "zh",
+      "year": 2018
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "接口",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "继承接口",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "静态方法和默认方法",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "常用的接口",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Comparable",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Comparator",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Runnable",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "lambda 表达式和方法引用",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "lambda 表达式",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "通用的函数式接口",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "lambda 表达式和变量作用域",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "闭包",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "方法引用",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "形式",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "构造函数的引用",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "高阶函数",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Comparator 方法",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "instanceof"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface Closable {\n    void close();\n}\n\npublic interface Channel extends Closable {\n    boolean isOpen();\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Channel"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Collection"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Collections"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Interface.method"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "default"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Collection"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Stream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Stream"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AbstractMethodError"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Employee implements Person, Identified {\n    public int getId() {\n        // 调用父类型的方法\n        return Identified.super.getId();\n    }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface Comparable<T> {\n    int compareTo(T other);\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Integer.compare()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Double.compare()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Arrays.sort"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "class LengthComparator implements Comparator<String> {\n    public int compare(String o1, String o2) {\n        return o1.length() - o2.length();\n    }\n}\nComparator<String> comp = new LengthComparator();\nArrays.sort(arr, comp);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface Runnable {\n    public void run();\n}\npublic interface Callable<T> {\n    public T call() throws Exception;\n}\nclass Task implements Runnable {\n    public void run() {}\n}\nnew Thread(new Task).start();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Callable<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(Class param) -> {...}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Function<Integer, Integer> times2 = e -> e * 2;"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "@FunctionalInterface"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Runnable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "void"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "run"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Supplier<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "get"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Consumer<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "void"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "accept"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BiConsumer<T, U>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T, U"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "void"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "accept"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Function<T, R>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "R"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compose"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "identity"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BiFunction<T, U, R>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T, U"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "R"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "UnaryOperator<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compose"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "identity"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BinaryOperator<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T, T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "maxBy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "minBy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Predicate<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "boolean"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "test"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "and"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "or"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "negate"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "isEqual"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BiPredicate<T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T, U"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "boolean"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "test"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "and"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "or"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "negate"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public interface Predicate<T> {\n    boolean test(T t);\n    // 这个方法接收两个Predicate类型，返回一个新的，其效果相当于二者取布尔和。\n    default Predicate<T> and(\n        Predicate<? super T> another) { ... }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compose()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "andThen()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "? super T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "and"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "or"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "negate"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "identity"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Function<T, T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "maxBy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "minBy"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparator<? super T>"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "isEqual"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IntPredicate"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "DoubleConsumer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ToIntFunction<T>"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "int first = 0;\nComparator<String> comp = (first, second) -> ...;  // DO NOT compile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "this"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Application {\n    public void doSth() {\n        // Calls Application.this.toString(), NOT!! runner.toString()\n        Runnable runner = () -> {this.toString()}\n    }\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public static void repeatMessage(String text, int count) {\n    new Thread(() -> {\n        for (int i = 0; i < 1000; i++) {\n            System.out.println(text);\n        }\n    }).start()\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "text"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "println"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Runnable"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "for (int i = 0; i < 1000; i++) {\n    // Error, DO NOT compile\n    new Thread(() -> System.out.println(i)).start();\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "final"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "for"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "for"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "i"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "for"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "s"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "//start Variable Scope of variable \"i\"\nfor (String s : args) {\n    //start variable scope of variable \"s\"\n    new Thread(() ->  System.out.println(s));\n    //end \"s\" scope\n}\n//end \"i\" scope"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "int[] counter = new int[];\nbunnton.setOnAction(event -> counter[0]++);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "counter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Class::instanceMethod"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String::compareTo"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(x, y) -> x.compareTo(y)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "x"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "y"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Class::staticMethod"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Object::isNull"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "x -> Objects.isNull(x)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Objects"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Instance::instanceMethod"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "System.out::print"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "x -> System.out.println(x)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "out"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "class Employee {\n    public Employee(String name) {}\n}\nStream<Employee> stream = names.map(Employee::new);"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "Object[] employees = stream.toArray();\n// Use constructor reference instead:\nEmployee[] buttons = stream.toArray(Employee::new);"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "default"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// Return a function\npublic static Comparator<String> compareInDirection(int direction) {\n    return (x, y) -> direction * x.compareTo(y);\n}\n// Modify a function\npublic static Comparator<String> reverse(Comparator<String> comp) {\n    return (x, y) -> comp.compare(x, y);\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// Sort by name\nArrays.sort(people, Comaprator.comparing(Person::getName));\n// Sort by name, with specified comparator\nArrays.sort(people, Comparator.comparing(Person::getName,\n           (s, t) -> s.length() - t.length());\n// Sort by last name, then first name\nArrays.sort(people, Comparator\n    .comparing(Person::getLastName)\n    .thenComparing(Person::getFirstName));\n// For basic types:\nArrays.sort(people, Comparator.comparingInt(Person::getId))"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "nullFirst"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "nullLast"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "// 将comparing方法静态导入进来\nimport java.util.Comparator.*\nArrays.sort(people, comparing(\n    Person::getMiddleName, nullsFirst(natualOrder())))  // or reverseOrder()"
+    }
+  ]
+}

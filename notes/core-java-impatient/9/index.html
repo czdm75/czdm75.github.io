@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>9. Notations</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html" aria-current="page">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">注解</h2><h3 id="ssg-heading-2">注解元素</h3><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">Test</span><span style="color: #301414">(</span><span style="color: #301414">timeout</span><span style="color: #d73948">=</span><span style="color: #b60157">10000</span><span style="color: #301414">)</span>
+
+<span style="color: #301414">@</span><span style="color: #301414">BugReport</span><span style="color: #301414">(</span><span style="color: #301414">showStopper</span><span style="color: #d73948">=</span><span style="color: #d73948">true</span><span style="color: #301414">,</span>
+<span style="color: #301414">          </span><span style="color: #301414">assignedTo</span><span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">Harry</span><span style="color: #198810">"</span><span style="color: #301414">,</span>
+<span style="color: #301414">          </span><span style="color: #301414">testCase</span><span style="color: #d73948">=</span><span style="color: #4b69c6">CacheTest</span><span style="color: #301414">.</span><span style="color: #d73948">class</span><span style="color: #301414">,</span>
+<span style="color: #301414">          </span><span style="color: #301414">status</span><span style="color: #d73948">=</span><span style="color: #4b69c6">BugReport</span><span style="color: #301414">.</span><span style="color: #4b69c6">Status</span><span style="color: #301414">.</span><span style="color: #b60157">COMFIRMED</span>
+<span style="color: #301414">          </span><span style="color: #301414">)</span>
+
+<span style="color: #301414">@</span><span style="color: #301414">SuppressWarnings</span><span style="color: #301414">(</span><span style="color: #198810">"</span><span style="color: #198810">unchecked</span><span style="color: #198810">"</span><span style="color: #301414">)</span>  <span style="color: #74747c">//</span><span style="color: #74747c"> only one parameter, equals</span>
+<span style="color: #301414">@</span><span style="color: #301414">SuppressWarnings</span><span style="color: #301414">(</span><span style="color: #301414">value</span><span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">unchecked</span><span style="color: #198810">"</span><span style="color: #301414">)</span>
+
+<span style="color: #301414">@</span><span style="color: #301414">BugReport</span><span style="color: #301414">(</span><span style="color: #301414">reportedBy</span><span style="color: #d73948">=</span><span style="color: #301414">{</span><span style="color: #198810">"</span><span style="color: #198810">harry</span><span style="color: #198810">"</span><span style="color: #301414">,</span><span style="color: #301414"> </span><span style="color: #198810">"</span><span style="color: #198810">fred</span><span style="color: #198810">"</span><span style="color: #301414">}</span><span style="color: #301414">)</span>  <span style="color: #74747c">//</span><span style="color: #74747c"> array of above</span>
+
+<span style="color: #301414">@</span><span style="color: #301414">BugReport</span><span style="color: #301414">(</span><span style="color: #301414">ref</span><span style="color: #d73948">=</span><span style="color: #301414">@</span><span style="color: #301414">Reference</span><span style="color: #301414">(</span><span style="color: #301414">id</span><span style="color: #d73948">=</span><span style="color: #b60157">1123</span><span style="color: #301414">)</span><span style="color: #301414">)</span>  <span style="color: #74747c">//</span><span style="color: #74747c"> another annotation</span></code></pre><p>注解元素可以是：</p><ul><li>基本类型</li><li>String</li><li>class 对象</li><li>enum 实例</li><li>注解</li><li>这些元素的一维数组</li></ul><p>元素可以有默认值。例如 JUnit 的 <code>@Test</code> 注解的 <code>timeout</code> 元素默认为 0。</p><h3 id="ssg-heading-3">使用注解</h3><p>一个位置可以有多个注解。如果注解被声明为可重复的，甚至可以重复同一个注解多次。</p><p>泛型类的类型参数也可以使用注解。在包的 <code>package-info.java</code> 中包含了带有注解的包语句，是包的 Javadoc。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Cache</span>&lt;@Immutable V> {}</code></pre><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">GPL</span><span style="color: #301414">(</span><span style="color: #301414">version</span><span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">3</span><span style="color: #198810">"</span><span style="color: #301414">)</span>
+<span style="color: #d73948">package</span> <span style="color: #4b69c6">com</span><span style="color: #4b69c6">.</span><span style="color: #4b69c6">test</span>;
+<span style="color: #d73948">import</span> <span style="color: #4b69c6">org</span>.<span style="color: #4b69c6">gnu</span>.<span style="color: #4b69c6">GPL</span>;</code></pre><p>注解可以用来标记一些信息，这些信息通常会在编译时进行检查。典型的例子是 <code>@NotNull</code>。它们出现的位置包括：</p><pre><code data-lang="java"><span style="color: #4b69c6">List</span>&lt;@<span style="color: #4b69c6">NotNull</span> <span style="color: #4b69c6">String</span>>;  <span style="color: #74747c">//</span><span style="color: #74747c"> anywhere generic parameter is</span>
+<span style="color: #4b69c6">Comparator</span>.&lt;@<span style="color: #4b69c6">NotNull</span> <span style="color: #4b69c6">String</span>>reverseOrder;
+<span style="color: #d73948">class</span> <span style="color: #4b69c6">Warning</span> <span style="color: #d73948">extends</span> <span style="color: #301414">@</span><span style="color: #301414">Localized</span><span style="color: #301414"> </span><span style="color: #4b69c6">Message</span>;  <span style="color: #74747c">//</span><span style="color: #74747c"> superclass, implemented interface</span>
+<span style="color: #d73948">new</span> <span style="color: #301414">@</span><span style="color: #301414">Localized</span><span style="color: #301414"> </span><span style="color: #4b69c6">String</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> constructor</span>
+<span style="color: #4b69c6">Map</span>.<span style="color: #301414">@</span><span style="color: #301414">Localized</span><span style="color: #301414"> </span><span style="color: #4b69c6">Entry</span>;  <span style="color: #74747c">//</span><span style="color: #74747c"> nested types(Map.Entry)</span>
+(@<span style="color: #4b69c6">Localized</span> <span style="color: #4b69c6">String</span>) text;  <span style="color: #74747c">//</span><span style="color: #74747c"> casts and instanceof</span>
+(text <span style="color: #d73948">instanceof</span> @<span style="color: #4b69c6">Localized</span> <span style="color: #4b69c6">String</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> don't influence result</span>
+<span style="color: #d73948">public</span> <span style="color: #4b69c6">String</span> <span style="color: #4b69c6">read</span>() throws <span style="color: #301414">@</span><span style="color: #301414">Localized</span><span style="color: #301414"> </span><span style="color: #4b69c6">IOException</span>;  <span style="color: #74747c">//</span><span style="color: #74747c"> exception specifications</span>
+<span style="color: #4b69c6">List</span>&lt;@<span style="color: #4b69c6">Localized</span> <span style="color: #d73948">?</span> <span style="color: #d73948">extends</span> <span style="color: #4b69c6">Message</span>>;  <span style="color: #74747c">//</span><span style="color: #74747c"> wildcards and type bounds</span>
+<span style="color: #4b69c6">List</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">extends</span> @Localized Message>;
+<span style="color: #301414">@</span><span style="color: #301414">Localized</span><span style="color: #301414"> </span><span style="color: #4b69c6">Message</span>::<span style="color: #4b69c6">getText</span>;  <span style="color: #74747c">//</span><span style="color: #74747c"> method reference</span></code></pre><p>相应的，在类名处和 <code>import</code> 语句处不能使用注解。例如：</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">NotNull</span><span style="color: #301414"> </span><span style="color: #4b69c6">String</span>.<span style="color: #d73948">class</span>;  <span style="color: #74747c">//</span><span style="color: #74747c"> WRONG</span>
+<span style="color: #d73948">import</span> <span style="color: #4b69c6">java</span>.<span style="color: #4b69c6">lang</span>.<span style="color: #301414">@</span><span style="color: #301414">NotNull</span><span style="color: #301414"> </span><span style="color: #4b69c6">String</span>;  <span style="color: #74747c">//</span><span style="color: #74747c"> WRONG</span></code></pre><p>在上面的使用中，我们都只能为参数添加注解，而不能为被调用者添加注解。如果要这样做的话，需要一个比较特殊的语法：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Point</span> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">boolean</span> <span style="color: #4b69c6">equals</span>(<span style="color: #301414">@</span><span style="color: #301414">ReadOnly</span><span style="color: #301414"> </span><span style="color: #4b69c6">Point</span> this, <span style="color: #301414">@</span><span style="color: #301414">ReadOnly</span><span style="color: #301414"> </span><span style="color: #4b69c6">Object</span> other) {}
+}</code></pre><p>我们新增了第一个参数，并命名为 <code>this</code>。通过这种方式，为方法所在的对象添加了注解。不过，构造方法不能使用这种方式。严格来说，构造方法的运行过程中 <code>this</code> 引用还没有指向某个对象。</p><p>在内部类的构造方法中，虽然对象本身的 <code>this</code> 还没有完成，但其外部类已经构造完成。因此，可以对外部类使用注解：</p><pre><code data-lang="java"><span style="color: #d73948">static</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Sequence</span> {
+    <span style="color: #d73948">class</span> <span style="color: #4b69c6">Iterator</span> <span style="color: #d73948">implements</span> <span style="color: #8b41b1">java</span>.<span style="color: #8b41b1">util</span>.<span style="color: #8b41b1">Iterator</span>&lt;<span style="color: #4b69c6">Integer</span>> {
+        <span style="color: #d73948">public</span> <span style="color: #4b69c6">Iterator</span>(<span style="color: #301414">@</span><span style="color: #301414">ReadOnly</span><span style="color: #301414"> </span><span style="color: #4b69c6">Sequence</span> <span style="color: #4b69c6">Sequence</span>.this) {
+            <span style="color: #d73948">this</span>.current <span style="color: #d73948">=</span> <span style="color: #4b69c6">Sequence</span>.<span style="color: #d73948">this</span>.from;
+            ...;
+        }
+    }
+}</code></pre><h3 id="ssg-heading-4">定义注解</h3><p>每个注解是由一个注解接口 <code>@interface</code> 声明的，接口的方法对应注解元素，Java 将实际编译一个接口。接口的方法不能有参数，不能声明抛出异常，也不能是泛型的。以 JUnit 中的 <code>@Test</code> 为例：</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">Target</span><span style="color: #301414">(</span><span style="color: #4b69c6">ElementType</span><span style="color: #301414">.</span><span style="color: #b60157">METHOD</span><span style="color: #301414">)</span>
+<span style="color: #301414">@</span><span style="color: #301414">Retention</span><span style="color: #301414">(</span><span style="color: #4b69c6">RetentionPolicy</span><span style="color: #301414">.</span><span style="color: #b60157">RUNTIME</span><span style="color: #301414">)</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">@</span><span style="color: #d73948">interface</span> <span style="color: #4b69c6">Test</span> {
+    <span style="color: #d73948">long</span> <span style="color: #4b69c6">timeout</span>() <span style="color: #d73948">default</span><span style="color: #301414"> </span><span style="color: #b60157">0</span><span style="color: #d73948">L</span>;
+    ...
+}</code></pre><p>这里的 <code>@Target</code> 和 <code>@Retension</code> 是<strong>元注解</strong>（meta-annotation）。</p><p><code>default</code> 标记了注解元素的默认值，对于数组，使用 <code>{}</code> 提供一个空数组的默认值。需要注意的是，默认值是在虚拟机启动之后动态计算得到的。例如，在默认值为 1 的版本下编译的类，如果在加载了默认值为 2 的版本的注解的环境下运行，其默认值就会是 2。</p><h4 id="ssg-heading-5">@Target</h4><p><code>@Target</code> 指示注解可以出现的位置，如果不使用 <code>@Target</code>，那么注解可以出现在除类型参数和类型用途之外的任何地方。</p><ul><li><code>ANNOTATION_TYPE</code> ：注解类型声明</li><li><code>PACKAGE</code></li><li><code>TYPE</code> ：包括 enum 和接口，接口也包括注解</li><li><code>METHOD</code></li><li><code>CONSTRUCTOR</code></li><li><code>FIELD</code> ：包括 enum 常量</li><li><code>PARAMETER</code></li><li><code>LOCAL_VARIABLE</code></li><li><code>TYPE_PARAMETER</code></li><li><code>TYPE_USE</code> 类型的用途</li></ul><h4 id="ssg-heading-6">@Retention</h4><p><code>@Retention</code> 指示访问注解的方式，<code>RetentionPolicy</code> 枚举有三种选择。</p><ul><li><code>SOURCE</code> ：对源代码处理器可见，不包含在 <code>class</code> 文件里。</li><li><code>CLASS</code> ：注解包含在类文件里，但虚拟机 Class Loader 不会加载。这是默认行为。</li><li><code>RUNTIME</code> ：注解在运行时可见，并可以通过反射 API 访问。</li></ul><h2 id="ssg-heading-7">标准注解</h2><table><thead><tr><th>注解接口</th><th>应用于</th><th>目的</th></tr></thead><tbody><tr><td><code>@Override</code></td><td>方法</td><td>检查重载</td></tr><tr><td><code>@Deprecated</code></td><td>所有声明</td><td>标记弃用</td></tr><tr><td><code>@SuppressWarnings</code></td><td>除包之外</td><td>抑制警告</td></tr><tr><td><code>@SafeVarargs</code></td><td>方法和构造函数</td><td>断言不定长参数安全</td></tr><tr><td><code>@FunctionalInterface</code></td><td>接口</td><td>函数式接口</td></tr><tr><td><code>@PostConstruct</code></td><td>方法</td><td>在构造后立即调用</td></tr><tr><td><code>@PreDestroy</code></td><td>方法</td><td>在删除被注入对象前调用</td></tr><tr><td><code>@Resource</code></td><td>类，接口，方法，域</td><td>资源或依赖注入</td></tr><tr><td><code>@Resources</code></td><td>类，接口</td><td>资源数组</td></tr><tr><td><code>@Generated</code></td><td>所有声明</td><td>工具产生的源代码</td></tr><tr><td><code>@Target</code></td><td>注解</td><td>使用注解的位置</td></tr><tr><td><code>@Retention</code></td><td>注解</td><td>指定使用注解的位置</td></tr><tr><td><code>@Documented</code></td><td>注解</td><td>指定包含在被注解的文档中</td></tr><tr><td><code>@Inherited</code></td><td>注解</td><td>指定被子类继承</td></tr><tr><td><code>@Repeateble</code></td><td>注解</td><td>指定可以应用多次</td></tr></tbody></table><h3 id="ssg-heading-8">编译相关的注解</h3><ul><li>打上 <code>@Deprecated</code> 的方法在编译时会发出警告。</li><li><code>@SafeVarargs("unchecked")</code> 断言一个方法不损坏其可变参数。</li><li><code>@Generated(value="com.test", date="...")</code> 需要唯一标识符和可选的日期与注释，标记代码由代码生成工具自动生成。</li></ul><p><code>@SafeVarargs</code> 需要使用的一个例子：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #d73948">&lt;</span><span style="color: #4b69c6">T</span><span style="color: #d73948">></span> <span style="color: #4b69c6">fun</span>(<span style="color: #4b69c6">T</span>... args) {
+    ...;
+}</code></pre><p>这时编译器会报警告，表示这里有可能出现类型安全问题。如果方法是 <code>final</code> 或 <code>static</code> 的，且程序员能够保证这里不会出现安全问题，则可以使用这个注解去除警告，而不必使用 <code>@SuppressWarnings</code>。</p><h3 id="ssg-heading-9">资源管理相关的注解</h3><p><code>@PostConstruct</code> 和 <code>@PreDestroy</code> 用于需要控制对象生命周期的情形。</p><p><code>@Resource</code> 用于资源注入。例如：</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">Resource</span><span style="color: #301414">(</span><span style="color: #301414">name</span><span style="color: #d73948">=</span><span style="color: #198810">"</span><span style="color: #198810">jdbc/employeedb</span><span style="color: #198810">"</span><span style="color: #301414">)</span>
+<span style="color: #d73948">private</span> <span style="color: #4b69c6">DataSource</span> source;</code></pre><p>然后，容器会将相应的数据库来源注入到 <code>source</code> 变量。</p><h3 id="ssg-heading-10">元注解</h3><p><code>@Documented</code> 标记的注解会出现在被修饰者的 Javadoc 中。功能性的注解如 <code>@FunctionalInterface</code> 需要用到，而 <code>@SuppressWarnings</code> 这样的实现相关的注解就不适合使用。</p><p><code>@Inherited</code> 用于打在类上的注解。这样的注解会被子类自动继承。这样的注解的用途可以参照 <code>Serializable</code> 这样的标记接口。</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">Inherited</span><span style="color: #301414"> </span><span style="color: #d73948">@</span><span style="color: #d73948">interface</span> <span style="color: #4b69c6">Persistent</span> {}
+<span style="color: #301414">@</span><span style="color: #301414">Persistent</span><span style="color: #301414"> </span><span style="color: #d73948">class</span> <span style="color: #4b69c6">Employee</span> {}
+<span style="color: #d73948">class</span> <span style="color: #4b69c6">Manager</span> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">Employee</span> {}  <span style="color: #74747c">//</span><span style="color: #74747c"> is also @Peristent</span></code></pre><p><code>@Repeatable</code> 标记一个注解可以使用多次。对于这一类注解，需要为它再提供一个<strong>容器注解</strong>，这是由实现决定的。这些重复的注解会被装进容器注解的元素中。当然，这也会让这类注解的处理变得复杂。</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">Repeatable</span><span style="color: #301414">(</span><span style="color: #4b69c6">TestCases</span><span style="color: #301414">.</span><span style="color: #d73948">class</span><span style="color: #301414">)</span>
+<span style="color: #d73948">@</span><span style="color: #d73948">interface</span> <span style="color: #4b69c6">TestCase</span> {
+    <span style="color: #4b69c6">String</span> <span style="color: #4b69c6">params</span>();
+    <span style="color: #4b69c6">String</span> <span style="color: #4b69c6">expected</span>();
+}
+
+<span style="color: #d73948">@</span><span style="color: #d73948">interface</span> <span style="color: #4b69c6">TestCases</span> {
+    <span style="color: #4b69c6">TestCase</span><span style="color: #d73948">[]</span> <span style="color: #4b69c6">value</span>();
+}</code></pre><h2 id="ssg-heading-11">运行时注解处理</h2><h3 id="ssg-heading-12">定义运行时注解</h3><p>运行时注解（<code>@Retention(RetentionPolicy.RUNTIME)</code>）最常见的用法是使用反射检查这一类对象。我们以一个 <code>@ToString</code> 注解为例，我们希望实现的是修改 <code>toString</code> 方法。</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">Target</span><span style="color: #301414">(</span><span style="color: #301414">{</span><span style="color: #4b69c6">ElementType</span><span style="color: #301414">.</span><span style="color: #b60157">FIELD</span><span style="color: #301414">,</span><span style="color: #301414"> </span><span style="color: #4b69c6">ElementType</span><span style="color: #301414">.</span><span style="color: #b60157">TYPE</span><span style="color: #301414">}</span><span style="color: #301414">)</span>
+<span style="color: #301414">@</span><span style="color: #301414">Retention</span><span style="color: #301414">(</span><span style="color: #4b69c6">RetentionPolicy</span><span style="color: #301414">.</span><span style="color: #b60157">RUNTIME</span><span style="color: #301414">)</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">@</span><span style="color: #d73948">interface</span> <span style="color: #4b69c6">ToString</span> {
+    <span style="color: #d73948">boolean</span> <span style="color: #4b69c6">includeName</span>() <span style="color: #d73948">default</span><span style="color: #301414"> </span><span style="color: #d73948">true</span>;
+}</code></pre><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">ToString</span><span style="color: #301414">(</span><span style="color: #301414">includeName</span><span style="color: #d73948">=</span><span style="color: #d73948">false</span><span style="color: #301414">)</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Point</span> {
+    <span style="color: #301414">@</span><span style="color: #301414">ToString</span><span style="color: #301414">(</span><span style="color: #301414">includeName</span><span style="color: #d73948">=</span><span style="color: #d73948">false</span><span style="color: #301414">)</span> <span style="color: #d73948">private</span> <span style="color: #d73948">int</span> x;
+    <span style="color: #301414">@</span><span style="color: #301414">ToString</span><span style="color: #301414">(</span><span style="color: #301414">includeName</span><span style="color: #d73948">=</span><span style="color: #d73948">false</span><span style="color: #301414">)</span> <span style="color: #d73948">private</span> <span style="color: #d73948">int</span> y;
+}
+
+<span style="color: #301414">@</span><span style="color: #301414">ToString</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Rectangle</span> {
+    <span style="color: #301414">@</span><span style="color: #301414">ToString</span><span style="color: #301414">(</span><span style="color: #301414">includeName</span><span style="color: #d73948">=</span><span style="color: #d73948">false</span><span style="color: #301414">)</span> <span style="color: #d73948">private</span> <span style="color: #4b69c6">Point</span> topLeft;
+    <span style="color: #301414">@</span><span style="color: #301414">ToString</span><span style="color: #301414"> </span><span style="color: #d73948">private</span> <span style="color: #d73948">int</span> width;
+    <span style="color: #301414">@</span><span style="color: #301414">ToString</span><span style="color: #301414"> </span><span style="color: #d73948">private</span> <span style="color: #d73948">int</span> height;
+}</code></pre><p>这样编写，我们希望一个矩形的 <code>toString</code> 得到 <code>Rectangle[[5,10],width=20,height=30]</code>。然后我们来处理 <code>toString</code> 方法。</p><h3 id="ssg-heading-13">使用反射检查对象</h3><p>反射类 <code>Class</code> <code>Field</code> <code>Parameter</code> <code>Method</code> <code>Constructor</code> <code>Package</code> 都实现了 <code>AnnotatedElement</code> 接口。从这个接口可以得到关于注解的信息。接口的内容包括：</p><ul><li><code>T getAnnotation(Class&lt;T>)</code></li><li><code>T[] getAnnotationByType(Class&lt;T>)</code></li><li><code>Annotaion[] getAnnotations()</code></li><li>这些方法的 <code>getDeclared</code> 变种。</li></ul><p>然后，我们通过反射来查找注解。从这里我们可以看到将注解声明为接口，并把元素声明为方法的原因。</p><pre><code data-lang="java"><span style="color: #4b69c6">ToString</span> ts <span style="color: #d73948">=</span> obj.getClass.<span style="color: #4b69c6">getAnnotation</span>(<span style="color: #4b69c6">ToString</span>.<span style="color: #d73948">class</span>);  <span style="color: #74747c">//</span><span style="color: #74747c"> annotation is an interface</span>
+<span style="color: #d73948">if</span> (ts <span style="color: #d73948">!=</span> <span style="color: #d73948">null</span> <span style="color: #d73948">&amp;&amp;</span> ts.includeName) ...;  <span style="color: #74747c">//</span><span style="color: #74747c"> element is a method</span></code></pre><p>特别的是，我们之前看到，可重复的注解被包装进了另一个注解。因此，对于这一类就要先寻找<strong>容器注解</strong>，然后从其 <code>value</code> 的返回值里寻找其他注解。更好的方法是使用 <code>getAnnotaionByType</code>，这个方法会进入到容器注解的内部，并返回一个数组。</p><h3 id="ssg-heading-14">编写方法</h3><p>然后，我们在 <code>ToStrings</code> 类中实现一个 <code>toString</code> 方法。这个方法接收一个任意的 <code>Object</code> 对象，并使用反射来遍历其所有的域。因此我们需要这样编写这个类：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">ToStrings</span> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">String</span> <span style="color: #4b69c6">toString</span>(<span style="color: #4b69c6">Object</span> obj) {
+        <span style="color: #d73948">if</span> (obj <span style="color: #d73948">==</span> <span style="color: #d73948">null</span>) <span style="color: #d73948">return</span> <span style="color: #198810">"</span><span style="color: #198810">null</span><span style="color: #198810">"</span>;
+
+        <span style="color: #4b69c6">ToString</span> ts <span style="color: #d73948">=</span> obj.getClass.<span style="color: #4b69c6">getAnnotation</span>(<span style="color: #4b69c6">ToString</span>.<span style="color: #d73948">class</span>);
+        <span style="color: #d73948">if</span> (ts <span style="color: #d73948">==</span> <span style="color: #d73948">null</span>) <span style="color: #d73948">return</span> obj.<span style="color: #4b69c6">toString</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> no annotation</span>
+
+        <span style="color: #4b69c6">StringBuilder</span> result <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">StringBuilder</span>();
+        <span style="color: #d73948">if</span> (ts.<span style="color: #4b69c6">includeName</span>()) {
+            ...;
+        }
+
+        <span style="color: #d73948">for</span> (<span style="color: #4b69c6">Field</span> f <span style="color: #d73948">:</span> c1.getDeclaredFields) {
+            ts <span style="color: #d73948">=</span> f.<span style="color: #4b69c6">getAnnotation</span>(<span style="color: #4b69c6">ToString</span>.<span style="color: #d73948">class</span>);
+            ...;  <span style="color: #74747c">//</span><span style="color: #74747c"> check and recursive</span>
+        }
+        ...;
+        <span style="color: #d73948">return</span> result.<span style="color: #4b69c6">toString</span>();
+    }
+}</code></pre><h2 id="ssg-heading-15">源码级注解处理</h2><p>注解的另一种用法是自动处理源文件，以产生源码、配置文件、脚本等。我们依然修改 <code>toString</code> 方法，但不再使用反射，而是在源码上解决这个问题。最终的效果是，我们将不再使用反射来遍历域，而是为每一个打上了 <code>@ToString</code> 注解的类生成一个特定的 <code>toString</code> 方法，在这个方法里遍历对象的域。为了避免使用反射，我们将所有需要访问的域用一个 getter 包装起来。最终我们将得到与上面的运行时方式类似的一个 <code>ToStrings</code> 类，可以看做 <code>@ToString</code> 的伴随类：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">ToStrings</span> {
+    <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">String</span> <span style="color: #4b69c6">toString</span>(<span style="color: #4b69c6">Point</span> obj) {...}
+    <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">String</span> <span style="color: #4b69c6">toString</span>(<span style="color: #4b69c6">Rectangle</span> obj) {...}
+    <span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">String</span> <span style="color: #4b69c6">toString</span>(<span style="color: #4b69c6">Object</span> obj) { <span style="color: #d73948">return</span> <span style="color: #4b69c6">Objects</span>.<span style="color: #4b69c6">toString</span>(obj); }
+}</code></pre><h3 id="ssg-heading-16">注解处理器</h3><pre><code data-lang="sh"><span style="color: #4b69c6">javac</span> -processor ProcessorClassName,Processor sourceFiles</code></pre><p>编译器会定位源文件中的注解，并交给处理器来处理，产生新的源文件，再交给下一个处理器。最终，会产生一个新的源文件，而原来的不会被改动。最后，javac 进行编译。</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">SupportedAnnotationTypes</span><span style="color: #301414">(</span><span style="color: #198810">"</span><span style="color: #198810">com.test.annotations.ToString</span><span style="color: #198810">"</span><span style="color: #301414">)</span>
+<span style="color: #301414">@</span><span style="color: #301414">SupportedSourceVersion</span><span style="color: #301414">(</span><span style="color: #4b69c6">SourceVersion</span><span style="color: #301414">.</span><span style="color: #b60157">RELEASE_8</span><span style="color: #301414">)</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">ToStringAnnotationProcessor</span> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">AbstractProcessor</span> {
+    <span style="color: #301414">@</span><span style="color: #301414">Override</span>
+<span style="color: #301414">    </span><span style="color: #d73948">public</span> <span style="color: #d73948">boolean</span> <span style="color: #4b69c6">process</span>(<span style="color: #4b69c6">Set</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">extends</span> <span style="color: #4b69c6">TypeElement</span>> annotations,
+                           <span style="color: #4b69c6">RoundEnvirionment</span> currentRound) {
+        ...;
+    }
+}</code></pre><p>在指明处理的注解类型时，可以使用通配符 <code>com.test.annotations.*</code>，甚至直接使用 <code>*</code> 处理所有注解。在每一轮中，都会调用 <code>process</code> 方法来处理本轮发现的所有文件的注解集合和相应的 <code>RoundEnvironment</code> 引用。</p><h3 id="ssg-heading-17">语言模型 API</h3><p>接下来我们要处理源码。编译器会产生一个树节点是类实例的树，这些类实现了 <code>javax.lang.model.element.Element</code> 接口和它的各种子接口：<code>TypeElement</code> <code>VariableElement</code> 和 <code>ExecutableElement</code> 等。这里我们只进行简要的介绍。</p><pre><code data-lang="java"><span style="color: #4b69c6">Set</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">extends</span> <span style="color: #4b69c6">Element</span>> <span style="color: #4b69c6">getElementsAnnotatedWith</span>(<span style="color: #4b69c6">Class</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">extends</span> <span style="color: #4b69c6">Annoattion</span>> a);
+
+<span style="color: #4b69c6">A</span> <span style="color: #4b69c6">getAnnotation</span>(<span style="color: #4b69c6">Class</span>&lt;<span style="color: #4b69c6">A</span>> annotationType);
+<span style="color: #4b69c6">A</span><span style="color: #d73948">[]</span> <span style="color: #4b69c6">getAnnotationsByType</span>(<span style="color: #4b69c6">Class</span>&lt;<span style="color: #4b69c6">A</span>> annotationType);
+
+typeElement.<span style="color: #4b69c6">getEnclosedElements</span>();  <span style="color: #74747c">//</span><span style="color: #74747c"> return fields and methods</span>
+
+element.<span style="color: #4b69c6">getSimpleName</span>().<span style="color: #4b69c6">toString</span>();
+typeElement.getQualifiedName.<span style="color: #4b69c6">toString</span>();</code></pre><h3 id="ssg-heading-18">生成源码</h3><p>注解处理器只能产生新类，而不能修改已有的类。因此，我们最终将把生成的代码放在 <code>ToStrings</code> 类中。对于类似的目标：</p><pre><code data-lang="java"><span style="color: #301414">@</span><span style="color: #301414">ToString</span>
+<span style="color: #d73948">public</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Rectangle</span> {
+    <span style="color: #301414">@</span><span style="color: #301414">ToString</span><span style="color: #301414">(</span><span style="color: #301414">includeName</span><span style="color: #d73948">=</span><span style="color: #d73948">false</span><span style="color: #301414">)</span> <span style="color: #d73948">public</span> <span style="color: #4b69c6">Point</span> <span style="color: #4b69c6">getTopLeft</span>() {
+        <span style="color: #d73948">return</span> topLeft;
+    }
+    <span style="color: #301414">@</span><span style="color: #301414">ToString</span><span style="color: #301414"> </span><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">getWidth</span>() { <span style="color: #d73948">return</span> width; }
+    <span style="color: #301414">@</span><span style="color: #301414">ToString</span><span style="color: #301414"> </span><span style="color: #d73948">public</span> <span style="color: #d73948">static</span> <span style="color: #4b69c6">getWidth</span>() { <span style="color: #d73948">return</span> width; }
+}</code></pre><p>我们先编写一个产生 <code>toString</code> 方法的工具，这个工具接收一个类作为参数，如这里的 <code>Point</code> 和 <code>Rectangle</code>：</p><pre><code data-lang="java"><span style="color: #d73948">private</span> void <span style="color: #4b69c6">writeToStringMethod</span>(<span style="color: #4b69c6">PrintWriter</span> out, <span style="color: #4b69c6">TypeElement</span> te) {
+    <span style="color: #4b69c6">String</span> className <span style="color: #d73948">=</span> te.<span style="color: #4b69c6">getQualifiedName</span>().toString;
+
+    out.<span style="color: #4b69c6">printf</span>(<span style="color: #198810">"</span><span style="color: #198810">public static String toString(%s obj) {</span><span style="color: #1d6c76">\n</span><span style="color: #198810">"</span>,
+               className);
+    out.<span style="color: #4b69c6">printf</span>(<span style="color: #198810">"</span><span style="color: #198810">StringBuilder result = new Stringbuilder();</span><span style="color: #1d6c76">\n</span><span style="color: #198810">"</span>);
+    <span style="color: #74747c">/*</span><span style="color: #74747c"> prints method head code:</span>
+<span style="color: #74747c">     * public static String toString(Rectangle obj) {</span>
+<span style="color: #74747c">     * StringBuilder result = new Stringbuilder();</span>
+<span style="color: #74747c">     </span><span style="color: #74747c">*/</span>
+
+    <span style="color: #4b69c6">ToString</span> ann <span style="color: #d73948">=</span> te.<span style="color: #4b69c6">getAnnotation</span>(<span style="color: #4b69c6">ToString</span>.<span style="color: #d73948">class</span>);
+    <span style="color: #d73948">if</span> (ann.<span style="color: #4b69c6">includeName</span>()) {
+        out.<span style="color: #4b69c6">printf</span>(<span style="color: #198810">"</span><span style="color: #198810">result.append(</span><span style="color: #1d6c76">\"</span><span style="color: #198810">%s[</span><span style="color: #1d6c76">\"</span><span style="color: #198810">);</span><span style="color: #1d6c76">\n</span><span style="color: #198810">"</span>, className);
+    }
+    <span style="color: #74747c">/*</span><span style="color: #74747c"> prints field class name code:</span>
+<span style="color: #74747c">     * result.append("Rectangle[");</span>
+<span style="color: #74747c">     </span><span style="color: #74747c">*/</span>
+
+    <span style="color: #d73948">for</span> (<span style="color: #4b69c6">Element</span> c <span style="color: #d73948">:</span> te.getEnclosedElements) {
+        <span style="color: #74747c">//</span><span style="color: #74747c"> traverse all fields and methods</span>
+        ann <span style="color: #d73948">=</span> c.<span style="color: #4b69c6">getAnotation</span>(<span style="color: #4b69c6">ToString</span>.<span style="color: #d73948">class</span>);
+        <span style="color: #d73948">if</span> (an <span style="color: #d73948">!=</span> <span style="color: #d73948">null</span>) {
+            <span style="color: #d73948">if</span> (an.<span style="color: #4b69c6">includeName</span>()) {  <span style="color: #74747c">//</span><span style="color: #74747c"> check if print field name</span>
+                out.<span style="color: #4b69c6">printf</span>(<span style="color: #198810">"</span><span style="color: #198810">result.append(</span><span style="color: #1d6c76">\"</span><span style="color: #198810">%s=</span><span style="color: #1d6c76">\"</span><span style="color: #198810">);</span><span style="color: #1d6c76">\n</span><span style="color: #198810">"</span>,
+                           c.<span style="color: #4b69c6">getName</span>().<span style="color: #4b69c6">toString</span>().<span style="color: #4b69c6">subString</span>(<span style="color: #b60157">3</span>).<span style="color: #4b69c6">toLowerCase</span>());
+            }
+            <span style="color: #74747c">/*</span><span style="color: #74747c"> prints field name code:</span>
+<span style="color: #74747c">             * result.append("width=");</span>
+<span style="color: #74747c">             </span><span style="color: #74747c">*/</span>
+
+            out.<span style="color: #4b69c6">printf</span>(<span style="color: #198810">"</span><span style="color: #198810">result.append(toString(obj.%s()));</span><span style="color: #1d6c76">\n</span><span style="color: #198810">"</span>,
+                       c.<span style="color: #4b69c6">getName</span>().<span style="color: #4b69c6">toString</span>());
+            out.<span style="color: #4b69c6">print</span>(<span style="color: #198810">"</span><span style="color: #198810">result.append(</span><span style="color: #1d6c76">\"</span><span style="color: #198810">,</span><span style="color: #1d6c76">\"</span><span style="color: #198810">);</span><span style="color: #1d6c76">\n</span><span style="color: #198810">"</span>);
+            <span style="color: #74747c">/*</span><span style="color: #74747c"> prints field value code:</span>
+<span style="color: #74747c">             * result.append(toString(obj.getWidth()));</span>
+<span style="color: #74747c">             * result.append(\",\");</span>
+<span style="color: #74747c">             </span><span style="color: #74747c">*/</span>
+        }
+    }
+    out.<span style="color: #4b69c6">println</span>(<span style="color: #198810">"</span><span style="color: #198810">result.append(</span><span style="color: #1d6c76">\"</span><span style="color: #198810">]</span><span style="color: #1d6c76">\"</span><span style="color: #198810">);</span><span style="color: #198810">"</span>);
+    out.<span style="color: #4b69c6">println</span>(<span style="color: #198810">"</span><span style="color: #198810">return result.toString();</span><span style="color: #198810">"</span>)
+}</code></pre><p>在这个方法中，我们接收一个 <code>PrintWriter</code> 和一个类，并遍历其所有的域，寻找我们之前编写的打上了注解的方法，为这些方法输出对应的代码语句。这些语句将是最终对源代码修改的一部分。</p><p>最后，我们来编写处理器的 <code>process</code> 方法。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #d73948">boolean</span> <span style="color: #4b69c6">process</span>(<span style="color: #4b69c6">Set</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">extends</span> <span style="color: #4b69c6">TypeElement</span>> annotations,
+                       <span style="color: #4b69c6">RoundEnvironment</span> currentRound) {
+    <span style="color: #d73948">if</span> (annotations.<span style="color: #4b69c6">size</span>() <span style="color: #d73948">==</span> <span style="color: #b60157">0</span>) <span style="color: #d73948">return</span> <span style="color: #d73948">true</span>;
+    <span style="color: #d73948">try</span> {
+        <span style="color: #4b69c6">JavaFileObject</span> sourceFile <span style="color: #d73948">=</span> processingEnv.<span style="color: #4b69c6">getFiler</span>()
+            .<span style="color: #4b69c6">createSourceFile</span>(<span style="color: #198810">"</span><span style="color: #198810">com.test.ToStrings</span><span style="color: #198810">"</span>);
+        <span style="color: #d73948">try</span> (<span style="color: #4b69c6">PrintWriter</span> out <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">PrintWriter</span>(sourceFile.<span style="color: #4b69c6">openWriter</span>())) {
+
+            out.<span style="color: #4b69c6">println</span>(<span style="color: #198810">"</span><span style="color: #198810">package com.test.xxx;</span><span style="color: #198810">"</span>)
+            out.<span style="color: #4b69c6">println</span>(<span style="color: #198810">"</span><span style="color: #198810">public class ToStrings {</span><span style="color: #198810">"</span>)
+            out.print
+            <span style="color: #d73948">for</span> (<span style="color: #4b69c6">Element</span> e <span style="color: #d73948">:</span>
+                 currentRound.<span style="color: #4b69c6">getElementsAnnotatedWith</span>(<span style="color: #4b69c6">ToString</span>.<span style="color: #d73948">class</span>)) {
+                <span style="color: #74747c">//</span><span style="color: #74747c"> traverse all annotated classes</span>
+                <span style="color: #4b69c6">writeToStringMethod</span>(out, (<span style="color: #4b69c6">TypeElement</span>) e);
+                <span style="color: #74747c">//</span><span style="color: #74747c"> call method above to process every class</span>
+            }
+            out.<span style="color: #4b69c6">print</span>(<span style="color: #198810">"</span><span style="color: #198810">public static String toString(Object obj) {</span><span style="color: #1d6c76">\n</span><span style="color: #198810">"</span>);
+            out.<span style="color: #4b69c6">print</span>(<span style="color: #198810">"</span><span style="color: #198810">return Objects.toString(obj);</span><span style="color: #1d6c76">\n</span><span style="color: #198810">}</span><span style="color: #1d6c76">\n</span><span style="color: #198810">}</span><span style="color: #198810">"</span>)
+        } <span style="color: #d73948">catch</span> (<span style="color: #4b69c6">IOException</span> ex) {
+            processingEnv.<span style="color: #4b69c6">getMessager</span>().<span style="color: #4b69c6">printMessage</span>(
+            <span style="color: #4b69c6">Kind</span>.<span style="color: #b60157">ERROR</span>, ex.<span style="color: #4b69c6">getMessage</span>());
+        }
+    }
+    <span style="color: #d73948">return</span> <span style="color: #d73948">true</span>;
+}</code></pre><p>这是一项非常需要细心的工作。无论如何，我们现在成功生成了 <code>ToStrings</code> 整个类的代码。当然，生成的其他文件不仅仅可以是 Java代码，也可以是脚本或 XML 配置等等。如果想要查看每一轮处理的详细情况，可以在编译时加上 <code>-XprintRounds</code> 参数，将会打印出每一轮处理的输入，处理的注解等情况。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 注解">■</a><a class="toc-label" href="#ssg-heading-1">注解</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 注解元素">■</a><a class="toc-label" href="#ssg-heading-2">注解元素</a>
+</li><li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 使用注解">■</a><a class="toc-label" href="#ssg-heading-3">使用注解</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 定义注解">■</a><a class="toc-label" href="#ssg-heading-4">定义注解</a><ul>
+<li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 @Target">■</a><a class="toc-label" href="#ssg-heading-5">@Target</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 @Retention">■</a><a class="toc-label" href="#ssg-heading-6">@Retention</a>
+</li>
+</ul>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 标准注解">■</a><a class="toc-label" href="#ssg-heading-7">标准注解</a><ul>
+<li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 编译相关的注解">■</a><a class="toc-label" href="#ssg-heading-8">编译相关的注解</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 资源管理相关的注解">■</a><a class="toc-label" href="#ssg-heading-9">资源管理相关的注解</a>
+</li><li><a class="bullet" href="#ssg-heading-10" aria-label="跳转到 元注解">■</a><a class="toc-label" href="#ssg-heading-10">元注解</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-11" aria-label="跳转到 运行时注解处理">■</a><a class="toc-label" href="#ssg-heading-11">运行时注解处理</a><ul>
+<li><a class="bullet" href="#ssg-heading-12" aria-label="跳转到 定义运行时注解">■</a><a class="toc-label" href="#ssg-heading-12">定义运行时注解</a>
+</li><li><a class="bullet" href="#ssg-heading-13" aria-label="跳转到 使用反射检查对象">■</a><a class="toc-label" href="#ssg-heading-13">使用反射检查对象</a>
+</li><li><a class="bullet" href="#ssg-heading-14" aria-label="跳转到 编写方法">■</a><a class="toc-label" href="#ssg-heading-14">编写方法</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-15" aria-label="跳转到 源码级注解处理">■</a><a class="toc-label" href="#ssg-heading-15">源码级注解处理</a><ul>
+<li><a class="bullet" href="#ssg-heading-16" aria-label="跳转到 注解处理器">■</a><a class="toc-label" href="#ssg-heading-16">注解处理器</a>
+</li><li><a class="bullet" href="#ssg-heading-17" aria-label="跳转到 语言模型 API">■</a><a class="toc-label" href="#ssg-heading-17">语言模型 API</a>
+</li><li><a class="bullet" href="#ssg-heading-18" aria-label="跳转到 生成源码">■</a><a class="toc-label" href="#ssg-heading-18">生成源码</a>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

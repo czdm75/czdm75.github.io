@@ -1,0 +1,770 @@
+{
+  "path": "notes/programming-scala/5/index.html",
+  "type": "page",
+  "title": "5. Generics, Abstract, Implicits",
+  "metadata": [
+    {
+      "title": "5. Generics, Abstract, Implicits",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "类型参数化",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "一个摊还 O(1) 复杂度的函数式队列",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "泛型变型",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "变型",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "下界和上界",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "抽象成员",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "抽象成员的种类",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "抽象 val 的初始化时机",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "抽象类型的作用",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "改良类型 refinement type",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "枚举 Enumeration",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "隐式定义",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "隐式转换",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "隐式参数",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "隐式转换的优先级",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class SlowHeadQueue[T](elems: List[T]) {\n  def head = elems.last\n  def tail = new SlowHeadQueue(elems.init)\n  def enqueue(x: T) = new SlowHeadQueue(x :: elems)\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "enqueue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "tail"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "tail"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Queue[T](private val leading: List[T], private val trailing: List[T]) {\n  private def mirror = if (leading.isEmpty) new Queue(trailing.reverse, Nil) else this\n  def head = mirror.leading.head\n  def tail = {\n    val q = mirror\n    new Queue(q.leading.tail, q.trailing)\n  }\n  def enqueue(x: T) = new Queue(leading, x :: trailing)\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "leading"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "leading"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "tail"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Queue[T] private(private val leading: List[T], private val trailing: List[T]) {\n  def this() = this(Nil, Nil)\n  def this(elems: T*) = this(elems.toList, Null)\n}\n// you can only call this() from the outside now\nQueue\nQueue(1, 2 ,3)\nQueue(List(1, 2, 3): _*)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object Queue {\n  def apply[T](xs: T*) = new Queue[T](xs.toList, Nil)\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "apply"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Queue"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait Queue[T] {\n  def head: T\n  def tail: Queue[T]\n  def enqueue(x: T): Queue[T]\n}\nobject Queue {\n  def apply[T](xs: T*): Queue[T] = new QueueImpl[T](xs.toList, Nil)\n  private class QueueImpl[T](\n    private val leading: List[T],\n    private val trailing: List[T]\n  ) extends Queue[T] { ... }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "[+T]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "[-T]"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait Function1[-T1, +R] extends AnyRef { ... }"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A[+T] { def get: T = ??? }\nclass A[-T] { def set(x: T) = ??? }\n\nclass A[-T] { def get: T = ??? }\n// error: contravariant type T occurs in covariant position in type => T of method get\n//  class A[-T] { def get: T = ??? }\n//                   ^\nclass A[+T] { def set(x: T) = ??? }\n// error: covariant type T occurs in contravariant position in type T of value x\n//  class A[+T] { def set(x: T) = ??? }\n//                       ^"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayStoreException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "arr.asInstanceOf[Array[Object]]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayStoreException"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "enqueue"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val q: Queue[Fruit] = new Queue[Apple]\nq.enqueue(new Orange)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "enqueue"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Queue[+T] (private val leading: List[T], private val trailing: List[T]) {\n  def enqueue[U >: T](x: U) = new Queue(leading, x :: trailing)\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "enqueue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Queue[U]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Queue[T]"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val q: Queue[Fruit] = new Queue[Apple]\nq.enqueue(new Orange)  // won't compile\nq.enqueue(new Fruit)   // q.enqueue now only takes U >: Fruit, no Orange"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "enqueue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "leading"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "trailing.reverse"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Queue[+T] private ( private[this] var leading: List[T], private[this] var trailing: List[T]) {\n  private def mirror() = if (leading.isEmpty) {\n    while (!trailing.isEmpty) {\n      leading = trailing.head :: leading\n      trailing = trailing.tail\n    }\n  }\n  def head: T = { mirror(); leading.head }\n  def tail: Queue[T] = { mirror(); new Queue(leading.tail, trailing) }\n  def enqueue[U >: T](x: U) = new Queue[U](leading, x :: trailing)\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mirror"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "leading"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "trailing"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "private[this]"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def mergeSort[T <: Ordered[T]](xs: List[T]): List[T] = { ... }"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ordered[T]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ordered"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait Abstract {\n  type T\n  def transform(x: T): T\n  val initial: T\n  var current: T\n}\nclass Concrete extends Abstract {\n  type T = String\n  def transform(x: String) = x + x\n  val initial = \"hi\"\n  var current = initial\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "<:"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ">:"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "def"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "val"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "var"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "val"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "val"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "def"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "val"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "def"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait RationalTrait { val numerArg: Int; val denomArg: Int }\nclass Rational (val numerArg: Int, val denomArg: Int) extends RationalTrait\n\nnew RationalTrait { val numerArg = 1; val denomArg = 2 }  // $anon$1@1c00d406\nnew Rational(1, 2)  // Rational@67cd84f9"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "1"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new trait"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RationalTrait"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait RationalTrait { val numerArg: Int; val denomArg: Int; require(numerArg > 0) }\n\nnew RationalTrait { val numerArg = 1; val denomArg = 2 }\n// java.lang.IllegalArgumentException: requirement failed\n//   at scala.Predef$.require(Predef.scala:268)\n//   at RationalTrait.$init$(<console>:11)\n//   ... 29 elided\n\nnew { val numerArg = 1; val denomArg = 2 } with RationalTrait  // $anon$1@2ba0b7cf"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "require"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "require"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "lazy val"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "trait LazyRationalTrait {\n  val numerArg: Int\n  val denomArg: Int\n  lazy val = numerArg / g\n  lazy val = denomArg / g\n  private lazy val g = {\n    require(denomArg != 0)\n    gcd(numberArg, denomArg)\n  }\n  private def gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "lazy val"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A\nclass B extends A\nabstract class C { def consume(x: A) }\n\nclass D extends C { override def consume(x: B) = print(x) }\n// <console>:14: error: class D needs to be abstract, since method consume in class C of type (x: A)Unit is not defined\n// (Note that A does not match B: class B is a subclass of class A, but method parameter types must match exactly.)\n//        class D extends C { override def consume(x: B) = print(x) }\n//              ^\n// <console>:14: error: method consume overrides nothing.\n// Note: the super classes of class D contain the following, non final members named consume:\n// def consume(x: A): Unit\n//        class D extends C { override def consume(x: B) = print(x) }"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "consume(x: B)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "consume(x: A)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "D"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "consume"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "consume(x: A)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "abstract class C {\n  type T <: A  // a type that is subclass of A\n  def consume(x: T)\n}\nclass D extends C {\n  type T = B\n  override def consume(x: B) = print(x)\n}\n\n(new D) consume (new B)  // $line46.$read$$iw$$iw$B@43687885\n\n(new D) consume (new A)\n// <console>:15: error: type mismatch;\n//  found   : A\n//  required: B\n//        (new D) consume (new A)\n//                         ^"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "D"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "C"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "type mismatch"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val d: C = new D  // d: C = D@1eb3b8c0\n\nd.consume(new A)\n// <console>:15: error: type mismatch;\n//  found   : A\n//  required: d.T\n//        d.consume(new A)\n//                  ^\n(new { val d: C = new D }).d.consume(new A)\n// <console>:16: error: type mismatch;\n//  found   : A\n//  required: _1.T where val _1: C\n//        (new { val d: C = new D }).d.consume(new A)\n//                                             ^"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "C"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "d"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "#"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "B"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "C"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val cThatTakesBs: List[C {type T = B}] = ..."
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "B"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "new"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "object"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "with"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object Color extends Enumeration {\n  val Red = value\n  val Green = value\n}\nobject Color extends Enumration {\n  val Red, Green = Value\n}\nimport Color._"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Enumeration"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "abstract class Enumeration (initial: Int) extends Serializable {\n  protected final def Value: Value = Value(nextId)\n  protected final def Value(i: Int): Value = Value(i, nextNameOrNull)\n  protected final def Value(name: String): Value = Value(nextId, name)\n  protected final def Value(i: Int, name: String): Value = new Val(i, name)\n\n\n  abstract class Value extends Ordered[Value] with Serializable {}\n  protected class Val(i: Int, name: String) extends Value with Serializable {}\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "object extends Enumeration"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Value"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "someVar.String2Int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Int"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Predef"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import scala.language.implicitConversions\nclass A\nclass B { def run = println(\"B.run\") }\nimplicit def a2b(x: A): B = new B\nimplicit val y = new B\ndef fun(x: B) = println(\"obj B in fun\")\ndef func(x: A)(implicit y: B) = y.run\n\nfun(new A)   // converting to a expected type\n// obj B in fun\n(new A).run  // converting the receiver\n// B.run\nfunc(new A)  // implicit parameters\n// B.run"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "Map(1 -> \"one\", 2 -> \"two\")\n\npackage scala\nobject Predef {\n  implicit final class ArrowAssoc[A](private val self: A) extends Anyval {\n    @inine def -> [B](y: B)Tuple2[A, B] = Tuple2(self, y)\n  }\n}\n\n// or, seperated class and function\nobject Predef {\n  final class ArrowAssoc[A](private val self: A) extends Anyval {\n    @inine def -> [B](y: B)Tuple2[A, B] = Tuple2(self, y)\n  }\n  implicit def any2ArrowAssoc[A](x: A): ArrowAssoc[A] = new ArrowAssoc\n}"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class PreferedPrompt(val preference: String)\ndef printWithPrompt(str: String)(implicit prompt: PreferedPrompt) =\n  println(prompt.preference + \" \" + str)\nimplicit val prompt = new PreferedPrompt(\">\")\n\nprintWithPrompt(\"run\")(prompt)\nprintWithPrompt(\"run\")"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "import obj._"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ordering[T]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "(T, T) => Boolean"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def sort[T](l: List[T])(implicit ordering: Ordering[T]) = {\n  ...\n  sort(...)\n  if (ordering.gt(...))\n  ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ordering"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ordering"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def sort[T](l: List[T])(implicit ordering: Ordering[T]) = {\n  ...\n  if (implicitly[Ordering[T]].gt(...))\n  ...\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "implicitly"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ordering"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def sort[T: Ordering](l: List[T]) = ..."
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ordering"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "T"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Comparable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Ordering[A]"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "implicit val v: AnyVal = 1\nimplicit val i: Int = 2\n\nimplicitly[Int]     // 2\nimplicitly[AnyVal]  // 2, which is the more specific one\n\nimplicit val ii: Int = 3\nimplicitly[Int]  // ambiguous implicit value 2 and 3 with same weight\n// <console>:15: error: ambiguous implicit values:\n//  both value i of type => Int\n//  and value ii of type => Int\n//  match expected type Int\n//        implicitly[Int]\n//                  ^"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-Xprint:typer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WrappedString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WrappedString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StringOps"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Seq"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WrappedString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StringOps"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Predef"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "WrappedString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scala.LowPriorityImplicits"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "A extends B"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "B"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "implicit val a: String = \"a\"\nimplicit val b: CharSequence = \"b\"\ndef f(implicit s: String) = s\n\nf  // a"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A { implicit val a: String = \"a\" }\nobject B extends A { implicit val b: String = \"b\" }\ndef f(implicit s: String) = s\nimport B._\n\nf  // b"
+    }
+  ]
+}

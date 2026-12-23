@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ThreadLocal and Reference</title><style>/* Alignment */
+mtable.right-align mtd,
+mtable mtd.right-align,
+mtable.left-align mtd.right-align,
+mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+mtable.cases mtd,
+mtable.left-align mtd,
+mtable mtd.left-align,
+mtable.aligned mtd:nth-child(even),
+math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.left-flush {
+  padding-left: 0;
+}
+mtable.cases mtd,
+mtable.aligned mtd,
+mtable mtd.flushed,
+mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+/* Tables */
+mtable {
+  math-style: inherit;
+}
+mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+/* Equations */
+mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+/* Fractions */
+mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+/* Accents */
+mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+/* Other rules for scriptlevel, displaystyle and math-shift */
+munder > :nth-child(2),
+munderover > :nth-child(2) {
+  math-shift: compact
+}
+munder[accentunder="true" i] > :not(:first-child),
+mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}</style>
+
+<link rel="stylesheet" href="../../../_theme/mdbook/variables.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/chrome.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/content.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/main.css?v&#x3D;d81189fb469a0429"><link rel="stylesheet" href="../../../_theme/mdbook/embedded-toc.css?v&#x3D;d81189fb469a0429">
+<script>
+// Set the palette before paint, independently of the deferred UI scripts.
+(() => {
+  const palettes = ['light', 'rust', 'coal', 'navy', 'ayu'];
+  let theme;
+  try { theme = localStorage.getItem('mdbook-theme'); } catch {}
+  if (!palettes.includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'navy' : 'light';
+  document.documentElement.className = `js ${theme}`;
+})();
+</script>
+<script defer src="../../../_theme/mdbook/panels.js?v&#x3D;d81189fb469a0429"></script><script defer src="../../../_theme/mdbook/main.js?v&#x3D;d81189fb469a0429"></script>
+</head>
+<body class="mdbook   toc-split">
+<a class="skip-link" href="#mdbook-content">跳到正文</a>
+<header id="mdbook-menu-bar" class="menu-bar sticky">
+  <div class="left-buttons">
+    <button class="icon-button" type="button" data-toggle="tree" aria-label="折叠或展开左侧导航" aria-controls="tree-content" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+    <details class="theme-picker">
+      <summary class="icon-button" aria-label="选择配色"><span aria-hidden="true">◐</span><span class="theme-picker-label">配色</span></summary>
+      <div class="theme-popup" aria-label="页面配色">
+        <button class="theme" type="button" data-theme="auto">跟随系统</button>
+        <button class="theme" type="button" data-theme="light">Light</button>
+        <button class="theme" type="button" data-theme="rust">Rust</button>
+        <button class="theme" type="button" data-theme="coal">Coal</button>
+        <button class="theme" type="button" data-theme="navy">Navy</button>
+        <button class="theme" type="button" data-theme="ayu">Ayu</button>
+      </div>
+    </details>
+  </div>
+  <a href="../../../index.html" class="menu-title">文章与笔记</a>
+  <div class="right-buttons">
+    <button class="icon-button" type="button" data-toggle="toc" aria-label="折叠或展开本页目录" aria-controls="toc-content" aria-expanded="true"><span aria-hidden="true">≡</span><span class="outline-label">本页目录</span></button>
+  </div>
+</header>
+<div id="grid-wrapper">
+  <nav id="tree-panel" data-tree-root="../../../index.html" class="sidebar" aria-label="全站文章">
+    <div id="tree-content" class="sidebar-scrollbox"><p class="panel-heading">全部文章</p><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-0"><details open><summary>计算机系统</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-07:entry-0"><details><summary>I/O 与网络</summary><ul class="article-tree">
+<li><a href="../../../cs/io/linux-io-multiplex/index.html">Linux IO Multiplexing</a></li><li><a href="../../../cs/io/java-nio-1/index.html">Java NIO Usage</a></li><li><a href="../../../cs/io/java-nio-2/index.html">Java NIO Internal</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-1"><details><summary>编程语言</summary><ul class="article-tree">
+<li><a href="../../../pl/lambda-calculus-y-combinator/index.html">Lambda Calculus and Y Combinator</a></li><li><a href="../../../pl/scala-currying-partials/index.html">Scala: Currying, Partially Applied, Partial</a></li><li><a href="../../../pl/monad-scala-perspective/index.html">Scala: Monad, from Scala Perspective</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-2"><details><summary>分布式系统与大数据</summary><ul class="article-tree">
+<li><a href="../../../distributed/hadoop-basic/index.html">Hadoop Basic Concepts</a></li><li><a href="../../../distributed/spark-rdd/index.html">Spark RDD Programming</a></li><li><a href="../../../distributed/spark-sql/index.html">Spark SQL Programming</a></li><li><a href="../../../distributed/spark-tuning-cases/index.html">Two Spark Tuning Cases</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-3"><details><summary>数学与统计</summary><ul class="article-tree">
+<li><a href="../../../math/max-likelihood-estimation/index.html">最大似然估计</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-4"><details open><summary>读书笔记</summary><ul class="article-tree">
+<li class="tree-folder" data-tree-key="7:entry-47:entry-0"><details><summary>算法导论</summary><ul class="article-tree">
+<li><a href="../../../notes/intro-algo/1/index.html">1. Compexity, Divide</a></li><li><a href="../../../notes/intro-algo/2/index.html">2. Sorting, Order Statistic</a></li><li><a href="../../../notes/intro-algo/3/index.html">3. LinkedList, HashTable</a></li><li><a href="../../../notes/intro-algo/4/index.html">4. BST, Balanced BSTs</a></li><li><a href="../../../notes/intro-algo/5/index.html">5. Trie-Tree, Extending Data Structures</a></li><li><a href="../../../notes/intro-algo/6/index.html">6. Dynamic Programming, Greedy, Amortize</a></li><li><a href="../../../notes/intro-algo/7/index.html">7. B-Tree, Fibonacci Heap, vEB Tree</a></li><li><a href="../../../notes/intro-algo/8/index.html">8. Graphs</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-1"><details><summary>写给大忙人看的 Java 核心技术</summary><ul class="article-tree">
+<li><a href="../../../notes/core-java-impatient/1/index.html">1. Basic OOP</a></li><li><a href="../../../notes/core-java-impatient/2/index.html">2. Interface, Lambda</a></li><li><a href="../../../notes/core-java-impatient/3/index.html">3. Inheritance, Reflection</a></li><li><a href="../../../notes/core-java-impatient/4/index.html">4. Exception, Logging</a></li><li><a href="../../../notes/core-java-impatient/5/index.html">5. Generics</a></li><li><a href="../../../notes/core-java-impatient/6/index.html">6. Collections, Streams</a></li><li><a href="../../../notes/core-java-impatient/7/index.html">7. IO, Regexp, Serialization</a></li><li><a href="../../../notes/core-java-impatient/8/index.html">8. Threading</a></li><li><a href="../../../notes/core-java-impatient/9/index.html">9. Notations</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-2"><details><summary>深入理解 Java 虚拟机</summary><ul class="article-tree">
+<li><a href="../../../notes/in-depth-jvm/memory-region/index.html">JVM Memory Regions</a></li><li><a href="../../../notes/in-depth-jvm/gc/index.html">Garbage Collection</a></li><li><a href="../../../notes/in-depth-jvm/memory-model/index.html">JVM Memory Model</a></li><li><a href="../../../notes/in-depth-jvm/synchronization/index.html">Java Synchronization</a></li><li><a href="../../../notes/in-depth-jvm/threadlocal-reference/index.html" aria-current="page">ThreadLocal and Reference</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-3"><details><summary>Scala 编程</summary><ul class="article-tree">
+<li><a href="../../../notes/programming-scala/1/index.html">1. Basics</a></li><li><a href="../../../notes/programming-scala/2/index.html">2. Functions</a></li><li><a href="../../../notes/programming-scala/3/index.html">3 .Inheritance, Package, Assertion</a></li><li><a href="../../../notes/programming-scala/4/index.html">4. Pattern Matching, Collections</a></li><li><a href="../../../notes/programming-scala/5/index.html">5. Generics, Abstract, Implicits</a></li><li><a href="../../../notes/programming-scala/6/index.html">6. Collections, Extractor, etc</a></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-47:entry-4"><details><summary>设计数据密集型应用</summary><ul class="article-tree">
+<li><a href="../../../notes/ddia/1/index.html">1. Data System and Data Model</a></li><li><a href="../../../notes/ddia/2/index.html">2. Storage, Query, Encoding</a></li><li><a href="../../../notes/ddia/3/index.html">3. Replication and Partition</a></li><li><a href="../../../notes/ddia/4/index.html">4. Transaction and Consistency</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li><li class="tree-folder" data-tree-key="7:entry-5"><details><summary>杂谈</summary><ul class="article-tree">
+<li><a href="../../../etc/tiktok-in-my-memory/index.html">关于 TikTok 案的几句杂谈</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+  </nav>
+  <article id="mdbook-content" tabindex="-1"><section class="article-content block"><h2 id="ssg-heading-1">ThreadLocal 与 Java 中的引用</h2><h3 id="ssg-heading-2">ThreadLocal 类</h3><p><code>ThreadLocal&lt;T></code> 类可以被赋值，并会将自身作为 key，值作为 value 存入 <code>Thread</code> 对象中的 <code>ThreadLocalMap</code> 中。这样，就能够保证使用这个类包装的变量仅存在于当前线程。而且，即使两个线程分别访问同一个 <code>ThreadLocal</code> 对象，从 <code>get()</code> 方法获取到的值也都是各自线程中的值。</p><pre><code data-lang="java">void <span style="color: #4b69c6">func</span>() {
+    tl.<span style="color: #4b69c6">set</span>(<span style="color: #4b69c6">Thread</span>.<span style="color: #4b69c6">currentThread</span>().<span style="color: #4b69c6">getName</span>());
+    <span style="color: #4b69c6">System</span>.out.<span style="color: #4b69c6">println</span>(tl.<span style="color: #4b69c6">get</span>());
+}
+
+<span style="color: #4b69c6">ThreadLocal</span>&lt;<span style="color: #4b69c6">String</span>> tl <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ThreadLocal</span>&lt;>();
+<span style="color: #d73948">new</span> <span style="color: #4b69c6">Thread</span>(() <span style="color: #d73948">-></span> {<span style="color: #d73948">this</span>::<span style="color: #4b69c6">func</span>}).<span style="color: #4b69c6">start</span>();
+<span style="color: #74747c">//</span><span style="color: #74747c"> Thread-0</span>
+<span style="color: #d73948">new</span> <span style="color: #4b69c6">Thread</span>(() <span style="color: #d73948">-></span> {<span style="color: #d73948">this</span>::<span style="color: #4b69c6">func</span>}).<span style="color: #4b69c6">start</span>();
+<span style="color: #74747c">//</span><span style="color: #74747c"> Thread-1</span></code></pre><h4 id="ssg-heading-3">构造</h4><p><code>ThreadLocal&lt;T></code> 类的构造方法没有任何内容和参数。</p><p>每个对象有一个 <code>final int threadLocalHashCode</code>。这个变量的值由静态构造，来自一个 <code>AtomicInteger</code> 累加上一个魔法值。这个魔法值以尽量避免碰撞为依据。这个变量最终会被用在 <code>ThreadLocalMap</code> 的 hash 过程中。</p><h4 id="ssg-heading-4">set 方法</h4><p><code>set(T value)</code> 方法接收要传入的值，使用 <code>getMap(Thread t)</code> 方法得到当前所在线程的 <code>ThreadLocalMap</code>。如果结果为 null，就调用 <code>createMap(Thread t, Object value)</code>。否则，直接将参数值存入到 map 中：<code>map.set(this, value)</code>。</p><pre><code data-lang="java"><span style="color: #4b69c6">ThreadLocalMap</span> <span style="color: #4b69c6">getMap</span>(<span style="color: #4b69c6">Thread</span> t) {
+    <span style="color: #d73948">return</span> t.threadLocals;
+}
+
+void <span style="color: #4b69c6">createMap</span>(<span style="color: #4b69c6">Thread</span> t, <span style="color: #4b69c6">T</span> firstValue) {
+    t.threadLocals <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ThreadLocalMap</span>(<span style="color: #d73948">this</span>, firstValue);
+}</code></pre><h4 id="ssg-heading-5">get 方法</h4><p><code>get()</code> 方法同样首先取得当前线程的 <code>ThreadLocalMap</code>。如果 map 为 null 或当前对象并没有事先 <code>set()</code> 过，则会将 null 作为初始值存入 map 并返回。</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #4b69c6">T</span> <span style="color: #4b69c6">get</span>() {
+    <span style="color: #4b69c6">Thread</span> t <span style="color: #d73948">=</span> <span style="color: #4b69c6">Thread</span>.<span style="color: #4b69c6">currentThread</span>();
+    <span style="color: #4b69c6">ThreadLocalMap</span> map <span style="color: #d73948">=</span> <span style="color: #4b69c6">getMap</span>(t);
+    <span style="color: #d73948">if</span> (map <span style="color: #d73948">!=</span> <span style="color: #d73948">null</span>) {
+        <span style="color: #4b69c6">ThreadLocalMap</span>.<span style="color: #4b69c6">Entry</span> e <span style="color: #d73948">=</span> map.<span style="color: #4b69c6">getEntry</span>(<span style="color: #d73948">this</span>);
+        <span style="color: #d73948">if</span> (e <span style="color: #d73948">!=</span> <span style="color: #d73948">null</span>) {
+            <span style="color: #301414">@</span><span style="color: #301414">SuppressWarnings</span><span style="color: #301414">(</span><span style="color: #198810">"</span><span style="color: #198810">unchecked</span><span style="color: #198810">"</span><span style="color: #301414">)</span>
+            <span style="color: #4b69c6">T</span> result <span style="color: #d73948">=</span> (<span style="color: #4b69c6">T</span>)e.value;
+            <span style="color: #d73948">return</span> result;
+        }
+    }
+    <span style="color: #d73948">return</span> <span style="color: #4b69c6">setInitialValue</span>();
+}
+
+<span style="color: #d73948">private</span> <span style="color: #4b69c6">T</span> <span style="color: #4b69c6">setInitialValue</span>() {
+    <span style="color: #4b69c6">T</span> value <span style="color: #d73948">=</span> <span style="color: #4b69c6">initialValue</span>();
+    <span style="color: #4b69c6">Thread</span> t <span style="color: #d73948">=</span> <span style="color: #4b69c6">Thread</span>.<span style="color: #4b69c6">currentThread</span>();
+    <span style="color: #4b69c6">ThreadLocalMap</span> map <span style="color: #d73948">=</span> <span style="color: #4b69c6">getMap</span>(t);
+    <span style="color: #d73948">if</span> (map <span style="color: #d73948">!=</span> <span style="color: #d73948">null</span>)
+        map.<span style="color: #4b69c6">set</span>(<span style="color: #d73948">this</span>, value);
+    <span style="color: #d73948">else</span>
+        <span style="color: #4b69c6">createMap</span>(t, value);
+    <span style="color: #d73948">return</span> value;
+}
+
+<span style="color: #d73948">protected</span> <span style="color: #4b69c6">T</span> <span style="color: #4b69c6">initialValue</span>() {
+    <span style="color: #d73948">return</span> <span style="color: #d73948">null</span>;
+}</code></pre><h4 id="ssg-heading-6">嵌套类 Entry</h4><p><code>new Thread(() -> {this::func}).start();</code> 这个类用于存储实际的 Thread Local 变量，继承了 <code>WeakReference&lt;ThreadLocal&lt;?>></code>。<code>Entry</code> 在 <code>WeakReference</code> 的基础上增加了一个 <code>value</code> 域。</p><p>这个类以父类 <code>WeakReference</code> 中存储的 <code>ThreadLocal</code> 对象为 key，以自己定义的 <code>value</code> 对象为 value，作为 Map 的 Entry 使用。</p><pre><code data-lang="java"><span style="color: #d73948">static</span> <span style="color: #d73948">class</span> <span style="color: #4b69c6">Entry</span> <span style="color: #d73948">extends</span> <span style="color: #8b41b1">WeakReference</span>&lt;<span style="color: #4b69c6">ThreadLocal</span>&lt;<span style="color: #d73948">?</span>>> {
+    <span style="color: #74747c">/**</span><span style="color: #74747c"> The value associated with this ThreadLocal. </span><span style="color: #74747c">*/</span>
+    <span style="color: #4b69c6">Object</span> value;
+
+    <span style="color: #4b69c6">Entry</span>(<span style="color: #4b69c6">ThreadLocal</span>&lt;<span style="color: #d73948">?</span>> k, <span style="color: #4b69c6">Object</span> v) {
+        <span style="color: #d73948">super</span>(k);
+        value <span style="color: #d73948">=</span> v;
+    }
+}</code></pre><h3 id="ssg-heading-7">Java 的四种引用</h3><ul><li>强引用</li><li>软引用</li><li>弱引用</li><li>虚引用</li></ul><p>后三种在 <code>java.lang.ref</code> 包中都有对应的类。它们的父类 <code>Reference</code> 是一个抽象类。由于与这些类有关的很多操作由 JVM 完成，如果需要继承，必须从这三个类继承，而不能直接继承 <code>Reference</code>。</p><h4 id="ssg-heading-8">软引用和弱引用</h4><p><code>java.lang.ref.WeakReference</code> 和 <code>java.lang.ref.SoftReference</code>，二者的功能类似。区别是，软引用的对象只有在内存不足时才会被 GC，而弱引用的对象在失去强引用之后就会直接进入可被 GC 的状态。因此，软引用比弱引用更“强”一些。</p><p>二者的典型应用场景类似于如上的 <code>ThreadLocal</code>：我们在一个集合内维护着所有元素的列表。当代码中已经不再使用这些元素时，这些元素就能够自动离开集合。</p><pre><code data-lang="java"><span style="color: #4b69c6">T</span> objs;
+<span style="color: #4b69c6">T</span> objw;
+<span style="color: #4b69c6">SoftReference</span> sref <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">SoftReference</span>(objs);
+<span style="color: #4b69c6">WeakReference</span> wref <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">WeakReference</span>(objw);
+objs <span style="color: #d73948">=</span> <span style="color: #d73948">null</span>;
+objw <span style="color: #d73948">=</span> <span style="color: #d73948">null</span>;
+<span style="color: #74747c">//</span><span style="color: #74747c"> full gc</span>
+sref.<span style="color: #4b69c6">get</span>(); <span style="color: #74747c">//</span><span style="color: #74747c"> objs</span>
+wref.<span style="color: #4b69c6">get</span>(); <span style="color: #74747c">//</span><span style="color: #74747c"> null</span>
+<span style="color: #74747c">//</span><span style="color: #74747c"> null</span></code></pre><p>软引用的对象内部有一个时间戳 <code>private long timestamp</code>，其值在每次 <code>get</code> 时被更新为当前时间。具体来说，软引用类内有一个静态变量 <code>static private long clock</code>，其值由垃圾收集器维护。在每次调用 <code>get</code> 方法时，如果引用指向的对象不是 null，就对时间戳进行更新。这个值有利于 GC 的优化。</p><h4 id="ssg-heading-9">虚引用和引用队列</h4><p>虚引用甚至不能用来访问引用的对象，对其调用 <code>get</code> 只能返回 <code>null</code>。这个类的存在是为了使用其另外一个功能，这个功能在另外两种引用中同样存在：</p><pre><code data-lang="java"><span style="color: #d73948">public</span> <span style="color: #4b69c6">PhantomReference</span>(<span style="color: #4b69c6">T</span> referent, <span style="color: #4b69c6">ReferenceQueue</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">super</span> <span style="color: #4b69c6">T</span>> q) {
+    <span style="color: #d73948">super</span>(referent, q);
+}
+<span style="color: #d73948">public</span> <span style="color: #4b69c6">WeakReference</span>(<span style="color: #4b69c6">T</span> referent, <span style="color: #4b69c6">ReferenceQueue</span>&lt;<span style="color: #d73948">?</span> <span style="color: #d73948">super</span> <span style="color: #4b69c6">T</span>> q) {
+    <span style="color: #d73948">super</span>(referent, q);
+}</code></pre><p>引用队列是一个链表包装类，其结点就是 <code>Reference</code> 对象。当引用被 GC 释放时，我们可能希望执行一些其他的操作。</p><pre><code data-lang="java"><span style="color: #4b69c6">ReferenceQueue</span>&lt;<span style="color: #4b69c6">T</span>> rq <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">ReferenceQueue</span>&lt;<span style="color: #4b69c6">T</span>>();
+<span style="color: #4b69c6">T</span> obj <span style="color: #d73948">=</span> ...;
+<span style="color: #4b69c6">WeakReference</span>&lt;<span style="color: #4b69c6">T</span>> weakReference <span style="color: #d73948">=</span> <span style="color: #d73948">new</span> <span style="color: #4b69c6">WeakReference</span>&lt;<span style="color: #4b69c6">T</span>>(bytes, rq);
+map.<span style="color: #4b69c6">put</span>(weakReference, value);
+obj <span style="color: #d73948">=</span> <span style="color: #d73948">null</span>;
+<span style="color: #74747c">//</span><span style="color: #74747c"> full gc</span>
+<span style="color: #d73948">while</span>((k <span style="color: #d73948">=</span> (<span style="color: #4b69c6">WeakReference</span>) rq.<span style="color: #4b69c6">remove</span>()) <span style="color: #d73948">!=</span> <span style="color: #d73948">null</span>) {
+    <span style="color: #74747c">//</span><span style="color: #74747c"> do sth.</span>
+}</code></pre><p><code>ReferenceQueue</code> 有三个开放的方法。<code>poll()</code> 返回元素或 null，<code>remove()</code> 在队列为空时阻塞，<code>remove(long)</code> 提供超时时间。</p><p>不过，需要注意的是，虚引用并不是非常弱的。</p></section>
+</article>
+  <nav id="toc" data-outline class="page-outline" aria-label="本页目录">
+    <div id="toc-content"><p class="panel-heading">本页目录</p>
+      <ul>
+<li><a class="bullet" href="#ssg-heading-1" aria-label="跳转到 ThreadLocal 与 Java 中的引用">■</a><a class="toc-label" href="#ssg-heading-1">ThreadLocal 与 Java 中的引用</a><ul>
+<li><a class="bullet" href="#ssg-heading-2" aria-label="跳转到 ThreadLocal 类">■</a><a class="toc-label" href="#ssg-heading-2">ThreadLocal 类</a><ul>
+<li><a class="bullet" href="#ssg-heading-3" aria-label="跳转到 构造">■</a><a class="toc-label" href="#ssg-heading-3">构造</a>
+</li><li><a class="bullet" href="#ssg-heading-4" aria-label="跳转到 set 方法">■</a><a class="toc-label" href="#ssg-heading-4">set 方法</a>
+</li><li><a class="bullet" href="#ssg-heading-5" aria-label="跳转到 get 方法">■</a><a class="toc-label" href="#ssg-heading-5">get 方法</a>
+</li><li><a class="bullet" href="#ssg-heading-6" aria-label="跳转到 嵌套类 Entry">■</a><a class="toc-label" href="#ssg-heading-6">嵌套类 Entry</a>
+</li>
+</ul>
+</li><li><a class="bullet" href="#ssg-heading-7" aria-label="跳转到 Java 的四种引用">■</a><a class="toc-label" href="#ssg-heading-7">Java 的四种引用</a><ul>
+<li><a class="bullet" href="#ssg-heading-8" aria-label="跳转到 软引用和弱引用">■</a><a class="toc-label" href="#ssg-heading-8">软引用和弱引用</a>
+</li><li><a class="bullet" href="#ssg-heading-9" aria-label="跳转到 虚引用和引用队列">■</a><a class="toc-label" href="#ssg-heading-9">虚引用和引用队列</a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+  </nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,420 @@
+{
+  "path": "notes/in-depth-jvm/memory-model/index.html",
+  "type": "page",
+  "title": "JVM Memory Model",
+  "metadata": [
+    {
+      "title": "JVM Memory Model",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "Java 内存模型",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Java 内存模型的经典描述",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Volatile 规则",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "例外情况和特性总结",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "先行发生原则",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "Java 线程",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Java 中的线程",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "线程安全",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "线程安全的数据",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "互斥同步",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "非阻塞同步",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "无同步方案",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "volatile boolea shutdownRequested;\nvoid shutdown() { shutdownRequested = true; }\nvoid doWork() {\n    while (!shutdownRequested) {\n        // actual work\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "volatile boolean initialized = false;\n// actual initialization...\ninitialized = true;\n\n// in another thread\nwhile (!initialized) {\n    sleep();\n}\ndoSth();"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "doSth()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "initialized = true"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class Singleton {\n    private volatile static Singleton instance;\n    public static Singleton getInstance() {\n        if (instance == null) {\n            synchronized (Singleton.class) {\n                if (instance == null) {\n                    instance = new Singleton();\n                }\n            }\n        }\n        return instance;\n    }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "lock addl $0x0. (%esp)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "lock"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "lock"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "monitorenter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "monitorexit"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "start()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread.join()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread.isAlive()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "interrupt()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finalize()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "volatile"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread.yield()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread.MIN_PRIORITY"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Object.wait()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread.join()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LockSupport.park()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread.sleep()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Object.wait()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread.join()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LockSupport.parkNanos()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "LockSupport.parkUntil()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.lang.Number"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Double"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "BigInteger"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AtomicInteger"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "merge()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Vector"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "HashTable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread.resume()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Thread.suspend()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "synchronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "monitorenter"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "monitorexit"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sychronized"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "mutex"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.util.concurrent.ReentrantLock"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "tryLock(long timeout, TimeUnit unit)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ReentrantLock(boolean fair)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ReentrantLock"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Condition"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "wait()/notify()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "sun.misc.Unsafe"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compareAndSwapInt()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compareAndSwapLong()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "java.util.concurrent.atomic.AtomicInteger"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "compareAndSet()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "getAndIncrement()"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public final int incrementAndGet() {\n  for(;;) {\n    int current = get();\n    int next = current + 1;\n    if (compareAndSet(current, next)) {\n      return next;\n    }\n  }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "AtomicStampedReference"
+    }
+  ]
+}

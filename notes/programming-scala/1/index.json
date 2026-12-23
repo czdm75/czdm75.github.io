@@ -1,0 +1,715 @@
+{
+  "path": "notes/programming-scala/1/index.html",
+  "type": "page",
+  "title": "1. Basics",
+  "metadata": [
+    {
+      "title": "1. Basics",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "入门",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "apply 方法",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "列表",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "元组",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Immutable / Mutable, Set 与 Map",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "基础类型、类和对象",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "单例对象",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "基础类型",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "字符串",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "字符串插值器（Interpolater）",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "符号 Symbol",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "操作符",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "Application 特质",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "构造函数",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "控制流",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "for",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "if",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "try-catch / try-finally",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "将 break 和 continue 转化为尾递归",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "作用域",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val arr = Array(\"a\", \"b\")\narr(0)\narr(0) = \"c\""
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val arr = Array.apply(\"a\", \"b\")\narr.apply(0)\narr.update(0, \"c\")"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val l = List(1, 2)\n1 :: l    // List(1, 1, 2)\nl ::: l   // List(1, 2, 1, 2)\nl :: l    // List(List(1, 2), 1, 2)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Any"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "1 + 2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "1.+(2)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayBuffer"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "reverse()"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val l = List(1, 2 ,3)\nl.init          // List(1, 2)\nl.tail          // List(2, 3)\nl.drop(2)       // List(3)\nl.dropRight(2)  // List(1)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::()"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val list = 1 :: 2 :: 3 :: Nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "::"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scala"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val t = (1, \"a\")  // class: scala.Tuple2[Int, String]\nt._1  // 1\nt._2  // \"a\""
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "(1, \"a\")  // Tuple2[Int, String]\nList(1, \"a\")  // List[Any]"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "List"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Array"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Array"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ArrayBuffer"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import scala.collection.mutable\nval s = mutable.Set(\"a\", \"b\")\n\nimport scala.collection.immutable.HashSet\nval s2 = HashSet(\"b\", \"c\")"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "var m = Set(\"a\", \"b\")\nm += \"c\"  // m is a new Set now\n\nval m = mutable.Set(\"a\", \"b\")\nm += \"c\"  // still the Set before"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Tuple2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "->()"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "Map(1 -> \"a\", 2 -> \"b\")  // Map(1 -> a, 2 -> b)\n1 -> \"a\"                 // (1,a)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scalac"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ObjectName$"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scalac"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsc"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsc"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsc"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "fsc -shutdown"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "main"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object A extends App {\n  args foreach println\n}"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "0x00FF  // Int = 255\n0xCAFEBABE  // Int = -889275714\n0xCAFEBABEL  // Long = 3405691582\n1.23e-2  // Double = 0.0123\n1e2  // Double = 100.0\n'\\u0041'  // Char = A"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "\"\"\"AB\n  BA\"\"\"\n// \"AB\\n  BA\"\n\n\"\"\"ab\n  |ba\"\"\".stripMargin\n// \"AB\\nBA\""
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "stripMargin"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "f"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "raw"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "s"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "f"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "printf"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "print(f\"hello, $name, ${age + 0.5}%7.2f\")\nprint(s\"abd $name\")\nprint(raw\"\\t\\n\")"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import java.time.LocalDate\nimplicit class DateInterpolator(val sc: StringContext) extends AnyVal {\n  def date(args: Any*): LocalDate = LocalDate.of(\n    args(0).toString.toInt,\n    args(1).toString.toInt,\n    args(2).toString.toInt)\n}\n\nval y = 2018\nval m = 4\nval d = 5\n\ndate\"$y, $m, $d\"  // java.time.LocalDate = 2018-04-05"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Symbol.apply(name: String)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "'abc  // Symbol = 'abc\n'abc.name  // String = abc"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object A {\n  def op(i: Int, j:Int): Unit = print(i + j)\n}\nA op (1, 2)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "+ - ! ~"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "unary_"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Num(val a: Int) {\n  def unary_-(): Num = new Num(-a)\n}\n-(new Num(3)).a"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "\"ABC\".reverse"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "=="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "eq"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "ne"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "=="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "equals"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "*"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "+"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "*()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "++()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "*()"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "+="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-="
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": ":->"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "$colon$minus$greater"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "RichInt"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "StringOps"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "object MyApp extends App {\n  for (arg <- args)\n  println(arg)\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "scala MyApp"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "App"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "main"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class A(i: Int) {\n  println(i)\n}"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "public class A {\n  public A(int i) {\n    System.out.println(i)\n  }\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "require"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "IllegalArgumentException"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Rational(n: Int, d: Int) {\n  require(d != 0)\n  override def toString = n + \"/\" + d\n}\n\nnew Rational(1, 0)\n// java.lang.IllegalArgumentException: requirement failed\n//   at scala.Predef$.require(Predef.scala:212)\n//   ... 33 elided"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "n"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "d"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "private val"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "toString"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "obj.n"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Rational(val n: Int, val d: Int)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Rational(n: Int, d: Int) {\n  val numer = n\n  val denom = d\n}"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "this"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "class Rational(val n: Int, val d: Int) {\n  def this(n: Int) = this(n, 1)\n}"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "implicit def intToRational(x: Int) = new Rational(x)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "for (i <- 1 to collection.length - 1) {}\nfor (i <- 1 until collection.length) {}\nfor (i <- 1 until 4 if i / 2 = 0) {}\n\nfor (i <- 1 to 10 if i % 2 == 0;                 // notice the semicolumn\n     j <- 1 to 10 if j % 2 != 0) print((i, j))\nfor {i <- 1 to 10 if i % 2 == 0\n     j <- 1 to 10 if j % 2 != 0} print((i, j))"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val col = Seq(Seq(1, 2), Seq(3, 4), Seq(5, 6))\nfor {i <- col; j <- i} print(j)\n\nfor {i <- col; x = i.length; j <- i} print(x)    // 222222"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "// 两个分支的值是相同的类型，那么返回值是这个类型。对于数值类型，可能自动转换\n{ x: Int => if (x == 0) 1 else 1 }    // Int => Int\n{ x: Int => if (x == 0) 1 else 1.2 }  // Int => Double\n{ x: Int => if (x == 0) 1 else 'a' }  // Int => Int\n\n// 两个分支的值是不同的类型，那么返回值是它们的公共父类。\nclass Base()\nobject Sub1 extends Base\nobject Sub2 extends Base\n\n{ x: Int => if (x == 0) Sub1 else Sub2 }  // Int => Base\n\n// 对于两个没有太多亲属关系的类型，常常得到的是 Any Object(即AnyRef) AnyVal，取决于值的类型是引用还是值。\n{ x: Int => if (x == 0) x else false }      // Int => AnyVal\n{ x: Int => if (x == 0) \"zero\" else Sub1 }  // Int => Object\n{ x: Int => if (x == 0) \"zero\" else 1 }     // Int => Any\n\n// 赋值语句的值是 Unit，属于数值类型，情况类似\n{ x: Int => if (x == 0) x else { val a = 1 } }       // Int => AnyVal\n{ x: Int => if (x == 0) \"zero\" else { val a = 1 } }  // Int => Any\n\n// throw 语句的类型是 Nothing。与 Unit 不同，不会被算入到寻找公共父类的过程。\n{ x: Int => if (x == 0) \"zero\" else throw new Exception }  // Int => String"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "throw"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "Nothing"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "catch"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "try"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "finally"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def f(): Int = try return 1 finally return 2  // Int = 2\n\ndef f(): Int = try 1 finally 2  // Int = 1\n// warning: a pure expression does nothing in statement position; you may be omitting necessary parentheses\n- Language//   def f(): Int = try 1 finally 2\n//                                ^\n\ndef f(): Int = try 1 finally return 2  // Int = 2"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "break"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "continue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "if"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "-"
+    },
+    {
+      "language": "java",
+      "block": true,
+      "text": "int i;\n\nfor (int i = 0; i < args.length; i++) {\n  if (args[i].startsWith(\"-\")) continue;\n  if (args[i].endWith(\".scala\")) {\n    i = 1;\n    break;\n  }\n}"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "def searchFrom(i: Int): Int = {\n  if (i >= args.length) -1\n  else if (args(i).startsWith(\"-\")) searchFrom(i + 1)\n  else if (args(i).endsWith(\".scala\")) i\n  else searchFrom (i + 1)\n}\n\nval i = searchFrom(0)"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "continue"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "i+1"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "break"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "breakable"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "break"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "import scala.util.control.Breaks._\n\nbreakable {\n  while(true) {\n    if (something) break\n  }\n}"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "for (i <- 1 to 3) { for (i <- 4 to 6) print(i) }  // 456456456\n\nval a = 1;\n{\n  val a = 2\n  print(a)\n}\nprint(a)\n// 21"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "scala> val a = 1\nscala> val a = 2\nscala> print(a)"
+    },
+    {
+      "language": "scala",
+      "block": true,
+      "text": "val a = 1;\n{\n  val a = 2;\n  {\n    print(a)\n  }\n}"
+    }
+  ]
+}

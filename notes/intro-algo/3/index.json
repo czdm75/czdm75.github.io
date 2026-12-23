@@ -1,0 +1,120 @@
+{
+  "path": "notes/intro-algo/3/index.html",
+  "type": "page",
+  "title": "3. LinkedList, HashTable",
+  "metadata": [
+    {
+      "title": "3. LinkedList, HashTable",
+      "lang": "zh"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "text": "链表",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "链表的哨兵结点",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "不使用指针的链表",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "有根树的表示",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "散列函数",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "除法散列",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "乘法散列",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "全域散列",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "完全散列",
+      "anchor": null
+    },
+    {
+      "level": 1,
+      "text": "散列冲突的解决",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "链接法（拉链法）",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "开放寻址法",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "线性探查",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "二次探查",
+      "anchor": null
+    },
+    {
+      "level": 3,
+      "text": "双重散列",
+      "anchor": null
+    },
+    {
+      "level": 2,
+      "text": "开放寻址的性能分析",
+      "anchor": null
+    }
+  ],
+  "code": [
+    {
+      "language": null,
+      "block": false,
+      "text": "nil"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "prev"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "next"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "head"
+    },
+    {
+      "language": null,
+      "block": false,
+      "text": "nil"
+    }
+  ]
+}
